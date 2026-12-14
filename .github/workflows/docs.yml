@@ -7,16 +7,32 @@ permissions:
   contents: read
 jobs:
   tests:
-    name: preview-and-contract-tests
+    name: preview-and-generator-tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: SamAlencar/vtx-core
+          path: vtx-core
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run Python contract tests
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run Python contract and generator tests
+        env:
+          VTX_CORE_BACKLOG_LIB: vtx-core/scripts/backlog_lib.py
         run: python -m unittest discover -s tests -v
+      - name: Generate private JSON outside the workspace
+        run: |
+          python gerador/gerar.py \
+            --backlog-dir vtx-core/backlog \
+            --backlog-lib vtx-core/scripts/backlog_lib.py \
+            --output "$RUNNER_TEMP/plataforma.json"
+          test -s "$RUNNER_TEMP/plataforma.json"
+          test ! -e plataforma.json
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
