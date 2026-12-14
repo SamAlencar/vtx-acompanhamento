@@ -54,7 +54,7 @@ tarefas:
         tarefa = doc["projeto"]["tarefas"][0]
         self.assertEqual(tarefa["id"], "VTX-089")
         self.assertEqual(tarefa["status"], "em andamento")
-        self.assertEqual(tarefa["notas"], "execução iniciada")
+        self.assertEqual(tarefa["notas"], "detalhe interno")
         self.assertEqual(tarefa["depende_de"], ["VTX-087", "VTX-088", "VTX-115"])
         self.assertEqual(doc["meta"]["diarios_considerados"], ["2026-12-14"])
 
