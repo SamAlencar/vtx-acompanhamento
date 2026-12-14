@@ -108,6 +108,7 @@ def construir_documento(backlog_dir: Path, backlog_lib: Path) -> dict[str, Any]:
 
 def gravar_privado(documento: dict[str, Any], destino: Path, raiz_repo: Path) -> Path:
     """Grava atomicamente com modo restrito, sempre fora da árvore Git."""
+    _validar_texto(documento, "plataforma")
     destino = destino.expanduser().resolve()
     raiz_repo = raiz_repo.resolve()
     if destino == raiz_repo or raiz_repo in destino.parents:
