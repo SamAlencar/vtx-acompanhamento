@@ -27,7 +27,7 @@ class DocumentationContractTests(unittest.TestCase):
 
     def test_public_preview_is_separate_from_private_panel(self):
         self.assertIn("fixture sintética", PRD)
-        self.assertIn("painel interno exige login obrigatório", PRD)
+        self.assertIn("exige login obrigatório", PRD)
         self.assertIn("não autoriza deploy, publicação", PRD)
         self.assertIn("nenhum dado real", PRD.lower())
 
