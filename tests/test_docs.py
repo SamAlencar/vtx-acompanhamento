@@ -34,7 +34,7 @@ class DocumentationContractTests(unittest.TestCase):
     def test_local_markdown_links_resolve(self):
         for source in (ROOT / "README.md", ROOT / "docs" / "prd-mvp.md"):
             text = source.read_text(encoding="utf-8")
-            for target in re.findall(r"\\]\\(([^)]+)\\)", text):
+            for target in (part.split(")", 1)[0] for part in text.split("](")[1:]):
                 if target.startswith(("https://", "http://", "mailto:", "#")):
                     continue
                 path = target.split("#", 1)[0]
