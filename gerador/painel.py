@@ -59,10 +59,10 @@ def portfolio(doc: dict[str, Any]) -> str:
         lines.append("- Nenhuma tarefa elegível identificada.")
     lines.extend(["", "## Tarefas", "", "| ID | Tarefa | Fase | Área | Status | Dependências |", "|---|---|---|---|---|---|"])
     for t in sorted(tasks, key=lambda x: (str(x.get("fase", "")), x.get("prioridade", 10**9), x["id"])):
-        cells = [str(t.get(k, "—")).replace("|", "\\|").replace("\\n", " ") for k in ("id", "titulo", "fase", "area")]
+        cells = [str(t.get(k, "—")).replace("|", "\\|").replace("\n", " ") for k in ("id", "titulo", "fase", "area")]
         deps = ", ".join(str(x) for x in (t.get("depende_de") or [])) or "—"
         lines.append("| " + " | ".join(cells) + f" | {status(t)} | {deps} |")
-    return "\\n".join(lines) + "\\n"
+    return "\n".join(lines) + "\n"
 
 def phases(doc: dict[str, Any]) -> str:
     phase_list, tasks = validar_documento(doc)
@@ -83,7 +83,7 @@ def phases(doc: dict[str, Any]) -> str:
         pct = round(100 * done / total) if total else 0
         name = str(phase.get("nome", "Sem nome")).replace("|", "\\|")
         lines.append(f"| {fid} | {name} | {total} | {done} | {active} | {todo} | {waiting} | {pct}% |")
-    return "\\n".join(lines) + "\\n"
+    return "\n".join(lines) + "\n"
 
 def read_manifests(projects_dir: Path):
     result = []
@@ -131,7 +131,7 @@ def connections(projects_dir: Path) -> str:
         "- Referências e valores de segredos são sempre omitidos.", "",
         f"Manifestos lidos: {len(manifests)}; conexões declaradas: {total}. Ausência de registros não confirma saúde.", ""
     ])
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 def generate(doc: dict[str, Any], projects_dir: Path, output_dir: Path, repo_root: Path):
     output_dir, repo_root = output_dir.expanduser().resolve(), repo_root.resolve()
@@ -170,7 +170,7 @@ def main(argv=None):
         doc = json.loads(args.json_path.read_text(encoding="utf-8"))
         paths = generate(doc, args.projects_dir, args.output_dir, Path(__file__).resolve().parents[1])
     except (OSError, json.JSONDecodeError, ErroPainel) as exc:
-        parser.exit(2, f"erro: {exc}\\n")
+        parser.exit(2, f"erro: {exc}\n")
     print("Painéis privados gerados: " + ", ".join(str(p) for p in paths))
     return 0
 
