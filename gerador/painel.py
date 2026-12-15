@@ -1,16 +1,27 @@
 """Gera Markdown privado para VTX-090 e VTX-117 a partir de fontes existentes."""
 from __future__ import annotations
-import argparse, json, os, stat, tempfile
+
+import argparse
+import json
+import os
+import stat
+import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
 import yaml
+
+from gerador.temporal import ErroTemporal, alertas_temporais, validar_metadados
 
 MANIFESTOS = ("vtx-core/conexoes.yaml", "plataforma-projetos/conexoes.yaml")
 CAMPOS = ("id", "ferramenta_id", "tipo", "ambiente", "status")
 STATUS = {"a fazer", "em andamento", "concluído", "aguardando", "cancelado"}
 
+
 class ErroPainel(ValueError):
     """Entrada inválida ou destino inseguro."""
+
 
 def validar_documento(doc: dict[str, Any]):
     if doc.get("schema_version") != 1 or not isinstance(doc.get("projeto"), dict):
@@ -25,15 +36,18 @@ def validar_documento(doc: dict[str, Any]):
         raise ErroPainel("IDs de tarefas ausentes ou duplicados")
     return fases, tarefas
 
+
 def status(t: dict[str, Any]) -> str:
     value = str(t.get("status") or "desconhecido").strip().lower()
     return value if value in STATUS else "desconhecido"
+
 
 def deps_ok(t: dict[str, Any], by_id: dict[str, dict[str, Any]]) -> bool:
     deps = t.get("depende_de") or []
     if not isinstance(deps, list):
         raise ErroPainel("dependências inválidas em " + str(t.get("id", "sem-id")))
     return all(dep in by_id and status(by_id[dep]) == "concluído" for dep in deps)
+
 
 def portfolio(doc: dict[str, Any]) -> str:
     _, tasks = validar_documento(doc)
@@ -64,6 +78,7 @@ def portfolio(doc: dict[str, Any]) -> str:
         lines.append("| " + " | ".join(cells) + f" | {status(t)} | {deps} |")
     return "\n".join(lines) + "\n"
 
+
 def phases(doc: dict[str, Any]) -> str:
     phase_list, tasks = validar_documento(doc)
     lines = [
@@ -84,6 +99,7 @@ def phases(doc: dict[str, Any]) -> str:
         name = str(phase.get("nome", "Sem nome")).replace("|", "\\|")
         lines.append(f"| {fid} | {name} | {total} | {done} | {active} | {todo} | {waiting} | {pct}% |")
     return "\n".join(lines) + "\n"
+
 
 def read_manifests(projects_dir: Path):
     result = []
@@ -106,38 +122,64 @@ def read_manifests(projects_dir: Path):
         result.append((project, items))
     return result
 
-def connections(projects_dir: Path) -> str:
+
+def connections(
+    projects_dir: Path,
+    temporal_document: dict[str, Any] | None = None,
+    now: datetime | None = None,
+) -> str:
     manifests = read_manifests(projects_dir)
+    try:
+        temporal = validar_metadados(temporal_document)
+    except ErroTemporal as exc:
+        raise ErroPainel(str(exc)) from exc
+    current = now or datetime.now(timezone.utc)
+    if current.tzinfo is None or current.utcoffset() is None:
+        raise ErroPainel("relógio de referência precisa conter fuso explícito")
     total = sum(len(items) for _, items in manifests)
     lines = [
         "# Conexões e alertas", "",
         "> Relatório privado. Status é declarativo; não comprova conectividade, autenticação ou saúde.", "",
         "## Conexões declaradas", "",
-        "| Projeto | ID | Ferramenta | Tipo | Ambiente | Status declarado |",
-        "|---|---|---|---|---|---|"
+        "| Projeto | ID | Ferramenta | Tipo | Ambiente | Status declarado | Verificada em (UTC) | Expira em (UTC) |",
+        "|---|---|---|---|---|---|---|---|"
     ]
+    alerts = []
     if total:
         for project, items in manifests:
             for item in sorted(items, key=lambda x: x["id"]):
+                temporal_item = temporal.get((project, item["id"]))
+                checked = temporal_item["checked_at"].isoformat() if temporal_item else "desconhecido"
+                expires = temporal_item["expires_at"].isoformat() if temporal_item and temporal_item["expires_at"] else "não informado"
                 values = [project] + [str(item[k]).replace("|", "\\|") for k in CAMPOS]
-                lines.append("| " + " | ".join(values) + " |")
+                lines.append("| " + " | ".join(values + [checked, expires]) + " |")
+                for alert in alertas_temporais(project, item["id"], temporal, current):
+                    alerts.append(f"- **{project}/{item['id']}**: {alert}.")
     else:
-        lines.append("| — | — | — | — | — | Nenhuma conexão declarada |")
+        lines.append("| — | — | — | — | — | Nenhuma conexão declarada | desconhecido | não informado |")
+    lines.extend(["", "## Alertas temporais", ""])
+    lines.extend(alerts or ["- Nenhum alerta temporal calculado para os metadados fornecidos."])
     lines.extend([
-        "", "## Alertas", "",
-        "- Saúde/conectividade: **não avaliável**; VTX-115/VTX-116 não executam teste remoto.",
-        "- Verificação há mais de 48 h: **não avaliável**; não há timestamp no contrato atual.",
-        "- Expiração em até 30 dias: **não avaliável**; não há data de expiração no contrato atual.",
+        "", "## Limites de avaliação", "",
+        "- Saúde/conectividade/autenticação: **não avaliável** por este relatório; timestamp não é prova de sucesso.",
+        "- Sem metadado temporal: verificação **desconhecida**, nunca saudável.",
+        "- Expiração é metadado declarado; não valida certificado, token ou plano.",
         "- Referências e valores de segredos são sempre omitidos.", "",
         f"Manifestos lidos: {len(manifests)}; conexões declaradas: {total}. Ausência de registros não confirma saúde.", ""
     ])
     return "\n".join(lines)
 
-def generate(doc: dict[str, Any], projects_dir: Path, output_dir: Path, repo_root: Path):
+
+def generate(doc: dict[str, Any], projects_dir: Path, output_dir: Path, repo_root: Path,
+             temporal_document: dict[str, Any] | None = None):
     output_dir, repo_root = output_dir.expanduser().resolve(), repo_root.resolve()
     if output_dir == repo_root or repo_root in output_dir.parents:
         raise ErroPainel("relatórios privados devem ficar fora da árvore do repositório")
-    content = {"portfolio.md": portfolio(doc), "fases.md": phases(doc), "conexoes.md": connections(projects_dir)}
+    content = {
+        "portfolio.md": portfolio(doc),
+        "fases.md": phases(doc),
+        "conexoes.md": connections(projects_dir, temporal_document),
+    }
     output_dir.mkdir(parents=True, exist_ok=True)
     paths = []
     for name, text in content.items():
@@ -160,19 +202,23 @@ def generate(doc: dict[str, Any], projects_dir: Path, output_dir: Path, repo_roo
             raise
     return paths
 
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", dest="json_path", type=Path, required=True)
     parser.add_argument("--projects-dir", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--temporal-json", type=Path, help="metadados temporais locais privados; nunca versionar/publicar")
     args = parser.parse_args(argv)
     try:
         doc = json.loads(args.json_path.read_text(encoding="utf-8"))
-        paths = generate(doc, args.projects_dir, args.output_dir, Path(__file__).resolve().parents[1])
+        temporal = json.loads(args.temporal_json.read_text(encoding="utf-8")) if args.temporal_json else None
+        paths = generate(doc, args.projects_dir, args.output_dir, Path(__file__).resolve().parents[1], temporal)
     except (OSError, json.JSONDecodeError, ErroPainel) as exc:
         parser.exit(2, f"erro: {exc}\n")
     print("Painéis privados gerados: " + ", ".join(str(p) for p in paths))
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
