@@ -43,6 +43,9 @@ def validar_metadados(document: dict[str, Any] | None) -> dict[tuple[str, str], 
         project, connection = item.get("project_id"), item.get("connection_id")
         if not isinstance(project, str) or not project or not isinstance(connection, str) or not connection:
             raise ErroTemporal("project_id/connection_id ausentes")
+        extra = set(item) - {"project_id", "connection_id", "checked_at", "expires_at", "source"}
+        if extra:
+            raise ErroTemporal("propriedade não permitida no metadado temporal")
         key = (project, connection)
         if key in result:
             raise ErroTemporal("check temporal duplicado")
