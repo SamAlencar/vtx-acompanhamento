@@ -1,0 +1,29 @@
+# Extensão temporal do contrato VTX-117
+
+Estado: proposta de contrato para relatório Markdown privado; não altera o manifesto VTX-115 nem afirma saúde de serviços.
+
+## Entrada opcional
+
+O gerador pode receber um arquivo local privado `--temporal-json` com `schema_version: 1` e uma coleção `checks`. Cada item associa `project_id` + `connection_id` a:
+
+- `checked_at` (obrigatório): instante ISO 8601 com fuso explícito, da última observação concluída;
+- `expires_at` (opcional): instante ISO 8601 com fuso explícito, quando conhecido;
+- `source` (opcional): identificador curto da origem, nunca URL, token ou payload.
+
+Chave composta é única. Datas sem fuso, IDs ausentes, duplicidade e timestamps inválidos são rejeitados. Ausência do arquivo ou de item significa “desconhecido”, nunca “saudável”.
+
+## Regras de alerta
+
+- `checked_at` com mais de 48 horas: alerta de verificação desatualizada;
+- `expires_at` vencido: alerta de metadado de expiração vencido;
+- `expires_at` dentro dos próximos 30 dias: alerta de expiração próxima;
+- `checked_at` mais de cinco minutos no futuro: metadado inválido;
+- sem metadado: verificação desconhecida.
+
+O relógio de referência deve ser injetável nos testes e UTC na execução. Limites são inclusivos no instante de 48 h/30 dias conforme a comparação implementada.
+
+## Limites de confiança
+
+`checked_at` informa apenas quando a origem declarou uma observação. Não comprova conectividade, autenticação, disponibilidade ou saúde. `expires_at` é metadado declarado, não valida certificado/token/plano. O contrato não aceita valores de segredo, headers, URLs privadas ou respostas de serviços. Não habilita chamadas externas, credenciais, workflow, publicação nem conexão.
+
+O arquivo temporal é entrada local privada e não deve ser versionado nem publicado. A saída continua Markdown privado fora da árvore Git. Testes usam exclusivamente fixtures sintéticas.

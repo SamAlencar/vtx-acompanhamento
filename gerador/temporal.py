@@ -1,0 +1,87 @@
+"""Contrato temporal sintético/de leitura para alertas VTX-117.
+
+A entrada é metadado de observação, não prova de conectividade. Nenhum segredo
+ou payload operacional é aceito ou emitido por este módulo.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+from typing import Any
+
+STALE_AFTER = timedelta(hours=48)
+EXPIRY_WINDOW = timedelta(days=30)
+
+
+class ErroTemporal(ValueError):
+    """Metadado temporal inválido."""
+
+
+def _instant(value: Any, field: str) -> datetime:
+    if not isinstance(value, str):
+        raise ErroTemporal(f"{field} deve ser timestamp ISO 8601")
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ErroTemporal(f"{field} inválido") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ErroTemporal(f"{field} precisa conter fuso explícito")
+    return parsed.astimezone(timezone.utc)
+
+
+def validar_metadados(document: dict[str, Any] | None) -> dict[tuple[str, str], dict[str, Any]]:
+    if document is None:
+        return {}
+    if not isinstance(document, dict) or document.get("schema_version") != 1:
+        raise ErroTemporal("contrato temporal incompatível (schema_version=1)")
+    checks = document.get("checks")
+    if not isinstance(checks, list):
+        raise ErroTemporal("checks deve ser uma lista")
+    result: dict[tuple[str, str], dict[str, Any]] = {}
+    for item in checks:
+        if not isinstance(item, dict):
+            raise ErroTemporal("check deve ser objeto")
+        project, connection = item.get("project_id"), item.get("connection_id")
+        if not isinstance(project, str) or not project or not isinstance(connection, str) or not connection:
+            raise ErroTemporal("project_id/connection_id ausentes")
+        extra = set(item) - {"project_id", "connection_id", "checked_at", "expires_at", "source"}
+        if extra:
+            raise ErroTemporal("propriedade não permitida no metadado temporal")
+        key = (project, connection)
+        if key in result:
+            raise ErroTemporal("check temporal duplicado")
+        checked = _instant(item.get("checked_at"), "checked_at")
+        expires_raw = item.get("expires_at")
+        expires = _instant(expires_raw, "expires_at") if expires_raw is not None else None
+        source = item.get("source")
+        if source is not None and (not isinstance(source, str) or len(source) > 80):
+            raise ErroTemporal("source deve ser identificador curto")
+        result[key] = {"checked_at": checked, "expires_at": expires, "source": source}
+    return result
+
+
+def alertas_temporais(
+    project_id: str,
+    connection_id: str,
+    metadata: dict[tuple[str, str], dict[str, Any]],
+    now: datetime,
+) -> list[str]:
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise ErroTemporal("now precisa conter fuso explícito")
+    item = metadata.get((project_id, connection_id))
+    if item is None:
+        return ["sem metadado temporal; verificação desconhecida"]
+    current = now.astimezone(timezone.utc)
+    checked = item["checked_at"]
+    alerts = []
+    if checked > current + timedelta(minutes=5):
+        alerts.append("timestamp de verificação no futuro; metadado inválido")
+    elif current - checked > STALE_AFTER:
+        alerts.append("última verificação há mais de 48 h")
+    expires = item["expires_at"]
+    if expires is not None:
+        remaining = expires - current
+        if remaining < timedelta(0):
+            alerts.append("metadado de expiração vencido")
+        elif remaining <= EXPIRY_WINDOW:
+            alerts.append("expira em até 30 dias")
+    return alerts

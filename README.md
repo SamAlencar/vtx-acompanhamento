@@ -25,3 +25,12 @@ A proposta experimental de eventos, handoffs, decisões e custos está em regist
     node --check src/app.js
 
 A prévia é local. Este PR não publica site, configura hospedagem, adiciona login, cria conta/token, usa MCP, altera dados reais ou autoriza custo.
+
+
+## VTX-117 — metadados temporais e alertas
+
+O relatório `painel/conexoes.md` pode receber metadados locais privados com `--temporal-json` (contrato em [docs/contrato-temporal-vtx-117.md](docs/contrato-temporal-vtx-117.md)). O arquivo não é fixture pública e não deve ser versionado. O relatório apresenta verificação com mais de 48 h, expiração vencida/próxima em 30 dias e ausência de metadado como desconhecida. Timestamp não comprova conectividade ou saúde; nenhuma chamada externa, segredo ou integração é ativada.
+
+Testes sintéticos adicionais:
+
+    python3 -m unittest tests.test_temporal tests.test_temporal_panel -v
