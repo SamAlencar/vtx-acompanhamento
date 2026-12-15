@@ -162,7 +162,7 @@ def connections(
     lines.extend([
         "", "## Limites de avaliação", "",
         "- Saúde/conectividade/autenticação: **não avaliável** por este relatório; timestamp não é prova de sucesso.",
-        "- Sem metadado temporal: verificação **desconhecida**, nunca saudável.",
+        "- Sem metadado temporal: verificação **desconhecida**, sem inferência de sucesso.",
         "- Expiração é metadado declarado; não valida certificado, token ou plano.",
         "- Referências e valores de segredos são sempre omitidos.", "",
         f"Manifestos lidos: {len(manifests)}; conexões declaradas: {total}. Ausência de registros não confirma saúde.", ""
