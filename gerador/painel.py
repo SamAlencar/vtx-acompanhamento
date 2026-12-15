@@ -1,0 +1,178 @@
+"""Gera Markdown privado para VTX-090 e VTX-117 a partir de fontes existentes."""
+from __future__ import annotations
+import argparse, json, os, stat, tempfile
+from pathlib import Path
+from typing import Any
+import yaml
+
+MANIFESTOS = ("vtx-core/conexoes.yaml", "plataforma-projetos/conexoes.yaml")
+CAMPOS = ("id", "ferramenta_id", "tipo", "ambiente", "status")
+STATUS = {"a fazer", "em andamento", "concluído", "aguardando", "cancelado"}
+
+class ErroPainel(ValueError):
+    """Entrada inválida ou destino inseguro."""
+
+def validar_documento(doc: dict[str, Any]):
+    if doc.get("schema_version") != 1 or not isinstance(doc.get("projeto"), dict):
+        raise ErroPainel("JSON incompatível com VTX-089 v1")
+    fases, tarefas = doc["projeto"].get("fases"), doc["projeto"].get("tarefas")
+    if not isinstance(fases, list) or not isinstance(tarefas, list):
+        raise ErroPainel("fases/tarefas ausentes ou inválidas")
+    if not all(isinstance(x, dict) for x in fases + tarefas):
+        raise ErroPainel("fases/tarefas devem conter objetos")
+    ids = [str(t.get("id", "")) for t in tarefas]
+    if any(not x for x in ids) or len(ids) != len(set(ids)):
+        raise ErroPainel("IDs de tarefas ausentes ou duplicados")
+    return fases, tarefas
+
+def status(t: dict[str, Any]) -> str:
+    value = str(t.get("status") or "desconhecido").strip().lower()
+    return value if value in STATUS else "desconhecido"
+
+def deps_ok(t: dict[str, Any], by_id: dict[str, dict[str, Any]]) -> bool:
+    deps = t.get("depende_de") or []
+    if not isinstance(deps, list):
+        raise ErroPainel("dependências inválidas em " + str(t.get("id", "sem-id")))
+    return all(dep in by_id and status(by_id[dep]) == "concluído" for dep in deps)
+
+def portfolio(doc: dict[str, Any]) -> str:
+    _, tasks = validar_documento(doc)
+    by_id = {str(t["id"]): t for t in tasks}
+    counted = [t for t in tasks if status(t) != "cancelado"]
+    done = sum(status(t) == "concluído" for t in counted)
+    pct = round(100 * done / len(counted)) if counted else 0
+    eligible = [t for t in tasks if status(t) == "a fazer" and deps_ok(t, by_id)]
+    blocked = sum(status(t) == "a fazer" and not deps_ok(t, by_id) for t in tasks)
+    lines = [
+        "# Portfólio VTX", "",
+        "> Relatório privado, somente leitura. Não versionar nem publicar.", "",
+        "- Gerado em UTC: " + str((doc.get("meta") or {}).get("gerado_em", "não informado")),
+        f"- Progresso: **{pct}%** ({done}/{len(counted)} tarefas não canceladas concluídas)",
+        f"- Em andamento: {sum(status(t) == 'em andamento' for t in tasks)}",
+        f"- Aguardando: {sum(status(t) == 'aguardando' for t in tasks)}",
+        f"- Bloqueadas por dependência: {blocked}", "", "## Próximas tarefas elegíveis", ""
+    ]
+    if eligible:
+        for t in sorted(eligible, key=lambda x: (x.get("prioridade", 10**9), x["id"])):
+            lines.append(f"- **{t['id']} — {t.get('titulo', 'Sem título')}** ({t.get('fase', 'sem fase')})")
+    else:
+        lines.append("- Nenhuma tarefa elegível identificada.")
+    lines.extend(["", "## Tarefas", "", "| ID | Tarefa | Fase | Área | Status | Dependências |", "|---|---|---|---|---|---|"])
+    for t in sorted(tasks, key=lambda x: (str(x.get("fase", "")), x.get("prioridade", 10**9), x["id"])):
+        cells = [str(t.get(k, "—")).replace("|", "\\|").replace("\n", " ") for k in ("id", "titulo", "fase", "area")]
+        deps = ", ".join(str(x) for x in (t.get("depende_de") or [])) or "—"
+        lines.append("| " + " | ".join(cells) + f" | {status(t)} | {deps} |")
+    return "\n".join(lines) + "\n"
+
+def phases(doc: dict[str, Any]) -> str:
+    phase_list, tasks = validar_documento(doc)
+    lines = [
+        "# Fases e progresso VTX", "",
+        "> Relatório privado, somente leitura; canceladas ficam fora do denominador.", "",
+        "| Fase | Nome | Total | Concluídas | Em andamento | A fazer | Aguardando | Progresso |",
+        "|---|---|---:|---:|---:|---:|---:|---:|"
+    ]
+    for phase in phase_list:
+        fid = str(phase.get("id", ""))
+        group = [t for t in tasks if str(t.get("fase", "")) == fid and status(t) != "cancelado"]
+        total = len(group)
+        done = sum(status(t) == "concluído" for t in group)
+        active = sum(status(t) == "em andamento" for t in group)
+        todo = sum(status(t) == "a fazer" for t in group)
+        waiting = sum(status(t) == "aguardando" for t in group)
+        pct = round(100 * done / total) if total else 0
+        name = str(phase.get("nome", "Sem nome")).replace("|", "\\|")
+        lines.append(f"| {fid} | {name} | {total} | {done} | {active} | {todo} | {waiting} | {pct}% |")
+    return "\n".join(lines) + "\n"
+
+def read_manifests(projects_dir: Path):
+    result = []
+    for relative in MANIFESTOS:
+        path = projects_dir / relative
+        if not path.is_file():
+            raise ErroPainel("manifesto ausente: " + relative)
+        try:
+            data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        except (OSError, yaml.YAMLError) as exc:
+            raise ErroPainel("manifesto inválido: " + relative) from exc
+        if not isinstance(data, dict) or data.get("schema_version") != 1:
+            raise ErroPainel("contrato inválido: " + relative)
+        project, items = data.get("projeto_id"), data.get("conexoes")
+        if not isinstance(project, str) or not isinstance(items, list):
+            raise ErroPainel("estrutura inválida: " + relative)
+        for item in items:
+            if not isinstance(item, dict) or any(not isinstance(item.get(k), str) for k in CAMPOS):
+                raise ErroPainel("item de conexão inválido: " + relative)
+        result.append((project, items))
+    return result
+
+def connections(projects_dir: Path) -> str:
+    manifests = read_manifests(projects_dir)
+    total = sum(len(items) for _, items in manifests)
+    lines = [
+        "# Conexões e alertas", "",
+        "> Relatório privado. Status é declarativo; não comprova conectividade, autenticação ou saúde.", "",
+        "## Conexões declaradas", "",
+        "| Projeto | ID | Ferramenta | Tipo | Ambiente | Status declarado |",
+        "|---|---|---|---|---|---|"
+    ]
+    if total:
+        for project, items in manifests:
+            for item in sorted(items, key=lambda x: x["id"]):
+                values = [project] + [str(item[k]).replace("|", "\\|") for k in CAMPOS]
+                lines.append("| " + " | ".join(values) + " |")
+    else:
+        lines.append("| — | — | — | — | — | Nenhuma conexão declarada |")
+    lines.extend([
+        "", "## Alertas", "",
+        "- Saúde/conectividade: **não avaliável**; VTX-115/VTX-116 não executam teste remoto.",
+        "- Verificação há mais de 48 h: **não avaliável**; não há timestamp no contrato atual.",
+        "- Expiração em até 30 dias: **não avaliável**; não há data de expiração no contrato atual.",
+        "- Referências e valores de segredos são sempre omitidos.", "",
+        f"Manifestos lidos: {len(manifests)}; conexões declaradas: {total}. Ausência de registros não confirma saúde.", ""
+    ])
+    return "\n".join(lines)
+
+def generate(doc: dict[str, Any], projects_dir: Path, output_dir: Path, repo_root: Path):
+    output_dir, repo_root = output_dir.expanduser().resolve(), repo_root.resolve()
+    if output_dir == repo_root or repo_root in output_dir.parents:
+        raise ErroPainel("relatórios privados devem ficar fora da árvore do repositório")
+    content = {"portfolio.md": portfolio(doc), "fases.md": phases(doc), "conexoes.md": connections(projects_dir)}
+    output_dir.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for name, text in content.items():
+        fd, temp = tempfile.mkstemp(prefix=".painel-", suffix=".tmp", dir=output_dir)
+        try:
+            os.fchmod(fd, stat.S_IRUSR | stat.S_IWUSR)
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                stream.write(text)
+                stream.flush()
+                os.fsync(stream.fileno())
+            target = output_dir / name
+            os.replace(temp, target)
+            os.chmod(target, stat.S_IRUSR | stat.S_IWUSR)
+            paths.append(target)
+        except Exception:
+            try:
+                os.unlink(temp)
+            except FileNotFoundError:
+                pass
+            raise
+    return paths
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--json", dest="json_path", type=Path, required=True)
+    parser.add_argument("--projects-dir", type=Path, required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    args = parser.parse_args(argv)
+    try:
+        doc = json.loads(args.json_path.read_text(encoding="utf-8"))
+        paths = generate(doc, args.projects_dir, args.output_dir, Path(__file__).resolve().parents[1])
+    except (OSError, json.JSONDecodeError, ErroPainel) as exc:
+        parser.exit(2, f"erro: {exc}\n")
+    print("Painéis privados gerados: " + ", ".join(str(p) for p in paths))
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
