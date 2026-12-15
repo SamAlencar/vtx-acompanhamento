@@ -70,6 +70,13 @@ class TemporalContractTests(unittest.TestCase):
             ["timestamp de verificação no futuro; metadado inválido"],
         )
 
+    def test_campos_extras_sao_rejeitados(self):
+        with self.assertRaises(ErroTemporal):
+            validar_metadados(document([{
+                "project_id": "demo", "connection_id": "repo",
+                "checked_at": "2026-12-14T14:00:00Z", "token": "nao-permitido",
+            }]))
+
 
 if __name__ == "__main__":
     unittest.main()
