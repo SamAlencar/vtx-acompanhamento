@@ -20,6 +20,8 @@ Com o clone atualizado de SamAlencar/vtx-core ao lado deste repositório:
 
 A saída contém portfolio.md, fases.md e conexoes.md. O JSON e os relatórios não devem ser commitados, publicados ou usados como fixture pública.
 
+portfolio.md e fases.md citam no próprio cabeçalho a fonte (JSON privado VTX-089 gerado do backlog mestre e dos diários de SamAlencar/vtx-core, pelo status efetivo) e a data da coleta em UTC (`meta.gerado_em` do JSON), para nenhum número circular sem origem nem data. A validação da VTX-090, com os agregados conferidos contra o ROADMAP público do vtx-core e os limites da entrega, está em [EVIDENCIA-VTX-090.md](EVIDENCIA-VTX-090.md). Este painel privado não duplica o painel-central: aquele é o resumo público sanitizado das frentes; este é o relatório interno completo, somente leitura, gerado localmente fora da árvore Git.
+
 ## Limite dos alertas
 
 VTX-115/VTX-116 fornecem metadados e status declarativo. O contrato atual não contém timestamp de verificação nem data de expiração e não comprova conectividade. Assim, VTX-117 exibe esses sinais como não avaliáveis; não converte ausência de dados em conexão saudável. segredo_ref e valores de credenciais nunca são exibidos.
