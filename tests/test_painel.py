@@ -31,6 +31,12 @@ class PortfolioTests(unittest.TestCase):
     def test_resumo_por_fase(self):
         self.assertIn("| F11 | Plataforma interna | 3 | 1 | 0 | 2 | 0 | 33% |", phases(sample()))
 
+    def test_fonte_e_data_da_coleta_nos_dois_relatorios(self):
+        for text in (portfolio(sample()), phases(sample())):
+            self.assertIn("backlog/projeto.yaml", text)
+            self.assertIn("SamAlencar/vtx-core", text)
+            self.assertIn("Coleta (geração do JSON) em UTC: 2026-12-14T20:00:00+00:00", text)
+
 class ConnectionTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
