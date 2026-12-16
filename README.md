@@ -15,6 +15,14 @@ Protótipo estático com fixture explicitamente sintética. Não lê backlog rea
 
 Abra http://127.0.0.1:4173 no navegador e interrompa o servidor com Ctrl+C.
 
+## Interface interna web/ (VTX-096)
+
+Estrutura e portfólio somente leitura em `web/`, atrás de login
+(Cloudflare Pages + Access, ADR aceito em
+`docs/adr/0001-interface-web-acesso-restrito.md`, decisão A2-2026-008).
+Nesta etapa publica somente a fixture sintética; sem login = bloqueio.
+Detalhes de build e publicação em `web/README.md`.
+
 ## Contratos de registro
 
 A proposta experimental de eventos, handoffs, decisões e custos está em registro/SCHEMA.md. Os registros de demonstração estão em data/preview.synthetic.json e não são registros operacionais.
