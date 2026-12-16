@@ -12,7 +12,10 @@ from typing import Any
 
 import yaml
 
-from gerador.temporal import ErroTemporal, alertas_temporais, validar_metadados
+try:
+    from gerador.temporal import ErroTemporal, alertas_temporais, validar_metadados
+except ModuleNotFoundError:  # execução direta: python3 gerador/painel.py
+    from temporal import ErroTemporal, alertas_temporais, validar_metadados
 
 MANIFESTOS = ("vtx-core/conexoes.yaml", "plataforma-projetos/conexoes.yaml")
 CAMPOS = ("id", "ferramenta_id", "tipo", "ambiente", "status")
@@ -49,6 +52,17 @@ def deps_ok(t: dict[str, Any], by_id: dict[str, dict[str, Any]]) -> bool:
     return all(dep in by_id and status(by_id[dep]) == "concluído" for dep in deps)
 
 
+def fonte_e_coleta(doc: dict[str, Any]) -> list[str]:
+    """Fonte e data da coleta exibidas no próprio relatório (VTX-090)."""
+    gerado_em = str((doc.get("meta") or {}).get("gerado_em", "não informado"))
+    return [
+        "- Fonte: JSON privado VTX-089 gerado do backlog mestre "
+        "(`backlog/projeto.yaml`) e dos diários (`backlog/AAAA-MM-DD.yaml`) "
+        "de `SamAlencar/vtx-core`, pelo status efetivo.",
+        f"- Coleta (geração do JSON) em UTC: {gerado_em}",
+    ]
+
+
 def portfolio(doc: dict[str, Any]) -> str:
     _, tasks = validar_documento(doc)
     by_id = {str(t["id"]): t for t in tasks}
@@ -60,7 +74,7 @@ def portfolio(doc: dict[str, Any]) -> str:
     lines = [
         "# Portfólio VTX", "",
         "> Relatório privado, somente leitura. Não versionar nem publicar.", "",
-        "- Gerado em UTC: " + str((doc.get("meta") or {}).get("gerado_em", "não informado")),
+        *fonte_e_coleta(doc),
         f"- Progresso: **{pct}%** ({done}/{len(counted)} tarefas não canceladas concluídas)",
         f"- Em andamento: {sum(status(t) == 'em andamento' for t in tasks)}",
         f"- Aguardando: {sum(status(t) == 'aguardando' for t in tasks)}",
@@ -84,6 +98,7 @@ def phases(doc: dict[str, Any]) -> str:
     lines = [
         "# Fases e progresso VTX", "",
         "> Relatório privado, somente leitura; canceladas ficam fora do denominador.", "",
+        *fonte_e_coleta(doc), "",
         "| Fase | Nome | Total | Concluídas | Em andamento | A fazer | Aguardando | Progresso |",
         "|---|---|---:|---:|---:|---:|---:|---:|"
     ]
