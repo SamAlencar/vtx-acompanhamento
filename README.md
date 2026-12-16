@@ -29,7 +29,7 @@ A prévia é local. Este PR não publica site, configura hospedagem, adiciona lo
 
 ## VTX-117 — metadados temporais e alertas
 
-O relatório `painel/conexoes.md` pode receber metadados locais privados com `--temporal-json` (contrato em [docs/contrato-temporal-vtx-117.md](docs/contrato-temporal-vtx-117.md)). O arquivo não é fixture pública e não deve ser versionado. O relatório apresenta verificação com mais de 48 h, expiração vencida/próxima em 30 dias e ausência de metadado como desconhecida. Timestamp não comprova conectividade ou saúde; nenhuma chamada externa, segredo ou integração é ativada.
+O relatório `painel/conexoes.md` pode receber metadados locais privados com `--temporal-json` (contrato em [docs/contrato-temporal-vtx-117.md](docs/contrato-temporal-vtx-117.md)). O arquivo não é fixture pública e não deve ser versionado. O relatório apresenta conexão quebrada quando a origem declara `resultado: falha`, verificação com mais de 48 h, expiração vencida/próxima em 30 dias e ausência de metadado como desconhecida. Timestamp não comprova conectividade ou saúde; nenhuma chamada externa, segredo ou integração é ativada.
 
 Testes sintéticos adicionais:
 

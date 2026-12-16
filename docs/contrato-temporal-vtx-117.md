@@ -8,12 +8,14 @@ O gerador pode receber um arquivo local privado `--temporal-json` com `schema_ve
 
 - `checked_at` (obrigatório): instante ISO 8601 com fuso explícito, da última observação concluída;
 - `expires_at` (opcional): instante ISO 8601 com fuso explícito, quando conhecido;
-- `source` (opcional): identificador curto da origem, nunca URL, token ou payload.
+- `source` (opcional): identificador curto da origem, nunca URL, token ou payload;
+- `resultado` (opcional): `ok` ou `falha`, resultado declarado da observação pela origem; qualquer outro valor é rejeitado.
 
 Chave composta é única. Datas sem fuso, IDs ausentes, duplicidade e timestamps inválidos são rejeitados. Ausência do arquivo ou de item significa “desconhecido”, nunca “saudável”.
 
 ## Regras de alerta
 
+- `resultado: falha`: alerta de conexão quebrada (falha declarada pela origem da observação);
 - `checked_at` com mais de 48 horas: alerta de verificação desatualizada;
 - `expires_at` vencido: alerta de metadado de expiração vencido;
 - `expires_at` dentro dos próximos 30 dias: alerta de expiração próxima;
@@ -24,6 +26,6 @@ O relógio de referência deve ser injetável nos testes e UTC na execução. Li
 
 ## Limites de confiança
 
-`checked_at` informa apenas quando a origem declarou uma observação. Não comprova conectividade, autenticação, disponibilidade ou saúde. `expires_at` é metadado declarado, não valida certificado/token/plano. O contrato não aceita valores de segredo, headers, URLs privadas ou respostas de serviços. Não habilita chamadas externas, credenciais, workflow, publicação nem conexão.
+`checked_at` informa apenas quando a origem declarou uma observação e `resultado` apenas o que ela declarou ter observado; nenhum dos dois comprova conectividade, autenticação, disponibilidade ou saúde. `expires_at` é metadado declarado, não valida certificado/token/plano. O contrato não aceita valores de segredo, headers, URLs privadas ou respostas de serviços. Não habilita chamadas externas, credenciais, workflow, publicação nem conexão.
 
 O arquivo temporal é entrada local privada e não deve ser versionado nem publicado. A saída continua Markdown privado fora da árvore Git. Testes usam exclusivamente fixtures sintéticas.

@@ -42,6 +42,16 @@ class TemporalPanelTests(unittest.TestCase):
         self.assertIn("não comprova conectividade", report)
         self.assertNotIn("SEGREDO_NAO_EXIBIR", report)
 
+    def test_falha_declarada_aparece_como_conexao_quebrada(self):
+        temporal = {"schema_version": 1, "checks": [{
+            "project_id": "vtx-core", "connection_id": "repo",
+            "checked_at": "2026-12-14T14:00:00Z", "resultado": "falha",
+            "source": "fixture-sintetica",
+        }]}
+        report = connections(self.projects, temporal, self.now)
+        self.assertIn("conexão quebrada (falha declarada pela origem", report)
+        self.assertNotIn("SEGREDO_NAO_EXIBIR", report)
+
     def test_ausencia_de_metadados_e_desconhecida(self):
         report = connections(self.projects, None, self.now)
         self.assertIn("sem metadado temporal; verificação desconhecida", report)
