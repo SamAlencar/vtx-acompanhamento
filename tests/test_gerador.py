@@ -73,6 +73,32 @@ tarefas:
         with self.assertRaises(ErroGeracao):
             gravar_privado(doc, self.root / "privado.json", self.root / "repo")
 
+    def test_redacts_personal_data_in_backlog_notes(self):
+        projeto = self.backlog / "projeto.yaml"
+        projeto.write_text(
+            projeto.read_text(encoding="utf-8").replace(
+                "notas: detalhe interno",
+                "notas: contato teste@example.com CNPJ 12.345.678/0001-90",
+            ),
+            encoding="utf-8",
+        )
+        notas = self.documento()["projeto"]["tarefas"][0]["notas"]
+        self.assertNotIn("teste@example.com", notas)
+        self.assertNotIn("12.345.678/0001-90", notas)
+        self.assertIn("[removido]", notas)
+
+    def test_secret_in_backlog_notes_still_blocks(self):
+        projeto = self.backlog / "projeto.yaml"
+        projeto.write_text(
+            projeto.read_text(encoding="utf-8").replace(
+                "notas: detalhe interno",
+                "notas: token ghp_" + "a" * 24,
+            ),
+            encoding="utf-8",
+        )
+        with self.assertRaises(ErroGeracao):
+            self.documento()
+
     def test_refuses_output_inside_repository(self):
         repo = self.root / "repo"
         repo.mkdir()

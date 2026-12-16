@@ -19,15 +19,21 @@ CHAVES_TAREFA = (
     "tamanho", "depende_de", "responsavel", "notas",
 )
 STATUS_VALIDOS = {"a fazer", "em andamento", "concluído", "aguardando", "cancelado"}
-PADROES_SENSIVEIS = (
+PADROES_SEGREDO = (
     re.compile(r"(?i)\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
     re.compile(r"(?i)\bAKIA[0-9A-Z]{16}\b"),
     re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]{12,}"),
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+)
+# Dado pessoal em texto livre do backlog (ex.: e-mail/CNPJ públicos nas
+# notas) é redigido na sanitização; segredo continua bloqueando a geração.
+PADROES_PESSOAIS = (
     re.compile(r"(?i)\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"),
     re.compile(r"(?i)\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b"),
     re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"),
 )
+PADROES_SENSIVEIS = PADROES_SEGREDO + PADROES_PESSOAIS
+REDACAO = "[removido]"
 
 
 class ErroGeracao(ValueError):
@@ -60,6 +66,18 @@ def _validar_texto(valor: Any, caminho: str) -> None:
             _validar_texto(item, f"{caminho}[{indice}]")
 
 
+def _redigir_pessoal(valor: Any) -> Any:
+    if isinstance(valor, str):
+        for padrao in PADROES_PESSOAIS:
+            valor = padrao.sub(REDACAO, valor)
+        return valor
+    if isinstance(valor, dict):
+        return {chave: _redigir_pessoal(item) for chave, item in valor.items()}
+    if isinstance(valor, list):
+        return [_redigir_pessoal(item) for item in valor]
+    return valor
+
+
 def _sanitizar_tarefa(tarefa: dict[str, Any]) -> dict[str, Any]:
     resultado = {chave: tarefa[chave] for chave in CHAVES_TAREFA if chave in tarefa}
     resultado["status"] = str(resultado.get("status") or "a fazer").strip().lower()
@@ -67,6 +85,7 @@ def _sanitizar_tarefa(tarefa: dict[str, Any]) -> dict[str, Any]:
         resultado["status"] = "a fazer"
     if "depende_de" in resultado and not isinstance(resultado["depende_de"], list):
         raise ErroGeracao(f"depende_de inválido na tarefa {tarefa.get('id', 'sem-id')}")
+    resultado = _redigir_pessoal(resultado)
     _validar_texto(resultado, f"tarefa[{tarefa.get('id', 'sem-id')}]")
     return resultado
 
