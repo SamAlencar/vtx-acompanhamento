@@ -70,6 +70,30 @@ class TemporalContractTests(unittest.TestCase):
             ["timestamp de verificação no futuro; metadado inválido"],
         )
 
+    def test_falha_declarada_gera_alerta_de_conexao_quebrada(self):
+        meta = validar_metadados(document([{
+            "project_id": "demo", "connection_id": "repo",
+            "checked_at": "2026-12-14T14:00:00Z", "resultado": "falha",
+        }]))
+        self.assertEqual(
+            alertas_temporais("demo", "repo", meta, NOW),
+            ["conexão quebrada (falha declarada pela origem da observação)"],
+        )
+
+    def test_resultado_ok_recente_nao_gera_alerta(self):
+        meta = validar_metadados(document([{
+            "project_id": "demo", "connection_id": "repo",
+            "checked_at": "2026-12-14T14:00:00Z", "resultado": "ok",
+        }]))
+        self.assertEqual(alertas_temporais("demo", "repo", meta, NOW), [])
+
+    def test_resultado_invalido_e_rejeitado(self):
+        with self.assertRaises(ErroTemporal):
+            validar_metadados(document([{
+                "project_id": "demo", "connection_id": "repo",
+                "checked_at": "2026-12-14T14:00:00Z", "resultado": "saudavel",
+            }]))
+
     def test_campos_extras_sao_rejeitados(self):
         with self.assertRaises(ErroTemporal):
             validar_metadados(document([{

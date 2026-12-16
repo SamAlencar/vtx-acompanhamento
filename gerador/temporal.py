@@ -43,7 +43,7 @@ def validar_metadados(document: dict[str, Any] | None) -> dict[tuple[str, str], 
         project, connection = item.get("project_id"), item.get("connection_id")
         if not isinstance(project, str) or not project or not isinstance(connection, str) or not connection:
             raise ErroTemporal("project_id/connection_id ausentes")
-        extra = set(item) - {"project_id", "connection_id", "checked_at", "expires_at", "source"}
+        extra = set(item) - {"project_id", "connection_id", "checked_at", "expires_at", "source", "resultado"}
         if extra:
             raise ErroTemporal("propriedade não permitida no metadado temporal")
         key = (project, connection)
@@ -55,7 +55,13 @@ def validar_metadados(document: dict[str, Any] | None) -> dict[tuple[str, str], 
         source = item.get("source")
         if source is not None and (not isinstance(source, str) or len(source) > 80):
             raise ErroTemporal("source deve ser identificador curto")
-        result[key] = {"checked_at": checked, "expires_at": expires, "source": source}
+        resultado = item.get("resultado")
+        if resultado is not None and resultado not in {"ok", "falha"}:
+            raise ErroTemporal("resultado deve ser ok ou falha")
+        result[key] = {
+            "checked_at": checked, "expires_at": expires,
+            "source": source, "resultado": resultado,
+        }
     return result
 
 
@@ -73,6 +79,8 @@ def alertas_temporais(
     current = now.astimezone(timezone.utc)
     checked = item["checked_at"]
     alerts = []
+    if item.get("resultado") == "falha":
+        alerts.append("conexão quebrada (falha declarada pela origem da observação)")
     if checked > current + timedelta(minutes=5):
         alerts.append("timestamp de verificação no futuro; metadado inválido")
     elif current - checked > STALE_AFTER:
