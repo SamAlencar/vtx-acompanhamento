@@ -50,3 +50,4 @@ code{font-family:ui-monospace,monospace;font-size:.9em}
 .connection-card h3{margin:12px 0 6px}
 .connection-meta{display:flex;gap:8px;flex-wrap:wrap}
 .connection-scopes{font-size:.88rem;color:var(--muted);overflow-wrap:anywhere}
+.alert-critico{border-color:#b23a48}.alert-atencao{border-color:#b5892e}
