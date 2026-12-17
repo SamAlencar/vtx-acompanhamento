@@ -66,3 +66,26 @@ test("rejeita campos extras em qualquer nível e escopo fora do formato", () => 
     assert.throws(() => validateConnections(unsafe));
   }
 });
+
+test("fonte privada declarativa é aceita sem exigir prefixo demo-", () => {
+  const privada = structuredClone(fixture);
+  privada.meta.kind = "private-project-connections";
+  privada.projects[0].id = "projeto-declarado";
+  assert.equal(validateConnections(privada), true);
+  assert.equal(filterConnections(privada, { project: "projeto-declarado" }).length, 2);
+});
+
+test("fonte privada recusa id fora do padrão, kind desconhecido e segredo_ref", () => {
+  const mutations = [
+    data => { data.projects[0].id = "Projeto Inválido"; },
+    data => { data.meta.kind = "public-project-connections"; },
+    data => { data.projects[0].connections[0].segredo_ref = "env:NAO_REAL"; }
+  ];
+  for (const mutate of mutations) {
+    const privada = structuredClone(fixture);
+    privada.meta.kind = "private-project-connections";
+    privada.projects[0].id = "projeto-declarado";
+    mutate(privada);
+    assert.throws(() => validateConnections(privada));
+  }
+});

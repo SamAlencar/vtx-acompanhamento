@@ -1,0 +1,294 @@
+"""Fonte operacional de ferramentas e conexões por projeto (VTX-118).
+
+Lê manifestos declarativos no contrato VTX-115 do ``vtx-core``
+(``projects/<projeto>/conexoes.yaml``, schema_version 1) explicitamente
+listados na linha de comando e um payload de catálogo declarado
+(``{"catalog": [{"id", "name", "url"}, ...]}``, com links para as fichas
+F12), e gera o JSON privado consumido pela aba "Ferramentas e conexões"
+(``web/conexoes-logica.js``, kind ``private-project-connections``).
+
+Limites: somente leitura e somente metadados declarados. O
+``segredo_ref`` do manifesto é validado no formato do contrato e
+**descartado** — nunca entra na saída, nem como presença/ausência.
+Nenhuma conexão é ativada, testada ou consultada; o estado exibido é
+declarativo, não medição de saúde. Sem manifesto declarado não há
+fonte: a CLI exige ao menos um ``--manifesto`` e recusa inventar
+projetos. A saída é privada (fora da árvore Git, modo 0600) e só deve
+ser servida atrás do Access da VTX-096; a prévia pública continua com
+a fixture sintética ``data/conexoes.synthetic.json``.
+
+Validação fail-closed, espelhando o schema VTX-115 e o validador web:
+campo desconhecido, enum fora do contrato, id duplicado, ferramenta
+fora do catálogo, escopo fora do formato ``recurso:ação`` ou segredo
+conhecido recusam a fonte inteira, sem ecoar o valor recusado.
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+try:
+    from gerador.gerar import ErroGeracao, gravar_privado
+except ModuleNotFoundError:  # execução direta: python3 gerador/conexoes.py
+    from gerar import ErroGeracao, gravar_privado  # type: ignore[no-redef]
+
+TIPOS = {"api", "mcp", "webhook", "oauth", "storage", "database"}
+AMBIENTES = {"dev", "staging", "producao"}
+ESTADOS = {"planejada", "ativa", "desativada"}
+ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
+ESCOPO = re.compile(r"^[a-z][a-z0-9_-]*(:[a-z][a-z0-9_-]*)?$")
+SEGREDO_REF = re.compile(r"^(env|github_secret|vault):[A-Z0-9_./-]+$")
+URL_CATALOGO = re.compile(
+    r"^https://github\.com/SamAlencar/vtx-core/blob/main/"
+    r"knowledge/ferramentas/[a-z0-9-]+/[a-z0-9-]+\.md$"
+)
+# Mesmos padrões de gerador/gerar.py: segredo conhecido bloqueia a fonte.
+PADROES_SEGREDO = (
+    re.compile(r"(?i)\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
+    re.compile(r"(?i)\bAKIA[0-9A-Z]{16}\b"),
+    re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]{12,}"),
+    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+)
+PADROES_PESSOAIS = (
+    re.compile(r"(?i)\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"),
+    re.compile(r"(?i)\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b"),
+    re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"),
+)
+TAMANHO_MAXIMO_ARQUIVO = 1024 * 1024
+MAX_MANIFESTOS = 50
+MAX_CONEXOES_POR_PROJETO = 50
+MAX_CATALOGO = 200
+
+
+class ErroConexoes(ValueError):
+    """Manifesto ou catálogo inválido ou não exportável."""
+
+
+def _texto(valor: Any, campo: str, limite: int = 120) -> str:
+    if not isinstance(valor, str) or not valor.strip():
+        raise ErroConexoes(f"{campo} deve ser texto não vazio")
+    texto = valor.strip()
+    if len(texto) > limite:
+        raise ErroConexoes(f"{campo} excede {limite} caracteres")
+    for padrao in PADROES_SEGREDO + PADROES_PESSOAIS:
+        if padrao.search(texto):
+            raise ErroConexoes(f"conteúdo sensível bloqueado em {campo}")
+    return texto
+
+
+def _sem_chaves_duplicadas(no: Any) -> None:
+    """Recusa chaves YAML duplicadas em qualquer nível (fail-closed)."""
+    if isinstance(no, yaml.MappingNode):
+        vistos: set[str] = set()
+        for chave, valor in no.value:
+            if isinstance(chave, yaml.ScalarNode):
+                if chave.value in vistos:
+                    raise ErroConexoes("chave YAML duplicada no manifesto")
+                vistos.add(chave.value)
+            _sem_chaves_duplicadas(valor)
+    elif isinstance(no, yaml.SequenceNode):
+        for item in no.value:
+            _sem_chaves_duplicadas(item)
+
+
+def carregar_manifesto(caminho: Path) -> dict[str, Any]:
+    """Lê e valida um manifesto VTX-115; devolve só metadados exportáveis."""
+    try:
+        bruto = caminho.read_bytes()
+    except OSError as erro:
+        raise ErroConexoes("manifesto ausente ou ilegível") from erro
+    if len(bruto) > TAMANHO_MAXIMO_ARQUIVO:
+        raise ErroConexoes("manifesto excede o tamanho máximo")
+    try:
+        texto = bruto.decode("utf-8")
+        _sem_chaves_duplicadas(yaml.compose(texto))
+        manifesto = yaml.safe_load(texto)
+    except (UnicodeDecodeError, yaml.YAMLError) as erro:
+        raise ErroConexoes("manifesto YAML inválido") from erro
+    if (
+        not isinstance(manifesto, dict)
+        or set(manifesto) != {"schema_version", "projeto_id", "conexoes"}
+        or type(manifesto.get("schema_version")) is not int
+        or manifesto.get("schema_version") != 1
+    ):
+        raise ErroConexoes("manifesto deve usar schema_version 1 e campos exatos")
+    projeto_id = manifesto.get("projeto_id")
+    if not isinstance(projeto_id, str) or not ID.fullmatch(projeto_id):
+        raise ErroConexoes("projeto_id inválido no manifesto")
+    conexoes = manifesto.get("conexoes")
+    if not isinstance(conexoes, list) or len(conexoes) > MAX_CONEXOES_POR_PROJETO:
+        raise ErroConexoes("conexoes deve ser lista de até 50 itens")
+    saida: list[dict[str, Any]] = []
+    ids: set[str] = set()
+    for conexao in conexoes:
+        if not isinstance(conexao, dict) or not {
+            "id", "ferramenta_id", "tipo", "ambiente", "status",
+        } <= set(conexao) <= {
+            "id", "ferramenta_id", "tipo", "ambiente", "status",
+            "segredo_ref", "escopos",
+        }:
+            raise ErroConexoes("conexão com campos fora do contrato VTX-115")
+        identificador = conexao.get("id")
+        ferramenta = conexao.get("ferramenta_id")
+        if not isinstance(identificador, str) or not ID.fullmatch(identificador):
+            raise ErroConexoes("id de conexão inválido")
+        if identificador in ids:
+            raise ErroConexoes("id de conexão duplicado no projeto")
+        ids.add(identificador)
+        if not isinstance(ferramenta, str) or not ID.fullmatch(ferramenta):
+            raise ErroConexoes("ferramenta_id inválido")
+        if conexao.get("tipo") not in TIPOS:
+            raise ErroConexoes("tipo de conexão fora do contrato")
+        if conexao.get("ambiente") not in AMBIENTES:
+            raise ErroConexoes("ambiente fora do contrato")
+        if conexao.get("status") not in ESTADOS:
+            raise ErroConexoes("status fora do contrato")
+        if "segredo_ref" in conexao:
+            referencia = conexao["segredo_ref"]
+            if (
+                not isinstance(referencia, str)
+                or len(referencia) > 160
+                or not SEGREDO_REF.fullmatch(referencia)
+            ):
+                raise ErroConexoes("segredo_ref fora do formato do contrato")
+            # Validado e descartado: nunca entra na saída.
+        escopos = conexao.get("escopos", [])
+        if (
+            not isinstance(escopos, list)
+            or len(set(escopos)) != len(escopos)
+            or any(
+                not isinstance(escopo, str) or not ESCOPO.fullmatch(escopo)
+                for escopo in escopos
+            )
+        ):
+            raise ErroConexoes("escopos fora do formato recurso:ação")
+        saida.append({
+            "id": identificador,
+            "tool_id": ferramenta,
+            "type": conexao["tipo"],
+            "environment": conexao["ambiente"],
+            "status": conexao["status"],
+            "scopes": list(escopos),
+        })
+    return {"id": projeto_id, "name": projeto_id, "connections": saida}
+
+
+def carregar_catalogo(caminho: Path) -> list[dict[str, Any]]:
+    """Lê o payload declarado do catálogo F12 (id, name, url da ficha)."""
+    try:
+        bruto = caminho.read_bytes()
+    except OSError as erro:
+        raise ErroConexoes("catálogo ausente ou ilegível") from erro
+    if len(bruto) > TAMANHO_MAXIMO_ARQUIVO:
+        raise ErroConexoes("catálogo excede o tamanho máximo")
+    try:
+        payload = json.loads(bruto.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as erro:
+        raise ErroConexoes("catálogo JSON inválido") from erro
+    if not isinstance(payload, dict) or set(payload) != {"catalog"}:
+        raise ErroConexoes("catálogo deve ser objeto com a chave catalog")
+    catalogo = payload["catalog"]
+    if not isinstance(catalogo, list) or not catalogo or len(catalogo) > MAX_CATALOGO:
+        raise ErroConexoes("catalog deve conter de 1 a 200 ferramentas")
+    saida: list[dict[str, Any]] = []
+    ids: set[str] = set()
+    for ferramenta in catalogo:
+        if not isinstance(ferramenta, dict) or set(ferramenta) != {"id", "name", "url"}:
+            raise ErroConexoes("ferramenta do catálogo com campos fora do contrato")
+        identificador = ferramenta.get("id")
+        if not isinstance(identificador, str) or not ID.fullmatch(identificador):
+            raise ErroConexoes("id de ferramenta inválido no catálogo")
+        if identificador in ids:
+            raise ErroConexoes("id de ferramenta duplicado no catálogo")
+        ids.add(identificador)
+        url = ferramenta.get("url")
+        if not isinstance(url, str) or not URL_CATALOGO.fullmatch(url):
+            raise ErroConexoes("url de ficha fora do catálogo F12")
+        saida.append({
+            "id": identificador,
+            "name": _texto(ferramenta.get("name"), "nome da ferramenta"),
+            "url": url,
+        })
+    return saida
+
+
+def construir_conexoes(
+    manifestos: list[Path],
+    catalogo: list[dict[str, Any]],
+    *,
+    gerado_em: str | None = None,
+) -> dict[str, Any]:
+    """Consolida os manifestos declarados no documento privado da aba."""
+    if not manifestos or len(manifestos) > MAX_MANIFESTOS:
+        raise ErroConexoes("declare de 1 a 50 manifestos")
+    ferramentas = {ferramenta["id"] for ferramenta in catalogo}
+    projetos: list[dict[str, Any]] = []
+    ids_projetos: set[str] = set()
+    for caminho in manifestos:
+        projeto = carregar_manifesto(caminho)
+        if projeto["id"] in ids_projetos:
+            raise ErroConexoes("projeto duplicado entre manifestos")
+        ids_projetos.add(projeto["id"])
+        for conexao in projeto["connections"]:
+            if conexao["tool_id"] not in ferramentas:
+                raise ErroConexoes("conexão referencia ferramenta fora do catálogo")
+        projetos.append(projeto)
+    return {
+        "meta": {
+            "kind": "private-project-connections",
+            "contract_version": 1,
+            "generated_at": gerado_em
+            or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+            "notice": (
+                "Fonte privada declarativa dos manifestos VTX-115; estados "
+                "são declarações, não verificações de saúde. Servir somente "
+                "atrás do Access (VTX-096)."
+            ),
+        },
+        "catalog": catalogo,
+        "projects": projetos,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--manifesto", type=Path, action="append", required=True,
+        help="manifesto conexoes.yaml declarado (repetível)",
+    )
+    parser.add_argument(
+        "--catalogo-json", type=Path, required=True,
+        help="payload declarado do catálogo F12 (id, name, url)",
+    )
+    parser.add_argument(
+        "--output", type=Path, required=True,
+        help="destino do JSON privado, fora deste repositório",
+    )
+    args = parser.parse_args(argv)
+    raiz_repo = Path(__file__).resolve().parents[1]
+    try:
+        documento = construir_conexoes(
+            args.manifesto, carregar_catalogo(args.catalogo_json)
+        )
+        destino = gravar_privado(documento, args.output, raiz_repo)
+    except (ErroConexoes, ErroGeracao, OSError) as erro:
+        print(f"erro: {erro}", file=sys.stderr)
+        return 2
+    total = sum(len(p["connections"]) for p in documento["projects"])
+    print(
+        f"JSON privado de conexões gerado: {destino} "
+        f"({len(documento['projects'])} projetos, {total} conexões declaradas)"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

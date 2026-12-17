@@ -18,12 +18,16 @@ function filled(value) {
   return typeof value === "string" && value.trim().length > 0;
 }
 
+const KINDS = new Set(["synthetic-project-connections", "private-project-connections"]);
+const PROJECT_ID = /^[a-z0-9][a-z0-9-]{1,62}$/;
+
 export function validateConnections(data) {
   if (!exactFields(data, ROOT_FIELDS) || !exactFields(data.meta, META_FIELDS) ||
-      data.meta.kind !== "synthetic-project-connections" || data.meta.contract_version !== 1 ||
+      !KINDS.has(data.meta.kind) || data.meta.contract_version !== 1 ||
       !filled(data.meta.generated_at) || !filled(data.meta.notice)) {
-    throw new Error("Fonte não identificada como fixture sintética de conexões.");
+    throw new Error("Fonte de conexões não identificada (sintética ou privada).");
   }
+  const synthetic = data.meta.kind === "synthetic-project-connections";
   if (!Array.isArray(data.catalog) || !data.catalog.length ||
       !Array.isArray(data.projects) || !data.projects.length) {
     throw new Error("Catálogo ou projetos inválidos.");
@@ -39,9 +43,10 @@ export function validateConnections(data) {
   const projectIds = new Set();
   for (const project of data.projects) {
     if (!exactFields(project, PROJECT_FIELDS) || !filled(project.id) ||
-        !project.id.startsWith("demo-") || !filled(project.name) ||
+        (synthetic ? !project.id.startsWith("demo-") : !PROJECT_ID.test(project.id)) ||
+        !filled(project.name) ||
         !Array.isArray(project.connections) || projectIds.has(project.id)) {
-      throw new Error("Projeto sintético inválido.");
+      throw new Error("Projeto inválido na fonte de conexões.");
     }
     projectIds.add(project.id);
     const connectionIds = new Set();
