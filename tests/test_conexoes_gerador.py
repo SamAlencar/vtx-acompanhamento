@@ -147,7 +147,7 @@ class ConexoesGeradorTest(unittest.TestCase):
             f'"url":"{url}"}}]}}',
             # Chave duplicada na forma escapada também é duplicada.
             f'{{"catalog":[{{"id":"ferramenta-demo","name":"Demo","url":"{url}"}}],'
-            f'"\\u0063atalog":[{{"id":"ferramenta-demo","name":"Demo","url":"{url}"}}]}}',
+            f'"\u0063atalog":[{{"id":"ferramenta-demo","name":"Demo","url":"{url}"}}]}}',
             # id duplicado não troca a identidade da ferramenta.
             '{"catalog":[{"id":"outra","id":"ferramenta-demo",'
             f'"name":"Demo","url":"{url}"}}]}}',
@@ -171,7 +171,7 @@ class ConexoesGeradorTest(unittest.TestCase):
             + "1" * 5000
             + f',"url":"{url}"}}]}}',
             '{"catalog":' + "[" * 50000 + "]" * 50000 + "}",
-            '{"catalog":[{"id":"ferramenta-demo","name":"\\ud800",'
+            '{"catalog":[{"id":"ferramenta-demo","name":"\ud800",'
             f'"url":"{url}"}}]}}',
         )
         for indice, texto in enumerate(casos):
@@ -288,14 +288,14 @@ class ConexoesGeradorTest(unittest.TestCase):
 
     def test_recusa_formatação_unicode_e_credencial_fragmentada(self) -> None:
         nomes = (
-            "ghp_" + "A" * 12 + "\\u2060" + "A" * 12,
-            "senha\\u200e=" + "valor-sintetico-123",
+            "ghp_" + "A" * 12 + "\u2060" + "A" * 12,
+            "senha\u200e=" + "valor-sintetico-123",
             "Authorization: Token abcdefghijklmnop",
             "-----begin private key-----",
             "secretKey: valor-sintetico-123",
             "chave_api: valor-sintetico-123",
-            "nome\\u034foculto",
-            "nome\\U000e0100oculto",
+            "nome\u034foculto",
+            "nome\U000e0100oculto",
         )
         for indice, nome in enumerate(nomes):
             catalogo = json.loads(json.dumps(CATALOGO))
