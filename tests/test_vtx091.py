@@ -33,6 +33,10 @@ class AgentActivityTests(unittest.TestCase):
                        "Date.parse(b.at) - Date.parse(a.at)"):
             self.assertIn(marker, self.app)
         self.assertIn("activity(data, e.target.value)", self.app)
+        for marker in ('event.kind !== "event" && event.kind !== "handoff"',
+                       "Number.isFinite(Date.parse(event.at))",
+                       'typeof event[field] !== "string"'):
+            self.assertIn(marker, self.app)
         self.assertNotIn("innerHTML", self.app)
         self.assertNotIn("insertAdjacentHTML", self.app)
         self.assertNotRegex(self.app, r"https?://")

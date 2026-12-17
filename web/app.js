@@ -11,9 +11,11 @@ function validate(data) {
   for (const key of ["projects", "events", "decisions", "costs"]) if (!Array.isArray(data[key])) throw new Error("Coleção inválida: " + key);
   for (const project of data.projects) if (typeof project.name !== "string" || !Number.isFinite(project.progress) || project.progress < 0 || project.progress > 100) throw new Error("Projeto inválido.");
   for (const event of data.events) {
-    if (typeof event.id !== "string" || typeof event.at !== "string" || typeof event.title !== "string" || typeof event.detail !== "string") throw new Error("Evento inválido.");
+    if (typeof event.id !== "string" || !event.id || typeof event.title !== "string" || !event.title || typeof event.detail !== "string") throw new Error("Evento inválido.");
+    if (event.kind !== "event" && event.kind !== "handoff") throw new Error("Tipo de evento desconhecido.");
+    if (typeof event.at !== "string" || !Number.isFinite(Date.parse(event.at))) throw new Error("Evento sem data válida.");
     if (!data.projects.some(project => project.name === event.project)) throw new Error("Evento sem projeto correspondente.");
-    if (event.kind === "handoff" && (!event.from_role || !event.to_role || !event.handoff_state || !event.work_item)) throw new Error("Handoff sem origem, destino, estado ou item de trabalho.");
+    if (event.kind === "handoff" && ["from_role", "to_role", "handoff_state", "work_item"].some(field => typeof event[field] !== "string" || !event[field].trim())) throw new Error("Handoff sem origem, destino, estado ou item de trabalho.");
   }
 }
 function projects(data, filter = "") {
