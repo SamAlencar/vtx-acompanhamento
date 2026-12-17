@@ -34,6 +34,7 @@ import datetime as dt
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -91,7 +92,18 @@ class ErroConexoes(ValueError):
 def _texto(valor: Any, campo: str, limite: int = 120) -> str:
     if not isinstance(valor, str) or not valor.strip():
         raise ErroConexoes(f"{campo} deve ser texto não vazio")
-    texto = valor.strip()
+    texto = unicodedata.normalize("NFKC", valor.strip())
+    # Recusa todo caractere de formatação Unicode (categoria Cf),
+    # grapheme joiner e seletores de variação; a lista explícita
+    # anterior deixava invisíveis fora dela fragmentarem padrões.
+    if any(
+        unicodedata.category(caractere) == "Cf"
+        or caractere == "\u034f"
+        or "\ufe00" <= caractere <= "\ufe0f"
+        or "\U000e0100" <= caractere <= "\U000e01ef"
+        for caractere in texto
+    ):
+        raise ErroConexoes(f"{campo} contém caractere de formatação")
     try:
         texto.encode("utf-8")
     except UnicodeEncodeError as erro:
