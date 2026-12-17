@@ -38,7 +38,7 @@ despacho.
   requisição. Saída JSON sanitizada (superfície, host, status,
   classificação, motivo, instante UTC), sem corpo nem eco da URL;
   códigos 0 aprovado, 1 exposto, 2 inconclusivo/inválido.
-- `tests/test_verificar_acesso.py`: 15 testes sintéticos com
+- `tests/test_verificar_acesso.py`: 16 testes sintéticos com
   respostas injetadas (proteção por redirecionamento, exposição com
   e sem marcador da interface, inconclusivos, entradas recusadas
   sem rede, saída sem eco, domínio opcional, contrato do README).
@@ -47,7 +47,7 @@ despacho.
 
 ## Evidência executada
 
-- `python3 -m unittest tests.test_verificar_acesso`: 15/15 local.
+- `python3 -m unittest tests.test_verificar_acesso`: 16/16 local.
 - Ensaio da CLI com host reservado: recusado com
   `{"resultado": "invalido", "motivo": "producao_invalida"}` e
   código 2, sem requisição de rede.
@@ -65,6 +65,19 @@ contrato + evidência das preparações VTX-094/091/118 e a
 classificação fail-closed com saída sanitizada do monitoramento da
 VTX-251 no `vtx-core`. Nenhuma dependência nova, nenhum código
 copiado de fora dos repositórios.
+
+## Correção do revisor independente
+
+Revisor reproduziu falso positivo: redirecionamento absoluto para
+host qualquer com caminho `/cdn-cgi/access/` classificava
+`protegido`. Corrigido fail-closed: caminho Access só conta em
+redirecionamento relativo (mesma origem); absoluto só protege com
+host `*.cloudflareaccess.com`. Também validados o rótulo do preview
+e a recusa de domínio `*.cloudflareaccess.com` como superfície.
+Teste novo cobre os dois destinos absolutos; suíte do módulo 16/16
+local pelo revisor, além do ensaio real de `buscar` contra servidor
+local respondendo 302 para o Access (não seguido, classificado
+`protegido`).
 
 ## Limites nomeados (parcial)
 

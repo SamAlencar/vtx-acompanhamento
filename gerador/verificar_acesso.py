@@ -114,7 +114,10 @@ def classificar(resposta: Resposta) -> tuple[str, str]:
             ".cloudflareaccess.com"
         ):
             return "protegido", "redirecionamento_access"
-        if partes.path.startswith("/cdn-cgi/access/"):
+        # Caminho Access só conta em redirecionamento relativo (mesma
+        # origem); absoluto para host qualquer com esse caminho não
+        # prova Access e fica inconclusivo (fail-closed).
+        if not partes.netloc and partes.path.startswith("/cdn-cgi/access/"):
             return "protegido", "redirecionamento_access"
         return "inconclusivo", "redirecionamento_inesperado"
     if resposta.status == 200:
@@ -176,7 +179,7 @@ def validar_superficies(
     if not host_preview.endswith(sufixo):
         return None, "preview_fora_do_projeto"
     prefixo = host_preview[: -len(sufixo)]
-    if not prefixo or "." in prefixo:
+    if not re.fullmatch(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?", prefixo):
         return None, "preview_fora_do_projeto"
     superficies = [
         ("producao", host_producao, producao),
@@ -184,7 +187,12 @@ def validar_superficies(
     ]
     if dominio is not None:
         host_dominio = _host_valido(dominio)
-        if host_dominio is None or host_dominio.endswith(".pages.dev"):
+        if (
+            host_dominio is None
+            or host_dominio.endswith(".pages.dev")
+            or host_dominio == "cloudflareaccess.com"
+            or host_dominio.endswith(".cloudflareaccess.com")
+        ):
             return None, "dominio_invalido"
         if host_dominio in (host_producao, host_preview):
             return None, "dominio_duplicado"

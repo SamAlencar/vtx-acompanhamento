@@ -38,6 +38,17 @@ class ClassificarTests(unittest.TestCase):
             ("protegido", "redirecionamento_access"),
         )
 
+    def test_redirect_absoluto_caminho_access_host_qualquer_inconclusivo(self):
+        for destino in (
+            "https://host-qualquer.example.org/cdn-cgi/access/login",
+            "//host-qualquer.example.org/cdn-cgi/access/login",
+        ):
+            with self.subTest(destino=destino):
+                self.assertEqual(
+                    classificar(resposta(302, location=destino)),
+                    ("inconclusivo", "redirecionamento_inesperado"),
+                )
+
     def test_redirect_inesperado_inconclusivo(self):
         self.assertEqual(
             classificar(resposta(302, location="https://exemplo.invalid/")),
@@ -126,6 +137,8 @@ class ExecutarTests(unittest.TestCase):
             (PRODUCAO, PREVIEW + "?x=1", None),
             (PRODUCAO, PREVIEW, "https://exemplo-interno.pages.dev"),
             (PRODUCAO, PREVIEW, "https://interno.exemplo.invalid"),
+            (PRODUCAO, "https://-invalido_.exemplo-interno.pages.dev", None),
+            (PRODUCAO, PREVIEW, "https://equipe.cloudflareaccess.com"),
         ]
         for producao, preview, dominio in casos:
             with self.subTest(producao=producao, preview=preview, dominio=dominio):
