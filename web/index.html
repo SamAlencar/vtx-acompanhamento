@@ -22,6 +22,13 @@
 <div id="notice" class="notice" role="status" aria-live="polite">Carregando fixture sintética…</div>
 <section class="metrics"><article class="metric"><span>Projetos</span><strong id="metric-projects">—</strong></article><article class="metric"><span>Itens ativos</span><strong id="metric-active">—</strong></article><article class="metric"><span>Decisões aguardando</span><strong id="metric-decisions">—</strong></article></section>
 <section><div class="heading"><div><p class="eyebrow">PORTFÓLIO</p><h2>Projetos</h2></div><input id="filter" type="search" placeholder="Filtrar projetos…" aria-label="Filtrar projetos"></div><div id="projects" class="cards"></div></section>
+<section class="block" aria-labelledby="activity-title">
+<div class="heading"><div><p class="eyebrow">FLUXO DE TRABALHO</p><h2 id="activity-title">Atividade dos agentes e handoffs</h2></div>
+<label class="activity-filter">Projeto <select id="activity-project" aria-label="Filtrar atividade por projeto"><option value="todos">Todos os projetos</option></select></label></div>
+<p class="muted">Linha do tempo demonstrativa de eventos e passagens de trabalho. A interface não executa nem confirma handoffs.</p>
+<div id="activity-notice" class="notice" role="status" aria-live="polite">Carregando atividade sintética…</div>
+<ol id="activity" class="timeline" aria-label="Linha do tempo da atividade dos agentes"></ol>
+</section>
 </div>
 
 <div id="painel-metricas" role="tabpanel" aria-labelledby="tab-metricas" hidden>

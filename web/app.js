@@ -10,6 +10,11 @@ function validate(data) {
   if (data?.meta?.kind !== "synthetic-demo") throw new Error("Fonte não identificada como fixture sintética.");
   for (const key of ["projects", "events", "decisions", "costs"]) if (!Array.isArray(data[key])) throw new Error("Coleção inválida: " + key);
   for (const project of data.projects) if (typeof project.name !== "string" || !Number.isFinite(project.progress) || project.progress < 0 || project.progress > 100) throw new Error("Projeto inválido.");
+  for (const event of data.events) {
+    if (typeof event.id !== "string" || typeof event.at !== "string" || typeof event.title !== "string" || typeof event.detail !== "string") throw new Error("Evento inválido.");
+    if (!data.projects.some(project => project.name === event.project)) throw new Error("Evento sem projeto correspondente.");
+    if (event.kind === "handoff" && (!event.from_role || !event.to_role || !event.handoff_state || !event.work_item)) throw new Error("Handoff sem origem, destino, estado ou item de trabalho.");
+  }
 }
 function projects(data, filter = "") {
   const target = $("projects"); target.replaceChildren();
@@ -25,6 +30,30 @@ function projects(data, filter = "") {
   }
   if (!rows.length) target.append(el("p", "muted", "Nenhum projeto corresponde ao filtro."));
 }
+function activity(data, project = "todos") {
+  const target = $("activity"); target.replaceChildren();
+  const events = [...data.events]
+    .filter(event => project === "todos" || event.project === project)
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  for (const event of events) {
+    const item = el("li", "timeline-item");
+    const meta = el("div", "timeline-meta");
+    meta.append(el("span", "tag", event.kind === "handoff" ? "Handoff" : "Evento"),
+      el("time", "", dateTime.format(new Date(event.at))));
+    item.append(meta, el("h3", "", event.title), el("p", "", event.detail),
+      el("p", "timeline-context", event.project));
+    if (event.kind === "handoff") {
+      const handoff = el("div", "handoff");
+      handoff.append(el("span", "tag", "De: " + event.from_role),
+        el("span", "handoff-arrow", "→"), el("span", "tag", "Para: " + event.to_role),
+        el("span", "handoff-state", "Estado demonstrativo: " + event.handoff_state),
+        el("span", "handoff-work", "Item: " + event.work_item));
+      item.append(handoff);
+    }
+    target.append(item);
+  }
+  if (!events.length) target.append(el("li", "muted", "Nenhuma atividade corresponde ao filtro."));
+}
 function render(data) {
   $("metric-projects").textContent = data.projects.length;
   $("metric-active").textContent = data.projects.reduce((n, p) => n + p.active_items, 0);
@@ -32,6 +61,13 @@ function render(data) {
   $("updated-at").textContent = "Amostra gerada em " + dateTime.format(new Date(data.meta.generated_at));
   projects(data);
   $("filter").addEventListener("input", e => projects(data, e.target.value));
+  const projectFilter = $("activity-project");
+  for (const project of data.projects) {
+    const option = el("option", "", project.name); option.value = project.name; projectFilter.append(option);
+  }
+  activity(data);
+  projectFilter.addEventListener("change", e => activity(data, e.target.value));
+  $("activity-notice").textContent = data.events.length + " registros sintéticos carregados; " + data.events.filter(event => event.kind === "handoff").length + " handoffs demonstrativos.";
 }
 async function start() {
   try {
@@ -43,11 +79,11 @@ async function start() {
     $("notice").classList.add("error");
     $("notice").textContent = "Interface indisponível: " + error.message;
     $("updated-at").textContent = "Dados indisponíveis";
+    $("activity-notice").classList.add("error");
+    $("activity-notice").textContent = "Atividade indisponível: " + error.message;
   }
 }
 start();
-
-// Abas Portfólio / Métricas de uso (teclado: setas esquerda/direita).
 function tabs() {
   const list = [...document.querySelectorAll('[role="tab"]')];
   function activate(tab, focus) {
