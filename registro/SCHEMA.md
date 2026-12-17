@@ -1,6 +1,6 @@
 # Contratos experimentais de registro — VTX-087
 
-Estado: proposta técnica para experimento local; não é fonte operacional aprovada. A fixture executável está em data/preview.synthetic.json e é inteiramente fictícia.
+Estado: proposta técnica para experimento local; não é fonte operacional aprovada. A fixture executável está em data/preview.synthetic.json e é inteiramente fictícia. A fonte operacional de atividade e handoffs da VTX-091 está definida em docs/contrato-atividade-handoffs.md (eventos derivados dos diários do backlog; handoffs pelo schema do vtx-core); este documento continua sendo a proposta experimental dos demais registros.
 
 ## Regras comuns
 - UTF-8; datas ISO 8601 com fuso explícito; IDs estáveis e únicos por coleção.

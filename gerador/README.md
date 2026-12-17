@@ -34,11 +34,33 @@ O exemplo `gerador/projetos.synthetic.yaml` usa nomes fictícios e não represen
 
 **Portão VTX-094:** o suporte técnico e seus testes sintéticos não ativam projetos reais de clientes. A inclusão operacional de clientes continua bloqueada até Samuel decidir continuar após a etapa de uso real da VTX-094. Não preencher o manifesto com nomes, dados, URLs privadas ou conteúdo de clientes antes desse portão.
 
+## Atividade e handoffs (VTX-091)
+
+A seção `atividade` do JSON privado é derivada dos diários do backlog
+(eventos `status_registrado`, allowlist sem as notas livres, data com
+granularidade de dia) por `gerador/atividade.py`. Handoffs entram só
+por payload declarado no contrato `handoff.schema.json` do vtx-core,
+fornecido localmente:
+
+    python3 gerador/gerar.py \
+      --backlog-dir ../vtx-core/backlog \
+      --backlog-lib ../vtx-core/scripts/backlog_lib.py \
+      --handoffs-json ../dados-privados/handoffs.json \
+      --output ../dados-privados/plataforma.json
+
+Sem `--handoffs-json`, a cobertura declara `handoffs_estado:
+nao_fornecidos` (ausência de fonte não é zero handoffs). Exemplo
+sintético do arquivo de entrada: `gerador/handoffs.synthetic.json`.
+Contrato completo em `docs/contrato-atividade-handoffs.md`. No catálogo
+de projetos (VTX-097), cada repositório ganha a própria seção
+`atividade` derivada dos diários do snapshot, sem handoffs.
+
 ## Contrato
 
 - `schema_version`: versão do documento.
 - `meta`: instante UTC, fonte lógica, classificação privada, modo somente leitura e datas dos diários consolidados.
 - `projeto`: visão legada VTX, fases (id/nome) e tarefas.
+- `atividade`: eventos e handoffs da VTX-091 (contrato em `docs/contrato-atividade-handoffs.md`).
 - `projetos` (opcional): projetos por código/apelido, tipo e lista de repositórios; cada repositório inclui fases, tarefas e diários considerados.
 - Tarefas usam allowlist explícita: id, título, fase, área, prioridade, status, tamanho, dependências, responsável e notas.
 - Status efetivo e precedência temporal vêm de `backlog_lib.carregar()`; o gerador não reimplementa a consolidação.

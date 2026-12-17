@@ -26,7 +26,7 @@ Detalhes de build e publicação em `web/README.md`.
 
 ## Contratos de registro
 
-A proposta experimental de eventos, handoffs, decisões e custos está em registro/SCHEMA.md. Os registros de demonstração estão em data/preview.synthetic.json e não são registros operacionais.
+A proposta experimental de eventos, handoffs, decisões e custos está em registro/SCHEMA.md. Os registros de demonstração estão em data/preview.synthetic.json e não são registros operacionais. A fonte operacional de atividade e handoffs (VTX-091) está definida em docs/contrato-atividade-handoffs.md: eventos derivados dos diários do backlog e handoffs somente por payload declarado no contrato do vtx-core, no JSON privado do gerador; dado real só atrás do Access (VTX-096).
 
 ## Testes
 
