@@ -171,7 +171,7 @@ class ConexoesGeradorTest(unittest.TestCase):
             + "1" * 5000
             + f',"url":"{url}"}}]}}',
             '{"catalog":' + "[" * 50000 + "]" * 50000 + "}",
-            '{"catalog":[{"id":"ferramenta-demo","name":"\ud800",'
+            '{"catalog":[{"id":"ferramenta-demo","name":"\\ud800",'
             f'"url":"{url}"}}]}}',
         )
         for indice, texto in enumerate(casos):
