@@ -236,6 +236,259 @@ tarefas:
                     Path(BACKLOG_LIB),
                 )
 
+    def _agregar(self):
+        return agregar_repositorios(
+            self.documento_base(), self.manifesto, self.repos, Path(BACKLOG_LIB)
+        )
+
+    def _mutar_manifesto(self, mutacao):
+        manifesto = yaml.safe_load(self.manifesto.read_text(encoding="utf-8"))
+        mutacao(manifesto)
+        self.manifesto.write_text(
+            yaml.safe_dump(manifesto, allow_unicode=True), encoding="utf-8"
+        )
+
+    def test_rejeita_apelido_oculto_contato_e_duplicado_normalizado(self):
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "Aurora\nFAKE: concluído",
+            "Aurora\u200b",
+            "Aurora\u202eodazilaer",
+            "Aurora 11 98765-4321",
+            "Aurora 12345678909",
+            "https://cliente.exemplo.invalid",
+            "contato@exemplo.invalid",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for primeiro, segundo in (
+            ("Aurora Sul", "Aurora  Sul"),
+            ("Aurora Á", "Aurora A\u0301"),
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=primeiro, b=segundo: (
+                    m["projetos"][0].update(apelido=a),
+                    m["projetos"][1].update(apelido=b),
+                )
+            )
+            with self.assertRaises(ErroGeracao, msg=repr((primeiro, segundo))):
+                self._agregar()
+
+    def test_rejeita_nome_repositorio_fora_das_regras_owner_name(self):
+        original = self.manifesto.read_text(encoding="utf-8")
+        for nome in (
+            "demo-org/aurora-app.git",
+            "demo-org/aurora..app",
+            "demo-org/aurora_app.",
+            "demo--org/aurora-app",
+            "demo-org/" + "a" * 101,
+            "d" * 40 + "/aurora-app",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, n=nome: m["projetos"][0]["repositorios"][0].update(nome=n)
+            )
+            with self.assertRaises(ErroGeracao, msg=nome):
+                self._agregar()
+
+    def test_rejeita_caminho_nao_canonico_e_duplicado_sem_caixa(self):
+        original = self.manifesto.read_text(encoding="utf-8")
+        for caminho in ("./aurora-app", "aurora-app//", "~/aurora-app", "aurora-app/."):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, c=caminho: m["projetos"][0]["repositorios"][0].update(
+                    caminho=c
+                )
+            )
+            with self.assertRaises(ErroGeracao, msg=caminho):
+                self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._mutar_manifesto(
+            lambda m: m["projetos"][1]["repositorios"][0].update(caminho="AURORA-APP")
+        )
+        with self.assertRaises(ErroGeracao):
+            self._agregar()
+
+    def test_rejeita_snapshot_sem_mestre_e_malformado(self):
+        projeto = self.repos / "aurora-app/backlog/projeto.yaml"
+        original = projeto.read_text(encoding="utf-8")
+        projeto.unlink()
+        with self.assertRaises(ErroGeracao):
+            self._agregar()
+        for texto in (
+            "projeto: x\nfases: []\ntarefas:\n  - texto-solto\n",
+            "projeto: x\nfases: []\ntarefas:\n  - {status: a fazer}\n",
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                "  - {id: APP-1, titulo: um, status: a fazer}\n"
+                "  - {id: APP-1, titulo: dois, status: concluído}\n"
+            ),
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                "  - {id: APP-1, titulo: ok, status: bloqueado}\n"
+            ),
+            "projeto: x\nfases:\n  - texto\ntarefas: []\n",
+            (
+                "projeto: x\nfases:\n  - {id: F1, nome: um}\n"
+                "  - {id: F1, nome: dois}\ntarefas: []\n"
+            ),
+        ):
+            projeto.write_text(texto, encoding="utf-8")
+            with self.assertRaises(ErroGeracao, msg=texto):
+                self._agregar()
+        projeto.write_text(original, encoding="utf-8")
+
+    def test_rejeita_tipos_nao_exportaveis_e_segredo_em_chave(self):
+        projeto = self.repos / "aurora-app/backlog/projeto.yaml"
+        original = projeto.read_text(encoding="utf-8")
+        chave_segredo = "ghp_" + "a" * 24
+        for texto in (
+            (
+                "projeto: x\nfases: []\ntarefas:\n  - id: APP-1\n"
+                "    titulo: {teste@example.com: x}\n    status: a fazer\n"
+            ),
+            (
+                "projeto: x\nfases: []\ntarefas:\n  - id: APP-1\n"
+                "    titulo: ok\n    status: a fazer\n"
+                f"    notas: {{'{chave_segredo}': x}}\n"
+            ),
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                "  - {id: APP-1, titulo: ok, status: a fazer, prioridade: .nan}\n"
+            ),
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                "  - {id: APP-1, titulo: ok, status: a fazer, prioridade: true}\n"
+            ),
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                "  - {id: APP-1, titulo: ok, status: a fazer,"
+                " depende_de: [123, null]}\n"
+            ),
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                "  - {id: APP-1, titulo: 2026-12-17, status: a fazer}\n"
+            ),
+        ):
+            projeto.write_text(texto, encoding="utf-8")
+            with self.assertRaises(ErroGeracao, msg=texto):
+                self._agregar()
+        projeto.write_text(original, encoding="utf-8")
+
+    def test_bloqueia_segredo_jwt_e_atribuicao_nas_notas(self):
+        projeto = self.repos / "aurora-app/backlog/projeto.yaml"
+        original = projeto.read_text(encoding="utf-8")
+        jwt_sintetico = "eyJ" + "a" * 10 + "." + "b" * 10 + "." + "c" * 10
+        for notas in (jwt_sintetico, "password: valor-sintetico"):
+            projeto.write_text(
+                "projeto: x\nfases: []\ntarefas:\n"
+                f"  - {{id: APP-1, titulo: ok, status: a fazer, notas: '{notas}'}}\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ErroGeracao, msg=notas[:12]):
+                self._agregar()
+        projeto.write_text(original, encoding="utf-8")
+
+    def test_fase_nome_pessoal_e_redigido(self):
+        projeto = self.repos / "aurora-app/backlog/projeto.yaml"
+        projeto.write_text(
+            "projeto: x\nfases:\n  - {id: F1, nome: teste@example.com}\ntarefas: []\n",
+            encoding="utf-8",
+        )
+        doc = self._agregar()
+        nome = doc["projetos"][0]["repositorios"][0]["fases"][0]["nome"]
+        self.assertNotIn("teste@example.com", nome)
+        self.assertIn("[removido]", nome)
+
+    def test_rejeita_hardlink_de_projeto_para_fora(self):
+        fora = self.root / "fora.yaml"
+        fora.write_text(
+            "projeto: fora\nfases: []\ntarefas:\n"
+            "  - {id: FORA-1, titulo: externo, status: a fazer}\n",
+            encoding="utf-8",
+        )
+        projeto = self.repos / "aurora-app/backlog/projeto.yaml"
+        projeto.unlink()
+        try:
+            projeto.hardlink_to(fora)
+        except (OSError, NotImplementedError):
+            self.skipTest("hardlink indisponível neste ambiente")
+        with self.assertRaises(ErroGeracao):
+            self._agregar()
+
+    def test_revisor_bloqueia_variantes_e_redige_documento(self):
+        # Correção do revisor (só sintético): variantes do mesmo mecanismo
+        # ainda passavam — Basic/Token, ASIA/AIza, chave privada em
+        # minúsculas, atribuição em outra grafia, invisível partindo o
+        # padrão — e CPF/CNPJ sem formatação e e-mail [at]/arroba não
+        # eram redigidos; grapheme joiner/seletor no apelido escapava.
+        projeto = self.repos / "aurora-app/backlog/projeto.yaml"
+        original = projeto.read_text(encoding="utf-8")
+        wj = chr(0x2060)
+        for notas in (
+            "Basic " + "dXNlcjpwYXNzd29yZA==",
+            "Authorization: Token " + "a" * 16,
+            "-----begin private key-----",
+            "secretKey = valor-sintetico",
+            "chave_api: valor-sintetico",
+            '"senha" : "valor-sintetico"',
+            "ASIA" + "A" * 16,
+            "AIza" + "A" * 35,
+            "pass" + wj + "word: valor-sintetico",
+        ):
+            projeto.write_text(
+                "projeto: x\nfases: []\ntarefas:\n"
+                f"  - {{id: APP-1, titulo: ok, status: a fazer, notas: '{notas}'}}\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ErroGeracao, msg=notas[:12]):
+                self._agregar()
+        for notas in (
+            "doc 52998224725 fim",
+            "doc 529 982 247 25 fim",
+            "doc 11222333000181 fim",
+            "teste [at] exemplo [dot] com",
+            "teste arroba exemplo ponto com",
+            "teste" + wj + "@exemplo.com",
+        ):
+            projeto.write_text(
+                "projeto: x\nfases: []\ntarefas:\n"
+                f"  - {{id: APP-1, titulo: ok, status: a fazer, notas: '{notas}'}}\n",
+                encoding="utf-8",
+            )
+            doc = self._agregar()
+            tarefa = doc["projetos"][0]["repositorios"][0]["tarefas"][0]
+            self.assertIn("[removido]", tarefa["notas"], msg=notas[:12])
+        # Sem sobrebloqueio de contagem/nome de recurso.
+        projeto.write_text(
+            "projeto: x\nfases: []\ntarefas:\n"
+            "  - {id: APP-1, titulo: ok, status: a fazer, "
+            "notas: 'token_count: 123 secret_scanning enabled'}\n",
+            encoding="utf-8",
+        )
+        self._agregar()
+        # Estrutura falsy malformada não é filtrada como vazia.
+        projeto.write_text(
+            "projeto: x\nfases: 0\ntarefas: []\n", encoding="utf-8"
+        )
+        with self.assertRaises(ErroGeracao):
+            self._agregar()
+        projeto.write_text(original, encoding="utf-8")
+        manifesto = self.manifesto.read_text(encoding="utf-8")
+        for apelido in ("Aurora" + chr(0x034F), "Aurora" + chr(0xFE0F)):
+            self.manifesto.write_text(
+                manifesto.replace("apelido: Aurora", f"apelido: {apelido}"),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ErroGeracao):
+                self._agregar()
+        self.manifesto.write_text(manifesto, encoding="utf-8")
+
 
 if __name__ == "__main__":
     unittest.main()

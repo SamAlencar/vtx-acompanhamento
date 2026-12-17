@@ -6,11 +6,13 @@ import argparse
 import datetime as dt
 import importlib.util
 import json
+import math
 import os
 import re
 import stat
 import sys
 import tempfile
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -34,21 +36,106 @@ CHAVES_TAREFA = (
     "tamanho", "depende_de", "responsavel", "notas",
 )
 STATUS_VALIDOS = {"a fazer", "em andamento", "concluído", "aguardando", "cancelado"}
+# Segredo bloqueia, dado pessoal redige. Os padrões espelham os já
+# mesclados em ``gerador/atividade.py`` (VTX-091): cobrem chave de nuvem
+# temporária, chave de API, JWT, Basic/Token, atribuição de
+# senha/token em outra grafia e chave privada em qualquer caixa, sem
+# disparar em contagem ou nome de recurso (``token_count``,
+# ``secret_scanning``) nem em placeholder.
 PADROES_SEGREDO = (
     re.compile(r"(?i)\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
-    re.compile(r"(?i)\bAKIA[0-9A-Z]{16}\b"),
-    re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]{12,}"),
-    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+    re.compile(r"(?i)\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
+    re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
+    re.compile(r"\bsk-(?:proj-|ant-|live-)?[A-Za-z0-9_-]{16,}\b"),
+    re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
+    re.compile(
+        r"(?i)(?:\b(?:Bearer|Basic)\s+|\bAuthorization\s*:\s*Token\s+)"
+        r"[A-Za-z0-9._~+/=-]{12,}"
+    ),
+    re.compile(
+        r"(?i)\bToken\s+"
+        r"(?=[A-Za-z0-9._~+/=-]*\d)[A-Za-z0-9._~+/=-]{12,}"
+    ),
+    re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b"),
+    re.compile(r"(?i)-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----"),
+    re.compile(r"(?i)://[^\s/:@]+:[^\s/@]{4,}@"),
+    re.compile(
+        r"(?i)[\"']?\b(?:senha|password|passwd|secret|token|credencial|"
+        r"chave(?:[_-]?(?:api|secreta|privada|de[_-]?acesso))?|"
+        r"(?:client|access|api|private|auth)[_-]?(?:secret|token|key))"
+        r"(?:[_-]?(?:key|value|valor|hash))?"
+        r"[\"']?\s*[:=]\s*"
+        r"(?:[\"'](?!(?:<|\[|\*|x{3,}|exemplo|pendente|removido|nao\b|não\b))"
+        r"[^\"\'\n]{6,}[\"']"
+        r"|(?!(?:[\"']?(?:<|\[|\*|x{3,}|exemplo|pendente|removido|nao\b|não\b)))"
+        r"\S{6,})"
+    ),
 )
 # Dado pessoal em texto livre do backlog (ex.: e-mail/CNPJ públicos nas
 # notas) é redigido na sanitização; segredo continua bloqueando a geração.
 PADROES_PESSOAIS = (
-    re.compile(r"(?i)\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"),
-    re.compile(r"(?i)\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b"),
-    re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"),
+    re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"),
+    re.compile(r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b"),
+    re.compile(r"(?i)\b[A-Z0-9._%+-]+\s*@\s*[A-Z0-9.-]+\.[A-Z]{2,}\b"),
+    re.compile(
+        r"(?i)\b[A-Z0-9._%+-]+\s*(?:\[at\]|\(at\)|\barroba\b)\s*"
+        r"[A-Z0-9.-]+(?:\.|\s*(?:\[dot\]|\(dot\)|\bponto\b)\s*)[A-Z]{2,}\b"
+    ),
+)
+# CPF/CNPJ sem formatação (ou agrupado por espaço/ponto/hífen/barra) só
+# redige com dígito verificador válido: número longo comum (id de
+# execução, por exemplo) não é dado pessoal.
+DOCUMENTO_AGRUPADO = re.compile(
+    r"\b\d(?:[ .\-/]?\d){13}\b|\b\d(?:[ .\-/]?\d){10}\b"
 )
 PADROES_SENSIVEIS = PADROES_SEGREDO + PADROES_PESSOAIS
 REDACAO = "[removido]"
+
+
+def _sem_invisiveis(texto: str) -> str:
+    # Remove todo caractere de formatação (categoria Cf: zero-width,
+    # word joiner, marcas direcionais, soft hyphen), o combining
+    # grapheme joiner e seletores de variação: padrão partido por
+    # qualquer invisível não escapa (mesma regra de atividade.py).
+    limpo = "".join(
+        caractere
+        for caractere in texto
+        if unicodedata.category(caractere) != "Cf"
+        and caractere != "\u034f"
+        and not "\ufe00" <= caractere <= "\ufe0f"
+        and not "\U000e0100" <= caractere <= "\U000e01ef"
+    )
+    return unicodedata.normalize("NFC", limpo)
+
+
+def _normalizar_deteccao(texto: str) -> str:
+    return _sem_invisiveis(unicodedata.normalize("NFKC", texto))
+
+
+def _digito_verificador(digitos: str, pesos: Any) -> int:
+    resto = sum(int(d) * p for d, p in zip(digitos, pesos)) % 11
+    return 0 if resto < 2 else 11 - resto
+
+
+def _documento_valido(numero: str) -> bool:
+    """CPF (11) ou CNPJ (14) sem formatação, pelo dígito verificador."""
+    if len(set(numero)) == 1:
+        return False
+    if len(numero) == 11:
+        return (
+            _digito_verificador(numero[:9], range(10, 1, -1)) == int(numero[9])
+            and _digito_verificador(numero[:10], range(11, 1, -1))
+            == int(numero[10])
+        )
+    pesos = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+    if _digito_verificador(numero[:12], pesos) != int(numero[12]):
+        return False
+    return _digito_verificador(numero[:13], [6, *pesos]) == int(numero[13])
+
+
+def _redigir_documento(correspondencia: re.Match[str]) -> str:
+    digitos = re.sub(r"\D", "", correspondencia.group())
+    return REDACAO if _documento_valido(digitos) else correspondencia.group()
 
 
 class ErroGeracao(ValueError):
@@ -68,40 +155,143 @@ def _carregar_backlog_lib(caminho: Path):
     return modulo
 
 
-def _validar_texto(valor: Any, caminho: str) -> None:
+_CHAVE_SEGURA = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
+
+
+def _validar_texto(valor: Any, caminho: str, _profundidade: int = 0) -> None:
+    """Recusa conteúdo sensível e qualquer valor não exportável como JSON.
+
+    Chaves de mapa são validadas como valores (segredo/dado pessoal numa
+    chave não escapa), sem ecoar a chave na mensagem de erro. Tipos que o
+    YAML produz mas o JSON não representa (data, binário, conjunto), float
+    não finito e surrogate solto são recusados aqui, não na escrita.
+    """
+    if _profundidade > 50:
+        raise ErroGeracao(f"estrutura profunda demais em {caminho}")
     if isinstance(valor, str):
+        try:
+            valor.encode("utf-8")
+        except UnicodeEncodeError as erro:
+            raise ErroGeracao(f"texto não codificável em UTF-8 em {caminho}") from erro
+        normalizado = _normalizar_deteccao(valor)
         for padrao in PADROES_SENSIVEIS:
-            if padrao.search(valor):
+            if padrao.search(valor) or padrao.search(normalizado):
                 raise ErroGeracao(f"conteúdo sensível bloqueado em {caminho}")
+    elif valor is None or isinstance(valor, (bool, int)):
+        return
+    elif isinstance(valor, float):
+        if not math.isfinite(valor):
+            raise ErroGeracao(f"número não finito em {caminho}")
     elif isinstance(valor, dict):
         for chave, item in valor.items():
-            _validar_texto(item, f"{caminho}.{chave}")
-    elif isinstance(valor, list):
+            if not isinstance(chave, str):
+                raise ErroGeracao(f"chave não textual em {caminho}")
+            _validar_texto(chave, f"{caminho}.<chave>", _profundidade + 1)
+            rotulo = chave if _CHAVE_SEGURA.fullmatch(chave) else "<chave>"
+            _validar_texto(item, f"{caminho}.{rotulo}", _profundidade + 1)
+    elif isinstance(valor, (list, tuple)):
         for indice, item in enumerate(valor):
-            _validar_texto(item, f"{caminho}[{indice}]")
+            _validar_texto(item, f"{caminho}[{indice}]", _profundidade + 1)
+    else:
+        raise ErroGeracao(f"valor não exportável em {caminho}")
 
 
 def _redigir_pessoal(valor: Any) -> Any:
     if isinstance(valor, str):
+        valor = _sem_invisiveis(valor)
         for padrao in PADROES_PESSOAIS:
             valor = padrao.sub(REDACAO, valor)
-        return valor
+        return DOCUMENTO_AGRUPADO.sub(_redigir_documento, valor)
     if isinstance(valor, dict):
-        return {chave: _redigir_pessoal(item) for chave, item in valor.items()}
+        resultado: dict[Any, Any] = {}
+        for chave, item in valor.items():
+            chave_redigida = _redigir_pessoal(chave) if isinstance(chave, str) else chave
+            if chave_redigida in resultado:
+                raise ErroGeracao("chaves colidem após redação de dado pessoal")
+            resultado[chave_redigida] = _redigir_pessoal(item)
+        return resultado
     if isinstance(valor, list):
         return [_redigir_pessoal(item) for item in valor]
     return valor
 
 
-def _sanitizar_tarefa(tarefa: dict[str, Any]) -> dict[str, Any]:
+def _texto_obrigatorio(valor: Any, campo: str) -> str:
+    if not isinstance(valor, str) or not valor.strip():
+        raise ErroGeracao(f"{campo} deve ser texto não vazio")
+    return valor
+
+
+def _sanitizar_tarefa(tarefa: Any) -> dict[str, Any]:
+    if not isinstance(tarefa, dict):
+        raise ErroGeracao("tarefa do backlog deve ser um objeto")
     resultado = {chave: tarefa[chave] for chave in CHAVES_TAREFA if chave in tarefa}
-    resultado["status"] = str(resultado.get("status") or "a fazer").strip().lower()
-    if resultado["status"] not in STATUS_VALIDOS:
+    identificador = _texto_obrigatorio(resultado.get("id"), "tarefa.id")
+    if any(
+        caractere.isspace()
+        or unicodedata.category(caractere) in {"Cc", "Cf", "Cs"}
+        or caractere == "\u034f"
+        or "\ufe00" <= caractere <= "\ufe0f"
+        or "\U000e0100" <= caractere <= "\U000e01ef"
+        for caractere in identificador
+    ):
+        raise ErroGeracao("tarefa.id contém espaço ou caractere de controle")
+    _texto_obrigatorio(resultado.get("titulo"), "tarefa.titulo")
+    for campo in ("fase", "area", "tamanho", "responsavel", "notas"):
+        if campo in resultado and not isinstance(resultado[campo], str):
+            raise ErroGeracao(f"tarefa.{campo} deve ser texto")
+    for campo in ("fase", "area"):
+        if campo in resultado:
+            _texto_obrigatorio(resultado[campo], f"tarefa.{campo}")
+    if "prioridade" in resultado and type(resultado["prioridade"]) is not int:
+        raise ErroGeracao("tarefa.prioridade deve ser inteiro")
+    if "status" not in resultado:
         resultado["status"] = "a fazer"
-    if "depende_de" in resultado and not isinstance(resultado["depende_de"], list):
-        raise ErroGeracao(f"depende_de inválido na tarefa {tarefa.get('id', 'sem-id')}")
+    elif not isinstance(resultado["status"], str) or (
+        resultado["status"].strip().lower() not in STATUS_VALIDOS
+    ):
+        # Sem coerção silenciosa: status desconhecido não vira "a fazer".
+        raise ErroGeracao(f"status inválido na tarefa {identificador}")
+    else:
+        resultado["status"] = resultado["status"].strip().lower()
+    if "depende_de" in resultado:
+        dependencias = resultado["depende_de"]
+        if not isinstance(dependencias, list) or any(
+            not isinstance(item, str) or not item.strip() for item in dependencias
+        ):
+            raise ErroGeracao(f"depende_de inválido na tarefa {identificador}")
+        if len(set(dependencias)) != len(dependencias):
+            raise ErroGeracao(f"depende_de duplicado na tarefa {identificador}")
     resultado = _redigir_pessoal(resultado)
-    _validar_texto(resultado, f"tarefa[{tarefa.get('id', 'sem-id')}]")
+    _validar_texto(resultado, f"tarefa[{identificador}]")
+    return resultado
+
+
+def _sanitizar_tarefas(tarefas: Any) -> list[dict[str, Any]]:
+    if not isinstance(tarefas, list) or len(tarefas) > 10_000:
+        raise ErroGeracao("lista de tarefas inválida ou grande demais")
+    resultado = [_sanitizar_tarefa(tarefa) for tarefa in tarefas]
+    ids = [tarefa["id"] for tarefa in resultado]
+    if len(set(ids)) != len(ids):
+        raise ErroGeracao("id de tarefa duplicado no backlog")
+    return resultado
+
+
+def _sanitizar_fases(fases: Any) -> list[dict[str, Any]]:
+    if not isinstance(fases, list) or len(fases) > 1_000:
+        raise ErroGeracao("lista de fases inválida ou grande demais")
+    resultado: list[dict[str, Any]] = []
+    ids: set[str] = set()
+    for fase in fases:
+        if not isinstance(fase, dict):
+            raise ErroGeracao("fase do backlog deve ser um objeto")
+        identificador = _texto_obrigatorio(fase.get("id"), "fase.id")
+        _texto_obrigatorio(fase.get("nome"), "fase.nome")
+        if identificador in ids:
+            raise ErroGeracao("id de fase duplicado no backlog")
+        ids.add(identificador)
+        limpa = _redigir_pessoal({"id": identificador, "nome": fase["nome"]})
+        _validar_texto(limpa, f"fase[{identificador}]")
+        resultado.append(limpa)
     return resultado
 
 
@@ -113,10 +303,16 @@ def construir_documento(
     """Consolida o backlog mestre e diários usando a biblioteca canônica."""
     modulo = _carregar_backlog_lib(backlog_lib)
     projeto, dias = modulo.carregar(str(backlog_dir.resolve()))
-    fases = projeto.get("fases") or []
-    tarefas = projeto.get("tarefas") or []
-    if not isinstance(fases, list) or not isinstance(tarefas, list):
-        raise ErroGeracao("estrutura de fases/tarefas inválida no backlog")
+    if not isinstance(projeto, dict) or not isinstance(dias, list):
+        raise ErroGeracao("estrutura de backlog inválida")
+    nome_projeto = projeto.get("projeto", "")
+    if not isinstance(nome_projeto, str):
+        raise ErroGeracao("nome do projeto deve ser texto")
+    diarios = []
+    for dia in dias:
+        if not isinstance(dia, dict) or not isinstance(dia.get("data"), str):
+            raise ErroGeracao("diário sem data textual")
+        diarios.append(dia["data"])
     documento = {
         "schema_version": 1,
         "meta": {
@@ -124,31 +320,22 @@ def construir_documento(
             "fonte": "vtx-core/backlog",
             "somente_leitura": True,
             "classificacao": "privado",
-            "diarios_considerados": [dia["data"] for dia in dias],
+            "diarios_considerados": diarios,
         },
         "projeto": {
-            "nome": projeto.get("projeto", ""),
-            "fases": [
-                {chave: fase[chave] for chave in ("id", "nome") if chave in fase}
-                for fase in fases
-                if isinstance(fase, dict)
-            ],
-            "tarefas": [
-                _sanitizar_tarefa(tarefa)
-                for tarefa in tarefas
-                if isinstance(tarefa, dict)
-            ],
+            "nome": nome_projeto,
+            "fases": _sanitizar_fases(projeto.get("fases") if projeto.get("fases") is not None else []),
+            "tarefas": _sanitizar_tarefas(projeto.get("tarefas") if projeto.get("tarefas") is not None else []),
         },
     }
     titulos = {
         tarefa["id"]: tarefa["titulo"]
         for tarefa in documento["projeto"]["tarefas"]
-        if isinstance(tarefa.get("id"), str) and isinstance(tarefa.get("titulo"), str)
     }
     try:
         documento["atividade"] = construir_atividade(
             dias,
-            projeto=str(projeto.get("projeto") or ""),
+            projeto=nome_projeto,
             titulos_por_tarefa=titulos,
             handoffs=handoffs,
         )
@@ -186,12 +373,91 @@ def gravar_privado(documento: dict[str, Any], destino: Path, raiz_repo: Path) ->
 
 
 CODIGO_PROJETO = re.compile(r"^[A-Z0-9][A-Z0-9_-]{1,31}$")
-ID_REPOSITORIO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*$")
+# Owner do GitHub: 1-39 caracteres, hífen simples e nunca nas bordas.
+DONO_REPOSITORIO = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$")
+NOME_REPOSITORIO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$")
 ID_LOCAL = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
+_CATEGORIAS_OCULTAS = {"Cc", "Cf", "Cs", "Zl", "Zp"}
+
+
+def _tem_caractere_oculto(texto: str) -> bool:
+    return any(
+        unicodedata.category(c) in _CATEGORIAS_OCULTAS
+        or c == "\u034f"
+        or "\ufe00" <= c <= "\ufe0f"
+        or "\U000e0100" <= c <= "\U000e01ef"
+        for c in texto
+    )
+
+
+def _validar_apelido(apelido: Any) -> str:
+    """Apelido é rótulo curto por código, nunca contato, URL ou documento.
+
+    Controle/formatação invisível (zero-width, bidi, quebra de linha) é
+    recusado: dois apelidos visualmente iguais não podem coexistir nem um
+    apelido pode injetar linhas falsas no painel.
+    """
+    if (
+        not isinstance(apelido, str)
+        or apelido != apelido.strip()
+        or not apelido
+        or len(apelido) > 60
+        or _tem_caractere_oculto(apelido)
+    ):
+        raise ErroGeracao("apelido de projeto inválido")
+    minusculo = apelido.casefold()
+    if "@" in apelido or "://" in apelido or minusculo.startswith("www."):
+        raise ErroGeracao("apelido não pode ser contato nem URL")
+    for sequencia in re.findall(r"\d[\d\s().-]*\d|\d", apelido):
+        if sum(c.isdigit() for c in sequencia) >= 8:
+            raise ErroGeracao("apelido não pode conter documento nem telefone")
+    _validar_texto(apelido, "projeto.apelido")
+    return apelido
+
+
+def _chave_apelido(apelido: str) -> str:
+    normalizado = unicodedata.normalize("NFC", apelido)
+    return " ".join(normalizado.split()).casefold()
+
+
+def _validar_nome_repositorio(nome: Any) -> str:
+    if not isinstance(nome, str) or nome.count("/") != 1:
+        raise ErroGeracao("repositório deve usar identificador owner/name, sem URL")
+    dono, repo = nome.split("/")
+    if (
+        not DONO_REPOSITORIO.fullmatch(dono)
+        or not NOME_REPOSITORIO.fullmatch(repo)
+        or ".." in repo
+        or repo.endswith(".")
+        or repo.casefold().endswith(".git")
+    ):
+        raise ErroGeracao("repositório deve usar identificador owner/name, sem URL")
+    _validar_texto(nome, "repositório")
+    return nome
+
+
+def _validar_caminho_relativo(caminho: Any) -> Path:
+    if not isinstance(caminho, str) or not caminho or caminho != caminho.strip():
+        raise ErroGeracao("caminho local do repositório ausente")
+    if "\\" in caminho or ":" in caminho or _tem_caractere_oculto(caminho):
+        raise ErroGeracao("caminho local deve usar separadores relativos POSIX")
+    partes = caminho.split("/")
+    if any(
+        parte in {"", ".", ".."}
+        or parte.endswith((".", " "))
+        or (indice == 0 and parte.startswith("~"))
+        for indice, parte in enumerate(partes)
+    ):
+        raise ErroGeracao("caminho do repositório deve ser relativo e canônico")
+    return Path(caminho)
 
 
 def _carregar_manifesto_projetos(caminho: Path, modulo: Any) -> dict[str, Any]:
+    # Arquivo regular e com teto: FIFO/dispositivo não trava o gerador e
+    # manifesto gigante não vira expansão YAML sem limite.
     try:
+        if not caminho.is_file() or caminho.stat().st_size > 1_000_000:
+            raise ErroGeracao("manifesto de projetos ausente ou inválido")
         with caminho.open(encoding="utf-8") as arquivo:
             # ler_yaml da biblioteca canônica recusa chaves YAML duplicadas.
             manifesto = modulo.ler_yaml(arquivo)
@@ -210,6 +476,71 @@ def _carregar_manifesto_projetos(caminho: Path, modulo: Any) -> dict[str, Any]:
     return manifesto
 
 
+def _ler_yaml_snapshot(arquivo: Path, modulo: Any, identificador: str) -> Any:
+    """Lê um YAML do snapshot recusando arquivo especial, hardlink e excesso.
+
+    Hardlink para fora do snapshot escaparia da contenção que o symlink já
+    respeita: o conteúdo viria de fora sem o caminho sair da raiz.
+    """
+    try:
+        info = arquivo.stat()
+    except OSError as erro:
+        raise ErroGeracao("backlog ausente no snapshot local: " + identificador) from erro
+    if (
+        not arquivo.is_file()
+        or info.st_nlink > 1
+        or info.st_size > 10_000_000
+    ):
+        raise ErroGeracao("arquivo de backlog inválido no snapshot: " + identificador)
+    try:
+        with arquivo.open(encoding="utf-8") as aberto:
+            return modulo.ler_yaml(aberto)
+    except (OSError, yaml.YAMLError, UnicodeDecodeError) as erro:
+        raise ErroGeracao("backlog inválido no snapshot: " + identificador) from erro
+
+
+def _validar_snapshot(backlog: Path, modulo: Any, identificador: str) -> None:
+    """Valida a estrutura do snapshot antes da consolidação canônica.
+
+    Sem isto, snapshot sem ``projeto.yaml`` exportava repositório vazio,
+    fase/tarefa malformada era filtrada ou derrubava o gerador com erro
+    cru, id duplicado sobrescrevia em silêncio e status desconhecido do
+    mestre era coagido para "a fazer" pela biblioteca canônica.
+    """
+    mestre = _ler_yaml_snapshot(backlog / "projeto.yaml", modulo, identificador)
+    if not isinstance(mestre, dict):
+        raise ErroGeracao("backlog mestre inválido no snapshot: " + identificador)
+    _sanitizar_fases(mestre.get("fases") if mestre.get("fases") is not None else [])
+    tarefas = mestre.get("tarefas") if mestre.get("tarefas") is not None else []
+    if not isinstance(tarefas, list):
+        raise ErroGeracao("tarefas inválidas no snapshot: " + identificador)
+    for tarefa in tarefas:
+        if not isinstance(tarefa, dict):
+            raise ErroGeracao("tarefa malformada no snapshot: " + identificador)
+        if "status" in tarefa and (
+            not isinstance(tarefa["status"], str)
+            or tarefa["status"].strip().lower() not in STATUS_VALIDOS
+        ):
+            raise ErroGeracao("status inválido no snapshot: " + identificador)
+    _sanitizar_tarefas(tarefas)
+    for diario in sorted(
+        backlog.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].yaml")
+    ):
+        documento_dia = _ler_yaml_snapshot(diario, modulo, identificador)
+        if documento_dia is None:
+            continue
+        if not isinstance(documento_dia, dict):
+            raise ErroGeracao("diário inválido no snapshot: " + identificador)
+        entradas = documento_dia.get("tarefas") if documento_dia.get("tarefas") is not None else []
+        if not isinstance(entradas, list) or any(
+            not isinstance(entrada, dict)
+            or not isinstance(entrada.get("id"), str)
+            or not entrada["id"].strip()
+            for entrada in entradas
+        ):
+            raise ErroGeracao("diário malformado no snapshot: " + identificador)
+
+
 def agregar_repositorios(
     documento: dict[str, Any],
     manifesto_path: Path,
@@ -217,6 +548,12 @@ def agregar_repositorios(
     backlog_lib: Path,
 ) -> dict[str, Any]:
     """Agrega snapshots locais explicitamente listados; não descobre nem clona repos."""
+    if (
+        not isinstance(documento, dict)
+        or not isinstance(documento.get("meta"), dict)
+        or "projetos" in documento
+    ):
+        raise ErroGeracao("documento base inválido para o catálogo de projetos")
     modulo = _carregar_backlog_lib(backlog_lib)
     manifesto = _carregar_manifesto_projetos(manifesto_path, modulo)
     raiz = repos_root.expanduser().resolve()
@@ -226,6 +563,7 @@ def agregar_repositorios(
     apelidos: set[str] = set()
     nomes_repos: set[str] = set()
     caminhos: set[Path] = set()
+    caminhos_chaves: set[str] = set()
     resultado: list[dict[str, Any]] = []
 
     for projeto in manifesto["projetos"]:
@@ -240,9 +578,8 @@ def agregar_repositorios(
             raise ErroGeracao("código de projeto inválido")
         if codigo in codigos:
             raise ErroGeracao("código de projeto duplicado: " + codigo)
-        if not isinstance(apelido, str) or not apelido.strip() or len(apelido) > 60:
-            raise ErroGeracao("apelido de projeto inválido")
-        chave_apelido = apelido.strip().casefold()
+        apelido = _validar_apelido(apelido)
+        chave_apelido = _chave_apelido(apelido)
         if chave_apelido in apelidos:
             raise ErroGeracao("apelido de projeto duplicado: " + apelido)
         if not isinstance(tipo, str) or tipo not in {"interno", "cliente"}:
@@ -266,27 +603,22 @@ def agregar_repositorios(
             caminho_relativo = repositorio.get("caminho")
             if not isinstance(identificador, str) or not ID_LOCAL.fullmatch(identificador):
                 raise ErroGeracao("id local de repositório inválido")
-            if not isinstance(nome, str) or not ID_REPOSITORIO.fullmatch(nome):
-                raise ErroGeracao("repositório deve usar identificador owner/name, sem URL")
+            nome = _validar_nome_repositorio(nome)
             if identificador in ids_repos_projeto:
                 raise ErroGeracao("id local de repositório duplicado: " + identificador)
             ids_repos_projeto.add(identificador)
-            _validar_texto(nome, "repositório")
             if nome.casefold() in nomes_repos:
                 raise ErroGeracao("repositório duplicado no manifesto: " + nome)
-            if not isinstance(caminho_relativo, str) or not caminho_relativo.strip():
-                raise ErroGeracao("caminho local do repositório ausente")
-            if "\\" in caminho_relativo or ":" in caminho_relativo:
-                raise ErroGeracao("caminho local deve usar separadores relativos POSIX")
-            relativo = Path(caminho_relativo)
-            if relativo.is_absolute() or ".." in relativo.parts or relativo == Path("."):
-                raise ErroGeracao("caminho do repositório deve ser relativo e contido na raiz")
+            relativo = _validar_caminho_relativo(caminho_relativo)
             pasta = (raiz / relativo).resolve()
             try:
                 pasta.relative_to(raiz)
             except ValueError as erro:
                 raise ErroGeracao("caminho local escapa da raiz de repositórios") from erro
-            if pasta in caminhos:
+            # Duplicidade também sem caixa/normalização: em sistema de
+            # arquivos que ignora caixa, grafias distintas são a mesma pasta.
+            chave_caminho = unicodedata.normalize("NFC", str(pasta)).casefold()
+            if pasta in caminhos or chave_caminho in caminhos_chaves:
                 raise ErroGeracao("caminho local de repositório duplicado")
             backlog_dir = pasta / "backlog"
             if not backlog_dir.is_dir():
@@ -307,29 +639,25 @@ def agregar_repositorios(
                 raise ErroGeracao(
                     "backlog local escapa do snapshot: " + identificador
                 ) from erro
+            _validar_snapshot(backlog_resolvido, modulo, identificador)
             projeto_repo, dias = modulo.carregar(str(backlog_resolvido))
-            fases = projeto_repo.get("fases") or []
-            tarefas = projeto_repo.get("tarefas") or []
-            if not isinstance(fases, list) or not isinstance(tarefas, list):
+            if not isinstance(projeto_repo, dict) or not isinstance(dias, list):
                 raise ErroGeracao("estrutura de backlog inválida: " + identificador)
+            diarios_repo = []
+            for dia in dias:
+                if not isinstance(dia, dict) or not isinstance(dia.get("data"), str):
+                    raise ErroGeracao("diário sem data textual: " + identificador)
+                diarios_repo.append(dia["data"])
             repo_doc = {
                 "id": identificador,
                 "nome": nome,
-                "fases": [
-                    {chave: fase[chave] for chave in ("id", "nome") if chave in fase}
-                    for fase in fases if isinstance(fase, dict)
-                ],
-                "tarefas": [
-                    _sanitizar_tarefa(tarefa)
-                    for tarefa in tarefas if isinstance(tarefa, dict)
-                ],
-                "diarios_considerados": [dia["data"] for dia in dias],
+                "fases": _sanitizar_fases(projeto_repo.get("fases") if projeto_repo.get("fases") is not None else []),
+                "tarefas": _sanitizar_tarefas(projeto_repo.get("tarefas") if projeto_repo.get("tarefas") is not None else []),
+                "diarios_considerados": diarios_repo,
             }
             titulos_repo = {
                 tarefa["id"]: tarefa["titulo"]
                 for tarefa in repo_doc["tarefas"]
-                if isinstance(tarefa.get("id"), str)
-                and isinstance(tarefa.get("titulo"), str)
             }
             try:
                 repo_doc["atividade"] = construir_atividade(
@@ -341,10 +669,11 @@ def agregar_repositorios(
             saida_repos.append(repo_doc)
             nomes_repos.add(nome.casefold())
             caminhos.add(pasta)
+            caminhos_chaves.add(chave_caminho)
 
         resultado.append({
             "codigo": codigo,
-            "apelido": apelido.strip(),
+            "apelido": apelido,
             "tipo": tipo,
             "repositorios": saida_repos,
         })
