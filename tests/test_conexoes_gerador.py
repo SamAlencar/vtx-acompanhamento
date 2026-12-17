@@ -147,7 +147,7 @@ class ConexoesGeradorTest(unittest.TestCase):
             f'"url":"{url}"}}]}}',
             # Chave duplicada na forma escapada também é duplicada.
             f'{{"catalog":[{{"id":"ferramenta-demo","name":"Demo","url":"{url}"}}],'
-            f'"\\u0063atalog":[{{"id":"ferramenta-demo","name":"Demo","url":"{url}"}}]}}',
+            f'"\u0063atalog":[{{"id":"ferramenta-demo","name":"Demo","url":"{url}"}}]}}',
             # id duplicado não troca a identidade da ferramenta.
             '{"catalog":[{"id":"outra","id":"ferramenta-demo",'
             f'"name":"Demo","url":"{url}"}}]}}',
@@ -207,6 +207,103 @@ class ConexoesGeradorTest(unittest.TestCase):
         documento = json.loads(destino.read_text(encoding="utf-8"))
         self.assertEqual(documento["meta"]["kind"], "private-project-connections")
         self.assertEqual(destino.stat().st_mode & 0o777, 0o600)
+
+    def test_recusa_enum_e_escopo_nao_textuais_sem_traceback(self) -> None:
+        # Lista/mapa YAML no enum ou no escopo não é hashable e
+        # escapava como TypeError (traceback na CLI), não erro nomeado.
+        casos = (
+            MANIFESTO.replace("tipo: api", "tipo: [api]"),
+            MANIFESTO.replace("ambiente: dev", "ambiente: {x: dev}"),
+            MANIFESTO.replace("status: planejada", "status: [planejada]"),
+            MANIFESTO.replace(
+                'escopos: ["contents:read"]', 'escopos: [["contents:read"]]'
+            ),
+            MANIFESTO.replace(
+                'escopos: ["contents:read"]', "escopos: [{contents: read}]"
+            ),
+        )
+        for indice, texto in enumerate(casos):
+            manifesto = self.escrever(f"nao-textual{indice}.yaml", texto)
+            with self.assertRaises(ErroConexoes):
+                carregar_manifesto(manifesto)
+
+    def test_recusa_escopo_sem_acao_longo_ou_acima_do_teto(self) -> None:
+        casos = (
+            MANIFESTO.replace("contents:read", "contents"),
+            MANIFESTO.replace("contents:read", "a" * 100 + ":" + "b" * 99),
+            MANIFESTO.replace(
+                '["contents:read"]',
+                json.dumps([f"r{i}:read" for i in range(5000)]),
+            ),
+        )
+        for indice, texto in enumerate(casos):
+            manifesto = self.escrever(f"escopo{indice}.yaml", texto)
+            with self.assertRaises(ErroConexoes):
+                carregar_manifesto(manifesto)
+
+    def test_recusa_nome_sensivel_ou_com_controle_no_catalogo(self) -> None:
+        nomes = (
+            "sk-" + "proj-" + "A" * 30,
+            "ASIA" + "A" * 16,
+            "Bas" + "ic " + "QWxhZGRpbjpvcGVu" + "IHNlc2FtZQ==",
+            "eyJ" + "hbGciOiJIUzI1NiJ9" + ".eyJzdWIiOiIxIn0" + ".assinatura-sintetica",
+            "sen" + "ha: valor-sintetico",
+            "telefone (11) 98765-4321",
+            "nome\ncom quebra",
+            "nome\u202eoculto",
+        )
+        for indice, nome in enumerate(nomes):
+            catalogo = json.loads(json.dumps(CATALOGO))
+            catalogo["catalog"][0]["name"] = nome
+            caminho = self.escrever(
+                f"sensivel{indice}.json", json.dumps(catalogo)
+            )
+            with self.assertRaises(ErroConexoes) as contexto:
+                carregar_catalogo(caminho)
+            self.assertNotIn("valor-sintetico", str(contexto.exception))
+
+    def test_construir_recusa_catalogo_cru_e_carimbo_livre(self) -> None:
+        # Catálogo passado direto a construir_conexoes, sem
+        # carregar_catalogo, passa pela mesma validação fail-closed.
+        manifesto = self.escrever("conexoes.yaml", MANIFESTO)
+        url = CATALOGO["catalog"][0]["url"]
+        crus = (
+            [{"id": "ferramenta-demo", "name": "Demo",
+              "url": "https://evil.example/x.md"}],
+            [{"id": "ferramenta-demo", "name": "Demo", "url": url,
+              "api_key": "nao-real"}],
+            [{"id": "ferramenta-demo", "name": "Demo", "url": url},
+             {"id": "ferramenta-demo", "name": "Outra", "url": url}],
+            "nao-e-lista",
+        )
+        for cru in crus:
+            with self.assertRaises(ErroConexoes):
+                construir_conexoes([manifesto], cru)  # type: ignore[arg-type]
+        for carimbo in ("ontem", "2026-12-17T00:00:00", 123):
+            with self.assertRaises(ErroConexoes):
+                construir_conexoes(
+                    [manifesto], self.catalogo(),
+                    gerado_em=carimbo,  # type: ignore[arg-type]
+                )
+
+    def test_recusa_formatação_unicode_e_credencial_fragmentada(self) -> None:
+        nomes = (
+            "ghp_" + "A" * 12 + "\u2060" + "A" * 12,
+            "senha\u200e=" + "valor-sintetico-123",
+            "Authorization: Token abcdefghijklmnop",
+            "-----begin private key-----",
+            "secretKey: valor-sintetico-123",
+            "chave_api: valor-sintetico-123",
+            "nome\u034foculto",
+            "nome\U000e0100oculto",
+        )
+        for indice, nome in enumerate(nomes):
+            catalogo = json.loads(json.dumps(CATALOGO))
+            catalogo["catalog"][0]["name"] = nome
+            caminho = self.escrever(f"unicode{indice}.json", json.dumps(catalogo))
+            with self.assertRaises(ErroConexoes) as contexto:
+                carregar_catalogo(caminho)
+            self.assertNotIn("valor-sintetico", str(contexto.exception))
 
 
 if __name__ == "__main__":

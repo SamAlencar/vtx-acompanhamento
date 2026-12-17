@@ -89,3 +89,66 @@ test("fonte privada recusa id fora do padrão, kind desconhecido e segredo_ref",
     assert.throws(() => validateConnections(privada));
   }
 });
+
+test("recusa ids livres, texto sensível e carimbo fora do formato", () => {
+  const mutations = [
+    data => { data.catalog[0].id = "GitHub Actions!"; data.projects[0].connections[0].tool_id = "GitHub Actions!"; },
+    data => { data.projects[0].connections[0].id = "repo principal"; },
+    data => { data.projects[0].id = "demo- Projeto!"; },
+    data => { data.catalog[0].name = "sen" + "ha: valor-sintetico"; },
+    data => { data.projects[0].name = "contato@exemplo.invalid"; },
+    data => { data.catalog[0].name = "nome\n\u202eoculto"; },
+    data => { data.meta.generated_at = "ontem"; },
+    data => { data.meta.notice = "x".repeat(100000); }
+  ];
+  for (const mutate of mutations) {
+    const unsafe = structuredClone(fixture);
+    mutate(unsafe);
+    assert.throws(() => validateConnections(unsafe));
+  }
+});
+
+test("recusa fonte acima dos tetos do gerador e escopo fora do contrato", () => {
+  const mutations = [
+    data => { for (let i = 0; i < 5000; i++) data.catalog.push({ id: "t" + i, name: "T" + i, url: data.catalog[0].url }); },
+    data => { for (let i = 0; i < 5000; i++) data.projects[0].connections.push({ id: "c" + i, tool_id: "github-actions", type: "api", environment: "dev", status: "planejada", scopes: [] }); },
+    data => { data.projects[0].connections[0].scopes = Array.from({ length: 5000 }, (_, i) => "r" + i + ":read"); },
+    data => { data.projects[0].connections[0].scopes = ["contents"]; },
+    data => { data.projects[0].connections[0].scopes = ["a".repeat(100) + ":" + "b".repeat(99)]; }
+  ];
+  for (const mutate of mutations) {
+    const unsafe = structuredClone(fixture);
+    mutate(unsafe);
+    assert.throws(() => validateConnections(unsafe));
+  }
+});
+
+test("fixture sintética não declara conexão ativa", () => {
+  const unsafe = structuredClone(fixture);
+  unsafe.projects[0].connections[0].status = "ativa";
+  unsafe.projects[0].connections[0].environment = "producao";
+  assert.throws(() => validateConnections(unsafe), /Conexão inválida/);
+  const privada = structuredClone(unsafe);
+  privada.meta.kind = "private-project-connections";
+  privada.projects = [privada.projects[0]];
+  privada.projects[0].id = "projeto-declarado";
+  assert.equal(validateConnections(privada), true);
+});
+
+test("recusa formatação Unicode e credencial fragmentada em nomes", () => {
+  const names = [
+    "ghp_" + "A".repeat(12) + "\u2060" + "A".repeat(12),
+    "senha\u200e=valor-sintetico-123",
+    "Authorization: Token abcdefghijklmnop",
+    "-----begin private key-----",
+    "secretKey: valor-sintetico-123",
+    "chave_api: valor-sintetico-123",
+    "nome\u034foculto",
+    "nome\u{e0100}oculto"
+  ];
+  for (const name of names) {
+    const unsafe = structuredClone(fixture);
+    unsafe.catalog[0].name = name;
+    assert.throws(() => validateConnections(unsafe));
+  }
+});

@@ -18,10 +18,13 @@ ser servida atrás do Access da VTX-096; a prévia pública continua com
 a fixture sintética ``data/conexoes.synthetic.json``.
 
 Validação fail-closed, espelhando o schema VTX-115 e o validador web:
-campo desconhecido, enum fora do contrato, id duplicado, ferramenta
-fora do catálogo, escopo fora do formato ``recurso:ação``, chave JSON
-duplicada no catálogo ou segredo conhecido recusam a fonte inteira,
-sem ecoar o valor recusado.
+campo desconhecido, enum fora do contrato (inclusive em tipo não
+textual, que escapava como ``TypeError``), id duplicado, ferramenta
+fora do catálogo, escopo fora do formato ``recurso:ação`` ou acima
+dos tetos do contrato, chave JSON duplicada no catálogo, nome com
+conteúdo sensível ou caractere de controle e catálogo/carimbo fora
+do contrato também quando passados direto a ``construir_conexoes``
+recusam a fonte inteira, sem ecoar o valor recusado.
 """
 
 from __future__ import annotations
@@ -31,6 +34,7 @@ import datetime as dt
 import json
 import re
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -45,7 +49,7 @@ TIPOS = {"api", "mcp", "webhook", "oauth", "storage", "database"}
 AMBIENTES = {"dev", "staging", "producao"}
 ESTADOS = {"planejada", "ativa", "desativada"}
 ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
-ESCOPO = re.compile(r"^[a-z][a-z0-9_-]*(:[a-z][a-z0-9_-]*)?$")
+ESCOPO = re.compile(r"^[a-z][a-z0-9_-]*:[a-z][a-z0-9_-]*$")
 SEGREDO_REF = re.compile(r"^(env|github_secret|vault):[A-Z0-9_./-]+$")
 URL_CATALOGO = re.compile(
     r"^https://github\.com/SamAlencar/vtx-core/blob/main/"
@@ -54,19 +58,33 @@ URL_CATALOGO = re.compile(
 # Mesmos padrões de gerador/gerar.py: segredo conhecido bloqueia a fonte.
 PADROES_SEGREDO = (
     re.compile(r"(?i)\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
-    re.compile(r"(?i)\bAKIA[0-9A-Z]{16}\b"),
-    re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]{12,}"),
-    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+    re.compile(r"(?i)\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
+    re.compile(r"(?i)\b(?:Bearer|Basic|Token)\s+[A-Za-z0-9._~+/=-]{12,}"),
+    re.compile(r"(?i)\bAuthorization\s*:\s*Token\s+[A-Za-z0-9._~+/=-]{12,}"),
+    re.compile(r"(?i)-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----"),
+    re.compile(r"(?i)\b(?:secret|senha|password|passwd|token|chave[_-]?(?:api|secreta|privada)|(?:client|access|api|private|auth)[_-]?(?:secret|token|key))(?:[_-]?(?:key|value))?\s*[:=]\s*[^\s]{6,}"),
+    re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b"),
+    re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\b"),
+    re.compile(
+        r"(?i)\b(?:senha|password|passwd|token|api[_-]?key|secret|segredo)"
+        r"\s*[:=]\s*\S+"
+    ),
 )
 PADROES_PESSOAIS = (
     re.compile(r"(?i)\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"),
     re.compile(r"(?i)\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b"),
     re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"),
+    re.compile(r"\(\d{2}\)\s*9?\d{4}-\d{4}\b"),
 )
+# Controle, bidi e largura zero escondem texto do leitor sem mudar o
+# valor exibido; nome de ferramenta não precisa de nenhum deles.
+CONTROLE = re.compile(r"[\x00-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2060\ufeff]")
 TAMANHO_MAXIMO_ARQUIVO = 1024 * 1024
 MAX_MANIFESTOS = 50
 MAX_CONEXOES_POR_PROJETO = 50
 MAX_CATALOGO = 200
+MAX_ESCOPOS = 100
+MAX_ESCOPO_CARACTERES = 80  # maxLength do schema VTX-115
 
 
 class ErroConexoes(ValueError):
@@ -76,13 +94,26 @@ class ErroConexoes(ValueError):
 def _texto(valor: Any, campo: str, limite: int = 120) -> str:
     if not isinstance(valor, str) or not valor.strip():
         raise ErroConexoes(f"{campo} deve ser texto não vazio")
-    texto = valor.strip()
+    texto = unicodedata.normalize("NFKC", valor.strip())
+    # Recusa todo caractere de formatação Unicode (categoria Cf),
+    # grapheme joiner e seletores de variação; a lista explícita
+    # anterior deixava invisíveis fora dela fragmentarem padrões.
+    if any(
+        unicodedata.category(caractere) == "Cf"
+        or caractere == "\u034f"
+        or "\ufe00" <= caractere <= "\ufe0f"
+        or "\U000e0100" <= caractere <= "\U000e01ef"
+        for caractere in texto
+    ):
+        raise ErroConexoes(f"{campo} contém caractere de formatação")
     try:
         texto.encode("utf-8")
     except UnicodeEncodeError as erro:
         raise ErroConexoes(f"{campo} deve ser texto UTF-8 válido") from erro
     if len(texto) > limite:
         raise ErroConexoes(f"{campo} excede {limite} caracteres")
+    if CONTROLE.search(texto):
+        raise ErroConexoes(f"{campo} contém caractere de controle")
     for padrao in PADROES_SEGREDO + PADROES_PESSOAIS:
         if padrao.search(texto):
             raise ErroConexoes(f"conteúdo sensível bloqueado em {campo}")
@@ -104,14 +135,23 @@ def _sem_chaves_duplicadas(no: Any) -> None:
             _sem_chaves_duplicadas(item)
 
 
+def _ler_limitado(caminho: Any, rotulo: str) -> bytes:
+    """Lê no máximo o teto + 1 byte: arquivo gigante não entra inteiro."""
+    if not isinstance(caminho, (str, Path)):
+        raise ErroConexoes(f"{rotulo} deve ser um caminho")
+    try:
+        with Path(caminho).open("rb") as arquivo:
+            bruto = arquivo.read(TAMANHO_MAXIMO_ARQUIVO + 1)
+    except OSError as erro:
+        raise ErroConexoes(f"{rotulo} ausente ou ilegível") from erro
+    if len(bruto) > TAMANHO_MAXIMO_ARQUIVO:
+        raise ErroConexoes(f"{rotulo} excede o tamanho máximo")
+    return bruto
+
+
 def carregar_manifesto(caminho: Path) -> dict[str, Any]:
     """Lê e valida um manifesto VTX-115; devolve só metadados exportáveis."""
-    try:
-        bruto = caminho.read_bytes()
-    except OSError as erro:
-        raise ErroConexoes("manifesto ausente ou ilegível") from erro
-    if len(bruto) > TAMANHO_MAXIMO_ARQUIVO:
-        raise ErroConexoes("manifesto excede o tamanho máximo")
+    bruto = _ler_limitado(caminho, "manifesto")
     try:
         texto = bruto.decode("utf-8")
         _sem_chaves_duplicadas(yaml.compose(texto))
@@ -155,11 +195,19 @@ def carregar_manifesto(caminho: Path) -> dict[str, Any]:
         ids.add(identificador)
         if not isinstance(ferramenta, str) or not ID.fullmatch(ferramenta):
             raise ErroConexoes("ferramenta_id inválido")
-        if conexao.get("tipo") not in TIPOS:
+        # Tipo não textual (lista/mapa YAML) não é hashable e escapava
+        # como TypeError/traceback na consulta ao conjunto do enum.
+        if not isinstance(conexao.get("tipo"), str) or conexao["tipo"] not in TIPOS:
             raise ErroConexoes("tipo de conexão fora do contrato")
-        if conexao.get("ambiente") not in AMBIENTES:
+        if (
+            not isinstance(conexao.get("ambiente"), str)
+            or conexao["ambiente"] not in AMBIENTES
+        ):
             raise ErroConexoes("ambiente fora do contrato")
-        if conexao.get("status") not in ESTADOS:
+        if (
+            not isinstance(conexao.get("status"), str)
+            or conexao["status"] not in ESTADOS
+        ):
             raise ErroConexoes("status fora do contrato")
         if "segredo_ref" in conexao:
             referencia = conexao["segredo_ref"]
@@ -173,11 +221,14 @@ def carregar_manifesto(caminho: Path) -> dict[str, Any]:
         escopos = conexao.get("escopos", [])
         if (
             not isinstance(escopos, list)
-            or len(set(escopos)) != len(escopos)
+            or len(escopos) > MAX_ESCOPOS
             or any(
-                not isinstance(escopo, str) or not ESCOPO.fullmatch(escopo)
+                not isinstance(escopo, str)
+                or len(escopo) > MAX_ESCOPO_CARACTERES
+                or not ESCOPO.fullmatch(escopo)
                 for escopo in escopos
             )
+            or len(set(escopos)) != len(escopos)
         ):
             raise ErroConexoes("escopos fora do formato recurso:ação")
         saida.append({
@@ -215,12 +266,7 @@ def _constante_json_recusada(_constante: str) -> Any:
 
 def carregar_catalogo(caminho: Path) -> list[dict[str, Any]]:
     """Lê o payload declarado do catálogo F12 (id, name, url da ficha)."""
-    try:
-        bruto = caminho.read_bytes()
-    except OSError as erro:
-        raise ErroConexoes("catálogo ausente ou ilegível") from erro
-    if len(bruto) > TAMANHO_MAXIMO_ARQUIVO:
-        raise ErroConexoes("catálogo excede o tamanho máximo")
+    bruto = _ler_limitado(caminho, "catálogo")
     try:
         payload = json.loads(
             bruto.decode("utf-8"),
@@ -236,7 +282,11 @@ def carregar_catalogo(caminho: Path) -> list[dict[str, Any]]:
         raise ErroConexoes("catálogo JSON inválido") from erro
     if not isinstance(payload, dict) or set(payload) != {"catalog"}:
         raise ErroConexoes("catálogo deve ser objeto com a chave catalog")
-    catalogo = payload["catalog"]
+    return _validar_catalogo(payload["catalog"])
+
+
+def _validar_catalogo(catalogo: Any) -> list[dict[str, Any]]:
+    """Valida a lista do catálogo já decodificada e devolve cópia limpa."""
     if not isinstance(catalogo, list) or not catalogo or len(catalogo) > MAX_CATALOGO:
         raise ErroConexoes("catalog deve conter de 1 a 200 ferramentas")
     saida: list[dict[str, Any]] = []
@@ -268,8 +318,23 @@ def construir_conexoes(
     gerado_em: str | None = None,
 ) -> dict[str, Any]:
     """Consolida os manifestos declarados no documento privado da aba."""
-    if not manifestos or len(manifestos) > MAX_MANIFESTOS:
+    if (
+        not isinstance(manifestos, list)
+        or not manifestos
+        or len(manifestos) > MAX_MANIFESTOS
+    ):
         raise ErroConexoes("declare de 1 a 50 manifestos")
+    # Catálogo passado direto (sem carregar_catalogo) passa pela mesma
+    # validação: URL externa, campo extra, id duplicado ou nome
+    # sensível não entram na saída privada por esta porta.
+    catalogo = _validar_catalogo(catalogo)
+    if gerado_em is not None:
+        try:
+            carimbo = dt.datetime.fromisoformat(gerado_em)
+        except (TypeError, ValueError) as erro:
+            raise ErroConexoes("gerado_em deve ser instante ISO com fuso") from erro
+        if carimbo.tzinfo is None:
+            raise ErroConexoes("gerado_em deve ser instante ISO com fuso")
     ferramentas = {ferramenta["id"] for ferramenta in catalogo}
     projetos: list[dict[str, Any]] = []
     ids_projetos: set[str] = set()

@@ -38,8 +38,25 @@ Exemplo sintético do payload de catálogo:
   presença/ausência. Nenhuma referência é resolvida.
 - Ferramenta da conexão precisa existir no catálogo declarado; a URL
   da ficha precisa apontar para `knowledge/ferramentas/` do `vtx-core`.
-- Escopos no formato `recurso:ação`, sem duplicidade; enums de tipo,
-  ambiente e estado idênticos ao contrato VTX-115.
+- Escopos no formato `recurso:ação` (ação obrigatória), sem
+  duplicidade, até 100 por conexão e 80 caracteres cada (teto do
+  schema VTX-115); enums de tipo, ambiente e estado idênticos ao
+  contrato VTX-115, inclusive recusando enum/escopo em tipo não
+  textual (lista/mapa YAML) como erro nomeado, nunca traceback.
+- Tetos espelhados no gerador e no validador web: catálogo até 200
+  ferramentas, até 50 projetos e 50 conexões por projeto; ids de
+  ferramenta, projeto e conexão no padrão do contrato (sintético
+  `demo-*` no mesmo padrão); nome exibido até 120 caracteres, sem
+  caractere de controle/bidi/largura zero e sem conteúdo sensível
+  conhecido (credencial em formatos usuais, atribuição
+  `senha:`/`token:` e afins, e-mail, CPF/CNPJ, telefone); aviso até
+  500 caracteres nas mesmas regras; `generated_at` é instante ISO
+  com fuso. Catálogo passado direto a `construir_conexoes`, sem
+  `carregar_catalogo`, passa pela mesma validação, e a leitura de
+  manifesto/catálogo lê no máximo o teto de arquivo + 1 byte.
+- Fixture sintética não declara conexão `ativa`: a prévia pública
+  não exibe estado operacional fictício. Na fonte privada, `ativa`
+  continua sendo só declaração, não medição.
 - Chaves YAML duplicadas no manifesto e chaves JSON duplicadas no
   catálogo (em qualquer nível, inclusive na forma escapada — sem isto
   o primeiro valor ficaria escondido atrás do segundo), projeto
