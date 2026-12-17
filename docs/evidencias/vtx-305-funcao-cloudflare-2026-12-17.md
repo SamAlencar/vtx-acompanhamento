@@ -10,6 +10,7 @@ Data: 2026-12-17. Estado: parcial nomeada, não concluída.
 - Busca o pedido canônico em `SamAlencar/vtx-core`, valida ID, opção, janela de validade, hash de contexto, campos permitidos e padrões de segredo. Rejeita registro duplicado.
 - Cria branch determinística, grava o YAML validado e abre PR contra `main` no repositório fixo. A credencial GitHub é lida exclusivamente de `env.GITHUB_TOKEN`; não existe fallback para valor do corpo, query string, cookie ou front-end.
 - Respostas sem cache, erros sanitizados e limite de corpo; restrição de origem quando o cabeçalho Origin existe.
+- Correções do revisor independente: `decidido_em` deve ser a data atual do servidor em `America/Sao_Paulo` e o pedido deve estar vigente nessa data (sem decisão retroativa após `valido_ate`); só pedido `pendente` é aceito, sem campo `substitui` neste endpoint; `ACCESS_TEAM_DOMAIN` deve terminar em `.cloudflareaccess.com`; buscas de JWKS e GitHub com `cache: no-store`; dependência `yaml` fixada também por `package-lock.json`.
 
 ## Testes preparados
 
@@ -18,7 +19,10 @@ Data: 2026-12-17. Estado: parcial nomeada, não concluída.
 - assinatura inválida;
 - audiência incorreta;
 - e-mail não autorizado;
-- registro inválido (opção e hash divergentes).
+- registro inválido (opção e hash divergentes);
+- pedido expirado com `decidido_em` retroativo, pedido já respondido e `substitui`;
+- domínio Access fora de `cloudflareaccess.com`;
+- `submitDecision` ponta a ponta com fetch simulado: PR aberto, decisor derivado do JWT e data de São Paulo.
 
 Os testes usam chaves RSA efêmeras e fixtures sintéticas; nenhuma credencial real ou chamada real à API do GitHub.
 
@@ -34,4 +38,4 @@ Depois de Samuel cadastrar os segredos, executar ensaio sintético ponta a ponta
 
 ## Limites e evidência
 
-Não houve chamada real à Cloudflare, publicação, alteração administrativa, uso de token real, gravação de decisão real ou abertura de PR de decisão. CI GitHub Actions run 50046166667: success na HEAD 274cd51755d9546f483d1ab045ae50f7f6af6a46. Suítes Python, gerador privado, sintaxe JavaScript e testes Node de métricas, aprovações, conexões, métricas operacionais e segurança do endpoint concluíram com sucesso. A função não mescla o PR criado; CI verde, revisão independente na HEAD exata e merge continuam obrigatórios.
+Não houve chamada real à Cloudflare, publicação, alteração administrativa, uso de token real, gravação de decisão real ou abertura de PR de decisão. CI do produtor: run 50046166667 success na HEAD 274cd51755d9546f483d1ab045ae50f7f6af6a46; após as correções do revisor, o CI integral deve ser reaguardado verde na HEAD final exata antes do veredito e do merge. A função não mescla o PR criado; CI verde, revisão independente na HEAD exata e merge continuam obrigatórios.

@@ -40,11 +40,18 @@ export async function verifyAccessJwt(token, env, fetchImpl = fetch, nowSeconds 
 
   const header = parseJwtPart(parts[0]);
   const claims = parseJwtPart(parts[1]);
-  if (header.alg !== "RS256" || typeof header.kid !== "string") throw new Error("access_signature_invalid");
+  if (!header || typeof header !== "object" || Array.isArray(header) ||
+      !claims || typeof claims !== "object" || Array.isArray(claims) ||
+      header.alg !== "RS256" || typeof header.kid !== "string" || !header.kid) {
+    throw new Error("access_signature_invalid");
+  }
 
-  const teamDomain = String(env.ACCESS_TEAM_DOMAIN || "").trim().replace(/^https:\/\//, "").replace(/\/$/, "");
+  const teamDomain = String(env.ACCESS_TEAM_DOMAIN || "").trim().toLowerCase()
+    .replace(/^https:\/\//, "").replace(/\/$/, "");
   const audience = String(env.ACCESS_AUD || "").trim();
-  if (!/^[a-z0-9.-]+$/i.test(teamDomain) || !audience) throw new Error("access_configuration_missing");
+  if (!/^[a-z0-9-]+\.cloudflareaccess\.com$/.test(teamDomain) || !audience) {
+    throw new Error("access_configuration_missing");
+  }
   const issuer = `https://${teamDomain}`;
   if (claims.iss !== issuer) throw new Error("access_issuer_invalid");
   const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
@@ -60,6 +67,7 @@ export async function verifyAccessJwt(token, env, fetchImpl = fetch, nowSeconds 
   const response = await fetchImpl(`${issuer}/cdn-cgi/access/certs`, {
     headers: { Accept: "application/json" },
     redirect: "error",
+    cache: "no-store",
   });
   if (!response.ok) throw new Error("access_jwks_unavailable");
   const jwks = await response.json();
@@ -100,7 +108,7 @@ export async function calculateContextHash(pedido) {
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export function validateDecisionRecord(input, pedido, today = new Date().toISOString().slice(0, 10)) {
+export function validateDecisionRecord(input, pedido, today = saoPauloDate(new Date())) {
   const errors = [];
   if (!input || typeof input !== "object" || Array.isArray(input)) return ["registro deve ser um objeto"];
   const required = ["id", "opcao_escolhida", "decidido_em", "contexto_hash"];
@@ -119,7 +127,8 @@ export function validateDecisionRecord(input, pedido, today = new Date().toISOSt
   if (typeof pedido.pergunta !== "string" || !pedido.pergunta.trim()) errors.push("pergunta ausente no pedido");
   if (typeof pedido.limites !== "string" || !pedido.limites.trim()) errors.push("limites ausentes no pedido");
   if (pedido.status === "retirada") errors.push("pedido retirado não aceita decisão");
-  if (pedido.status !== "pendente" && pedido.status !== "respondida") errors.push("status do pedido inválido");
+  else if (pedido.status === "respondida") errors.push("pedido já respondido não aceita novo registro por este endpoint");
+  else if (pedido.status !== "pendente") errors.push("status do pedido inválido");
   const options = Array.isArray(pedido.opcoes) ? pedido.opcoes : [];
   const optionIds = options.map((option) => option?.id);
   if (options.length < 2 || options.length > 4 || options.some((option) =>
@@ -137,11 +146,14 @@ export function validateDecisionRecord(input, pedido, today = new Date().toISOSt
     if (validIsoDate(pedido.pedido_em) && input.decidido_em < pedido.pedido_em) errors.push("decisão anterior ao pedido");
     if (validIsoDate(pedido.valido_ate) && input.decidido_em > pedido.valido_ate) errors.push("decisão expirada");
     if (input.decidido_em > today) errors.push("decisão no futuro");
+    if (input.decidido_em !== today) errors.push("decidido_em deve ser a data atual do servidor");
   }
+  if (validIsoDate(pedido.pedido_em) && today < pedido.pedido_em) errors.push("pedido ainda não vigente");
+  if (validIsoDate(pedido.valido_ate) && today > pedido.valido_ate) errors.push("pedido expirado na data atual do servidor");
   if (typeof input.contexto_hash !== "string" || input.contexto_hash !== pedido.contexto_hash || !/^[0-9a-f]{64}$/.test(input.contexto_hash)) {
     errors.push("contexto_hash diverge do pedido");
   }
-  if (input.substitui !== undefined && input.substitui !== input.id) errors.push("substitui deve citar o próprio id substituído");
+  if (input.substitui !== undefined) errors.push("substituição de registro não é aceita por este endpoint");
   if (input.ressalva !== undefined && (typeof input.ressalva !== "string" || !input.ressalva.trim())) errors.push("ressalva vazia");
   if (SECRET_PATTERN.test(JSON.stringify(input))) errors.push("conteúdo com padrão de segredo recusado");
   if (SECRET_PATTERN.test(JSON.stringify(pedido))) errors.push("pedido com padrão de segredo recusado");
@@ -158,9 +170,16 @@ async function githubRequest(path, token, options = {}, fetchImpl = fetch) {
       ...(options.headers || {}),
     },
     redirect: "error",
+    cache: "no-store",
   });
   const payload = await response.json().catch(() => ({}));
   return { response, payload };
+}
+
+function saoPauloDate(now) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(now);
 }
 
 function jsonResponse(status, body) {
@@ -224,7 +243,7 @@ export async function submitDecision({ request, env, fetchImpl = fetch, now = ne
     ...(body.substitui !== undefined ? { substitui: body.substitui } : {}),
     ...(body.ressalva !== undefined ? { ressalva: body.ressalva } : {}),
   };
-  const validationErrors = validateDecisionRecord(body, pedido, now.toISOString().slice(0, 10));
+  const validationErrors = validateDecisionRecord(body, pedido, saoPauloDate(now));
   if (validationErrors.length) return jsonResponse(422, { error: "decision_record_invalid", details: validationErrors });
   const canonicalContextHash = await calculateContextHash(pedido);
   if (canonicalContextHash !== pedido.contexto_hash) return jsonResponse(422, { error: "decision_request_context_invalid" });

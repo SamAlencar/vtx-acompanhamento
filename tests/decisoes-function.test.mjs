@@ -135,3 +135,96 @@ test("aceita registro válido contra pedido íntegro e não expirado", async () 
   };
   assert.deepEqual(validateDecisionRecord(registro, pedido, "2026-12-18"), []);
 });
+
+import { submitDecision } from "../functions/api/decisoes.js";
+
+async function pedidoValido() {
+  const pedido = {
+    versao: 1, id: "DEC-2026-002", tarefa_id: "VTX-305",
+    pergunta: "Pergunta sintética",
+    opcoes: [{ id: "sim", rotulo: "Sim" }, { id: "nao", rotulo: "Não" }],
+    recomendacao: "sim", limites: "Somente ensaio",
+    pedido_em: "2026-12-17", valido_ate: "2026-12-20", status: "pendente",
+  };
+  pedido.contexto_hash = await calculateContextHash(pedido);
+  return pedido;
+}
+
+test("rejeita pedido expirado mesmo com decidido_em retroativo", async () => {
+  const pedido = await pedidoValido();
+  const registro = { id: pedido.id, opcao_escolhida: "sim", decidido_em: "2026-12-20", contexto_hash: pedido.contexto_hash };
+  const errors = validateDecisionRecord(registro, pedido, "2026-12-25");
+  assert.ok(errors.some((error) => error.includes("expirado na data atual")));
+  assert.ok(errors.some((error) => error.includes("data atual do servidor")));
+});
+
+test("rejeita pedido já respondido e campo substitui neste endpoint", async () => {
+  const pedido = await pedidoValido();
+  const registro = { id: pedido.id, opcao_escolhida: "sim", decidido_em: "2026-12-18", contexto_hash: pedido.contexto_hash };
+  assert.ok(validateDecisionRecord(registro, { ...pedido, status: "respondida" }, "2026-12-18")
+    .some((error) => error.includes("já respondido")));
+  assert.ok(validateDecisionRecord({ ...registro, substitui: pedido.id }, pedido, "2026-12-18")
+    .some((error) => error.includes("substituição")));
+});
+
+test("rejeita domínio Access fora de cloudflareaccess.com sem buscar JWKS", async () => {
+  const header = jsonPart({ alg: "RS256", typ: "JWT", kid: "test-key" });
+  const payload = jsonPart({ iss: "https://evil.example.com", aud: ["expected-audience"], exp: 1_900_000_000, email: "samuel.vtxsystems@gmail.com" });
+  await assert.rejects(
+    verifyAccessJwt(`${header}.${payload}.assinatura`, { ACCESS_TEAM_DOMAIN: "evil.example.com", ACCESS_AUD: "expected-audience" },
+      async () => { throw new Error("fetch não deveria ser chamado"); }, 1_800_000_000),
+    /access_configuration_missing/,
+  );
+});
+
+test("submitDecision abre PR com registro derivado do JWT e data de São Paulo", async () => {
+  const pedido = await pedidoValido();
+  const pair = await keyPair();
+  const { token, jwk } = await tokenFor(pair, { exp: 1_900_000_000 });
+  const calls = [];
+  let recordYaml = "";
+  const fetchImpl = async (url, options = {}) => {
+    calls.push({ url, options });
+    if (url === "https://vtx.cloudflareaccess.com/cdn-cgi/access/certs") {
+      return new Response(JSON.stringify({ keys: [jwk] }), { status: 200 });
+    }
+    if (url.endsWith("/contents/backlog/decisoes/pedidos/DEC-2026-002.yaml?ref=main")) {
+      const yaml = [
+        "versao: 1", "id: DEC-2026-002", "tarefa_id: VTX-305",
+        "pergunta: Pergunta sintética",
+        "opcoes:", "  - id: sim", "    rotulo: Sim", "  - id: nao", "    rotulo: Não",
+        "recomendacao: sim", "limites: Somente ensaio",
+        "pedido_em: '2026-12-17'", "valido_ate: '2026-12-20'", "status: pendente",
+        `contexto_hash: ${pedido.contexto_hash}`, "",
+      ].join("\n");
+      return new Response(JSON.stringify({ content: Buffer.from(yaml).toString("base64") }), { status: 200 });
+    }
+    if (url.endsWith("/contents/backlog/decisoes/registros/DEC-2026-002.yaml?ref=main")) {
+      return new Response("{}", { status: 404 });
+    }
+    if (url.endsWith("/git/ref/heads/main")) return new Response(JSON.stringify({ object: { sha: "a".repeat(40) } }), { status: 200 });
+    if (url.endsWith("/git/refs")) return new Response("{}", { status: 201 });
+    if (url.endsWith("/contents/backlog/decisoes/registros/DEC-2026-002.yaml")) {
+      recordYaml = Buffer.from(JSON.parse(options.body).content, "base64").toString("utf8");
+      return new Response("{}", { status: 201 });
+    }
+    if (url.endsWith("/pulls")) return new Response(JSON.stringify({ html_url: "https://example.invalid/pr/1" }), { status: 201 });
+    throw new Error(`URL inesperada: ${url}`);
+  };
+  const request = new Request("https://vtx-acompanhamento-interno.pages.dev/api/decisoes", {
+    method: "POST",
+    headers: { "content-type": "application/json", "cf-access-jwt-assertion": token },
+    body: JSON.stringify({ id: pedido.id, opcao_escolhida: "sim", decidido_em: "2026-12-17", contexto_hash: pedido.contexto_hash }),
+  });
+  // 2026-12-18T02:30Z ainda é 2026-12-17 em America/Sao_Paulo.
+  const response = await submitDecision({
+    request,
+    env: { ...env, GITHUB_TOKEN: "token-sintetico-de-teste" },
+    fetchImpl,
+    now: new Date("2026-12-18T02:30:00.000Z"),
+  });
+  assert.equal(response.status, 201);
+  assert.match(recordYaml, /decidido_por: samuel\.vtxsystems@gmail\.com/);
+  assert.match(recordYaml, /decidido_em: 2026-12-17/);
+  assert.ok(calls.every((call) => call.options.cache === "no-store"));
+});
