@@ -109,6 +109,6 @@ test("calcula hash canônico compatível com o contrato VTX-304", async () => {
     limites: "Somente ensaio",
   };
   const hash = await calculateContextHash(pedido);
-  assert.match(hash, /^[0-9a-f]{64}$/);
+  assert.equal(hash, "c4aa0e29c15564ce99971d08bb37a43884587cdd4022d0521958818e44d978cf");
   assert.equal(hash, await calculateContextHash({ ...pedido, opcoes: [...pedido.opcoes] }));
 });
