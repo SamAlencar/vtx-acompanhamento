@@ -95,3 +95,8 @@ reais atrás do Access e a publicação protegida/teste negativo sem
 login são da VTX-096 (dono Samuel), após a concepção etapa 2; nenhum
 manifesto real foi lido nem versionado nesta rodada. O estado
 exibido segue declarativo, não medição de saúde.
+
+
+## Correção da revisão independente
+
+Sondagem adversarial adicional, somente sintética, encontrou caracteres de formatação Unicode fora da lista explícita (word joiner, grapheme joiner e seletor de variação) e grafias de credencial fragmentadas (`Authorization: Token`, chave privada em caixa baixa, `secretKey` e `chave_api`) que ainda podiam passar nos nomes. Correção no mesmo módulo: normalização NFKC antes das verificações, recusa de toda categoria Unicode `Cf`, grapheme joiner e seletores de variação, padrões adicionais de autorização/chave privada/atribuições no gerador e espelhamento na aba. Regressões sintéticas acrescentadas nas duas suítes. VTX-118 permanece parcial nomeada; manifestos reais atrás do Access e concepção etapa 2 continuam com dono Samuel.
