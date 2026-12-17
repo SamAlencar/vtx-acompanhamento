@@ -286,6 +286,25 @@ class ConexoesGeradorTest(unittest.TestCase):
                     gerado_em=carimbo,  # type: ignore[arg-type]
                 )
 
+    def test_recusa_formatação_unicode_e_credencial_fragmentada(self) -> None:
+        nomes = (
+            "ghp_" + "A" * 12 + "\\u2060" + "A" * 12,
+            "senha\\u200e=" + "valor-sintetico-123",
+            "Authorization: Token abcdefghijklmnop",
+            "-----begin private key-----",
+            "secretKey: valor-sintetico-123",
+            "chave_api: valor-sintetico-123",
+            "nome\\u034foculto",
+            "nome\\U000e0100oculto",
+        )
+        for indice, nome in enumerate(nomes):
+            catalogo = json.loads(json.dumps(CATALOGO))
+            catalogo["catalog"][0]["name"] = nome
+            caminho = self.escrever(f"unicode{indice}.json", json.dumps(catalogo))
+            with self.assertRaises(ErroConexoes) as contexto:
+                carregar_catalogo(caminho)
+            self.assertNotIn("valor-sintetico", str(contexto.exception))
+
 
 if __name__ == "__main__":
     unittest.main()
