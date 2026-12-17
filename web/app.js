@@ -46,3 +46,26 @@ async function start() {
   }
 }
 start();
+
+// Abas Portfólio / Métricas de uso (teclado: setas esquerda/direita).
+function tabs() {
+  const list = [...document.querySelectorAll('[role="tab"]')];
+  function activate(tab, focus) {
+    for (const item of list) {
+      const selected = item === tab;
+      item.setAttribute("aria-selected", String(selected));
+      item.tabIndex = selected ? 0 : -1;
+      document.getElementById(item.getAttribute("aria-controls")).hidden = !selected;
+    }
+    if (focus) tab.focus();
+  }
+  list.forEach((tab, index) => {
+    tab.addEventListener("click", () => activate(tab, false));
+    tab.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      const step = event.key === "ArrowRight" ? 1 : -1;
+      activate(list[(index + step + list.length) % list.length], true);
+    });
+  });
+}
+tabs();

@@ -1,0 +1,611 @@
+{
+  "catalogo_arquivos": [
+    {
+      "caminho": "skills/revisao-pr/SKILL.md",
+      "tipo": "skill"
+    },
+    {
+      "caminho": "skills/frontend-web/SKILL.md",
+      "tipo": "skill"
+    },
+    {
+      "caminho": "skills/migracao-banco/SKILL.md",
+      "tipo": "skill"
+    },
+    {
+      "caminho": "knowledge/processos/fluxo-entre-agentes.md",
+      "tipo": "knowledge"
+    },
+    {
+      "caminho": "knowledge/tecnologia/frontend-web.md",
+      "tipo": "knowledge"
+    },
+    {
+      "caminho": "knowledge/seguranca/segredos.md",
+      "tipo": "knowledge"
+    },
+    {
+      "caminho": "knowledge/arquitetura/decisoes-antigas.md",
+      "tipo": "knowledge"
+    },
+    {
+      "caminho": "scripts/gerar_roadmap.py",
+      "tipo": "script"
+    },
+    {
+      "caminho": "scripts/validar_backlog.py",
+      "tipo": "script"
+    },
+    {
+      "caminho": "scripts/backup_legado.sh",
+      "tipo": "script"
+    },
+    {
+      "caminho": "templates/pr-descricao.md",
+      "tipo": "template"
+    },
+    {
+      "caminho": "templates/evidencia.md",
+      "tipo": "template"
+    },
+    {
+      "caminho": "templates/ata-reuniao.md",
+      "tipo": "template"
+    },
+    {
+      "caminho": "prompts/despacho-produtor.md",
+      "tipo": "prompt"
+    },
+    {
+      "caminho": "prompts/despacho-revisor.md",
+      "tipo": "prompt"
+    },
+    {
+      "caminho": "src/autenticacao.py",
+      "tipo": "codigo"
+    },
+    {
+      "caminho": "src/painel.py",
+      "tipo": "codigo"
+    }
+  ],
+  "meta": {
+    "contract_version": 1,
+    "coverage": "O registro é declarado pelo agente ao fim da tarefa; consultas não declaradas não aparecem. Frequência baixa pode significar subdeclaração, não ausência de uso.",
+    "generated_at": "2026-12-16T22:05:00-03:00",
+    "kind": "synthetic-usage-metrics",
+    "notice": "Fixture 100% sintética no mesmo contrato de registro do vtx-core (registro/frequencia-acesso/esquema.json, PR #605): projetos, tarefas, arquivos e resultados são fictícios. Nenhum dado real de uso."
+  },
+  "registros": [
+    {
+      "versao": 1,
+      "id": "2026-11-20-demo-101-produtor",
+      "data": "2026-11-20",
+      "tarefa": "DEMO-101",
+      "projeto": "projeto-aurora",
+      "papel": "produtor",
+      "origem": "declarado",
+      "pr": 101,
+      "resultado": "mesclado",
+      "fonte": null,
+      "arquivos": [
+        {
+          "caminho": "knowledge/processos/fluxo-entre-agentes.md",
+          "tipo": "knowledge",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "prompts/despacho-produtor.md",
+          "tipo": "prompt",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "templates/pr-descricao.md",
+          "tipo": "template",
+          "uso": "consultado",
+          "utilidade": "neutro"
+        }
+      ],
+      "lacunas": [],
+      "sucesso_fluxo": {
+        "desfecho_tarefa": "fechada",
+        "ci": "verde",
+        "retrabalho_revisao": 0
+      }
+    },
+    {
+      "versao": 1,
+      "id": "2026-11-24-demo-102-revisor",
+      "data": "2026-11-24",
+      "tarefa": "DEMO-102",
+      "projeto": "projeto-aurora",
+      "papel": "revisor",
+      "origem": "declarado",
+      "pr": 102,
+      "resultado": "mesclado",
+      "fonte": null,
+      "arquivos": [
+        {
+          "caminho": "skills/revisao-pr/SKILL.md",
+          "tipo": "skill",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "knowledge/processos/fluxo-entre-agentes.md",
+          "tipo": "knowledge",
+          "uso": "consultado",
+          "utilidade": "util"
+        }
+      ],
+      "lacunas": [],
+      "sucesso_fluxo": {
+        "desfecho_tarefa": "fechada",
+        "ci": "verde",
+        "retrabalho_revisao": 1
+      }
+    },
+    {
+      "versao": 1,
+      "id": "2026-11-27-demo-103-produtor",
+      "data": "2026-11-27",
+      "tarefa": "DEMO-103",
+      "projeto": "projeto-horizonte",
+      "papel": "produtor",
+      "origem": "declarado",
+      "pr": 103,
+      "resultado": "pr_aberto",
+      "fonte": null,
+      "arquivos": [
+        {
+          "caminho": "skills/frontend-web/SKILL.md",
+          "tipo": "skill",
+          "uso": "consultado",
+          "utilidade": "nao_util"
+        },
+        {
+          "caminho": "knowledge/tecnologia/frontend-web.md",
+          "tipo": "knowledge",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "src/painel.py",
+          "tipo": "codigo",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        }
+      ],
+      "lacunas": [
+        {
+          "tipo": "nao_encontrado",
+          "procurado": "guia de acessibilidade para tabelas densas",
+          "descricao": "Guia de acessibilidade para tabelas densas"
+        }
+      ],
+      "sucesso_fluxo": {
+        "desfecho_tarefa": "parcial",
+        "ci": "verde",
+        "retrabalho_revisao": 2
+      }
+    },
+    {
+      "versao": 1,
+      "id": "2026-12-01-demo-104-produtor",
+      "data": "2026-12-01",
+      "tarefa": "DEMO-104",
+      "projeto": "projeto-horizonte",
+      "papel": "produtor",
+      "origem": "declarado",
+      "pr": 104,
+      "resultado": "mesclado",
+      "fonte": null,
+      "arquivos": [
+        {
+          "caminho": "knowledge/tecnologia/frontend-web.md",
+          "tipo": "knowledge",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "templates/evidencia.md",
+          "tipo": "template",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        }
+      ],
+      "lacunas": [
+        {
+          "tipo": "nao_encontrado",
+          "procurado": "guia de acessibilidade para tabelas densas",
+          "descricao": "Guia de acessibilidade para tabelas densas"
+        }
+      ],
+      "sucesso_fluxo": {
+        "desfecho_tarefa": "fechada",
+        "ci": "verde",
+        "retrabalho_revisao": 0
+      }
+    },
+    {
+      "versao": 1,
+      "id": "2026-12-02-demo-105-produtor",
+      "data": "2026-12-02",
+      "tarefa": "DEMO-105",
+      "projeto": "projeto-raiz",
+      "papel": "produtor",
+      "origem": "declarado",
+      "pr": 105,
+      "resultado": "mesclado",
+      "fonte": null,
+      "arquivos": [
+        {
+          "caminho": "knowledge/seguranca/segredos.md",
+          "tipo": "knowledge",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "src/autenticacao.py",
+          "tipo": "codigo",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "knowledge/arquitetura/decisoes-antigas.md",
+          "tipo": "knowledge",
+          "uso": "consultado",
+          "utilidade": "nao_util"
+        }
+      ],
+      "lacunas": [
+        {
+          "tipo": "desatualizado",
+          "procurado": "decisões de arquitetura anteriores à troca de provedor",
+          "descricao": "Decisões de arquitetura anteriores à troca de provedor"
+        }
+      ],
+      "sucesso_fluxo": {
+        "desfecho_tarefa": "fechada",
+        "ci": "verde",
+        "retrabalho_revisao": 1
+      }
+    },
+    {
+      "versao": 1,
+      "id": "2026-12-03-demo-106-revisor",
+      "data": "2026-12-03",
+      "tarefa": "DEMO-106",
+      "projeto": "projeto-raiz",
+      "papel": "revisor",
+      "origem": "declarado",
+      "pr": 106,
+      "resultado": "mesclado",
+      "fonte": null,
+      "arquivos": [
+        {
+          "caminho": "skills/revisao-pr/SKILL.md",
+          "tipo": "skill",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "prompts/despacho-revisor.md",
+          "tipo": "prompt",
+          "uso": "consultado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "knowledge/seguranca/segredos.md",
+          "tipo": "knowledge",
+          "uso": "consultado",
+          "utilidade": "util"
+        }
+      ],
+      "lacunas": [],
+      "sucesso_fluxo": {
+        "desfecho_tarefa": "fechada",
+        "ci": "vermelho",
+        "retrabalho_revisao": 2
+      }
+    },
+    {
+      "versao": 1,
+      "id": "2026-12-05-demo-107-orquestrador",
+      "data": "2026-12-05",
+      "tarefa": "DEMO-107",
+      "projeto": "projeto-aurora",
+      "papel": "orquestrador",
+      "origem": "declarado",
+      "pr": 107,
+      "resultado": "mesclado",
+      "fonte": null,
+      "arquivos": [
+        {
+          "caminho": "scripts/gerar_roadmap.py",
+          "tipo": "script",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "scripts/validar_backlog.py",
+          "tipo": "script",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "prompts/despacho-produtor.md",
+          "tipo": "prompt",
+          "uso": "consultado",
+          "utilidade": "util"
+        }
+      ],
+      "lacunas": [],
+      "sucesso_fluxo": {
+        "desfecho_tarefa": "fechada",
+        "ci": "verde",
+        "retrabalho_revisao": 0
+      }
+    },
+    {
+      "versao": 1,
+      "id": "2026-12-08-demo-108-revisor",
+      "data": "2026-12-08",
+      "tarefa": "DEMO-108",
+      "projeto": "projeto-horizonte",
+      "papel": "revisor",
+      "origem": "declarado",
+      "pr": 108,
+      "resultado": "em_andamento",
+      "fonte": null,
+      "arquivos": [
+        {
+          "caminho": "skills/revisao-pr/SKILL.md",
+          "tipo": "skill",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "knowledge/tecnologia/frontend-web.md",
+          "tipo": "knowledge",
+          "uso": "consultado",
+          "utilidade": "nao_util"
+        }
+      ],
+      "lacunas": [
+        {
+          "tipo": "nao_encontrado",
+          "procurado": "guia de acessibilidade para tabelas densas",
+          "descricao": "Guia de acessibilidade para tabelas densas"
+        }
+      ],
+      "sucesso_fluxo": {
+        "desfecho_tarefa": "em_andamento",
+        "ci": "desconhecido",
+        "retrabalho_revisao": null
+      }
+    },
+    {
+      "versao": 1,
+      "id": "2026-12-09-demo-109-produtor",
+      "data": "2026-12-09",
+      "tarefa": "DEMO-109",
+      "projeto": "projeto-aurora",
+      "papel": "produtor",
+      "origem": "declarado",
+      "pr": 109,
+      "resultado": "mesclado",
+      "fonte": null,
+      "arquivos": [
+        {
+          "caminho": "knowledge/processos/fluxo-entre-agentes.md",
+          "tipo": "knowledge",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "templates/pr-descricao.md",
+          "tipo": "template",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "scripts/validar_backlog.py",
+          "tipo": "script",
+          "uso": "consultado",
+          "utilidade": "util"
+        }
+      ],
+      "lacunas": [],
+      "sucesso_fluxo": {
+        "desfecho_tarefa": "fechada",
+        "ci": "verde",
+        "retrabalho_revisao": 0
+      }
+    },
+    {
+      "versao": 1,
+      "id": "2026-12-11-demo-110-produtor",
+      "data": "2026-12-11",
+      "tarefa": "DEMO-110",
+      "projeto": "projeto-raiz",
+      "papel": "produtor",
+      "origem": "declarado",
+      "pr": 110,
+      "resultado": "bloqueado",
+      "fonte": null,
+      "arquivos": [
+        {
+          "caminho": "skills/migracao-banco/SKILL.md",
+          "tipo": "skill",
+          "uso": "consultado",
+          "utilidade": "nao_util"
+        },
+        {
+          "caminho": "knowledge/arquitetura/decisoes-antigas.md",
+          "tipo": "knowledge",
+          "uso": "consultado",
+          "utilidade": "nao_util"
+        }
+      ],
+      "lacunas": [
+        {
+          "tipo": "desatualizado",
+          "procurado": "decisões de arquitetura anteriores à troca de provedor",
+          "descricao": "Decisões de arquitetura anteriores à troca de provedor"
+        },
+        {
+          "tipo": "nao_encontrado",
+          "procurado": "procedimento de rollback de migração",
+          "descricao": "Procedimento de rollback de migração"
+        }
+      ],
+      "sucesso_fluxo": {
+        "desfecho_tarefa": "falha",
+        "ci": "vermelho",
+        "retrabalho_revisao": 2
+      }
+    },
+    {
+      "versao": 1,
+      "id": "2026-12-12-demo-111-produtor",
+      "data": "2026-12-12",
+      "tarefa": "DEMO-111",
+      "projeto": "projeto-horizonte",
+      "papel": "produtor",
+      "origem": "declarado",
+      "pr": 111,
+      "resultado": "mesclado",
+      "fonte": null,
+      "arquivos": [
+        {
+          "caminho": "skills/frontend-web/SKILL.md",
+          "tipo": "skill",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "src/painel.py",
+          "tipo": "codigo",
+          "uso": "consultado",
+          "utilidade": "util"
+        }
+      ],
+      "lacunas": [],
+      "sucesso_fluxo": {
+        "desfecho_tarefa": "fechada",
+        "ci": "verde",
+        "retrabalho_revisao": 1
+      }
+    },
+    {
+      "versao": 1,
+      "id": "2026-12-14-demo-112-revisor",
+      "data": "2026-12-14",
+      "tarefa": "DEMO-112",
+      "projeto": "projeto-aurora",
+      "papel": "revisor",
+      "origem": "declarado",
+      "pr": null,
+      "resultado": "concluido_sem_pr",
+      "fonte": null,
+      "arquivos": [
+        {
+          "caminho": "prompts/despacho-revisor.md",
+          "tipo": "prompt",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "templates/evidencia.md",
+          "tipo": "template",
+          "uso": "consultado",
+          "utilidade": "util"
+        }
+      ],
+      "lacunas": [],
+      "sucesso_fluxo": {
+        "desfecho_tarefa": "fechada",
+        "ci": "nao_aplicavel",
+        "retrabalho_revisao": 0
+      }
+    },
+    {
+      "versao": 1,
+      "id": "2026-12-15-demo-113-orquestrador",
+      "data": "2026-12-15",
+      "tarefa": "DEMO-113",
+      "projeto": "projeto-raiz",
+      "papel": "orquestrador",
+      "origem": "declarado",
+      "pr": 113,
+      "resultado": "pr_aberto",
+      "fonte": null,
+      "arquivos": [
+        {
+          "caminho": "scripts/gerar_roadmap.py",
+          "tipo": "script",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "knowledge/processos/fluxo-entre-agentes.md",
+          "tipo": "knowledge",
+          "uso": "consultado",
+          "utilidade": "util"
+        }
+      ],
+      "lacunas": [
+        {
+          "tipo": "nao_encontrado",
+          "procurado": "procedimento de rollback de migração",
+          "descricao": "Procedimento de rollback de migração"
+        },
+        {
+          "tipo": "incompleto",
+          "procurado": "procedimento de rollback de migração",
+          "descricao": "Rollback citado sem passos de verificação"
+        }
+      ],
+      "sucesso_fluxo": {
+        "desfecho_tarefa": "parcial",
+        "ci": "verde",
+        "retrabalho_revisao": 1
+      }
+    },
+    {
+      "versao": 1,
+      "id": "2026-12-16-demo-114-orquestrador",
+      "data": "2026-12-16",
+      "tarefa": "DEMO-114",
+      "projeto": "projeto-horizonte",
+      "papel": "orquestrador",
+      "origem": "declarado",
+      "pr": null,
+      "resultado": "concluido_sem_pr",
+      "fonte": null,
+      "arquivos": [
+        {
+          "caminho": "prompts/despacho-produtor.md",
+          "tipo": "prompt",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        },
+        {
+          "caminho": "prompts/despacho-revisor.md",
+          "tipo": "prompt",
+          "uso": "reaproveitado",
+          "utilidade": "util"
+        }
+      ],
+      "lacunas": [],
+      "sucesso_fluxo": {
+        "desfecho_tarefa": "fechada",
+        "ci": "nao_aplicavel",
+        "retrabalho_revisao": 0
+      }
+    }
+  ]
+}

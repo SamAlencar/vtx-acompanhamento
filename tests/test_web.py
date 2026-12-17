@@ -1,4 +1,6 @@
+import json
 import unittest
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,6 +53,130 @@ class WebInterfaceTests(unittest.TestCase):
         self.assertIn("Cloudflare Pages", self.adr)
         self.assertIn("samuel.vtxsystems@gmail.com", self.adr)
         self.assertIn("Teste negativo", self.adr)
+
+
+class UsageMetricsTests(unittest.TestCase):
+    """Tela de métricas de uso de recursos (fixture sintética, VTX-076/F11)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.html = (WEB / "index.html").read_text(encoding="utf-8")
+        cls.metricas = (WEB / "metricas.js").read_text(encoding="utf-8")
+        cls.logica = (WEB / "metricas-logica.js").read_text(encoding="utf-8")
+        cls.readme = (WEB / "README.md").read_text(encoding="utf-8")
+        cls.contrato = (ROOT / "docs/contrato-metricas-uso-recursos.md").read_text(
+            encoding="utf-8"
+        )
+        cls.fixture = json.loads(
+            (ROOT / "data/uso-recursos.synthetic.json").read_text(encoding="utf-8")
+        )
+        cls.workflow = (ROOT / ".github/workflows/docs.yml").read_text(encoding="utf-8")
+
+    def test_tab_and_filters_present(self):
+        for marker in (
+            'id="tab-metricas"',
+            'id="painel-metricas"',
+            "Métricas de uso de recursos",
+            'id="filtro-projeto"',
+            'id="filtro-papel"',
+            'id="filtro-tipo"',
+            'id="filtro-periodo"',
+            'id="metricas-resultado"',
+            'src="metricas.js"',
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, self.html)
+
+    def test_declares_synthetic_and_declaration_bias(self):
+        self.assertIn("Dado sintético nesta etapa", self.html)
+        self.assertIn("subdeclaração", self.html)
+        self.assertIn("correlação declarada", self.html)
+        self.assertIn("data/uso-recursos.synthetic.json", self.html)
+
+    def test_safe_dom_and_local_fixture_only(self):
+        self.assertIn('fetch("./data/uso-recursos.synthetic.json"', self.metricas)
+        self.assertNotRegex(self.metricas, r"https?://")
+        for source in (self.metricas, self.logica):
+            self.assertNotIn("innerHTML", source)
+            self.assertNotIn("insertAdjacentHTML", source)
+        self.assertIn("item.textContent", self.metricas)
+        self.assertIn("Nenhum registro corresponde aos filtros", self.metricas)
+        self.assertIn("Métricas indisponíveis", self.metricas)
+
+    def test_fixture_contract(self):
+        meta = self.fixture["meta"]
+        self.assertEqual(meta["kind"], "synthetic-usage-metrics")
+        self.assertEqual(meta["contract_version"], 1)
+        self.assertIn("sintética", meta["notice"])
+        tipos = {"skill", "knowledge", "script", "template", "prompt", "codigo", "backlog", "outro"}
+        catalogo = {item["caminho"]: item["tipo"] for item in self.fixture["catalogo_arquivos"]}
+        self.assertEqual(len(catalogo), len(self.fixture["catalogo_arquivos"]))
+        for tipo in catalogo.values():
+            self.assertIn(tipo, tipos)
+        acessados = set()
+        projetos, papeis = set(), set()
+        ids = set()
+        for registro in self.fixture["registros"]:
+            self.assertNotIn(registro["id"], ids)
+            ids.add(registro["id"])
+            datetime.fromisoformat(registro["data"])
+            projetos.add(registro["projeto"])
+            papeis.add(registro["papel"])
+            for arquivo in registro["arquivos"]:
+                acessados.add(arquivo["caminho"])
+                self.assertIn(arquivo["tipo"], tipos)
+                self.assertIn(arquivo["uso"], {"reaproveitado", "consultado"})
+                self.assertIn(arquivo["utilidade"], {"util", "neutro", "nao_util"})
+            for lacuna in registro["lacunas"]:
+                self.assertIn(lacuna["tipo"], {"nao_encontrado", "desatualizado", "incompleto", "conflitante"})
+                self.assertTrue(lacuna["procurado"])
+                self.assertTrue(lacuna["descricao"])
+            # Mesmo esquema do registro do vtx-core (PR #605).
+            self.assertEqual(registro["versao"], 1)
+            self.assertIn(registro["origem"], {"declarado", "retrospectivo"})
+            self.assertIn(
+                registro["resultado"],
+                {"pr_aberto", "aprovado", "correcao_solicitada", "mesclado",
+                 "bloqueado", "concluido_sem_pr", "em_andamento"},
+            )
+            sucesso = registro["sucesso_fluxo"]
+            self.assertIn(
+                sucesso["desfecho_tarefa"],
+                {"fechada", "parcial", "falha", "em_andamento"},
+            )
+            self.assertIn(
+                sucesso["ci"],
+                {"verde", "vermelho", "nao_aplicavel", "desconhecido"},
+            )
+            if sucesso["retrabalho_revisao"] is not None:
+                self.assertIsInstance(sucesso["retrabalho_revisao"], int)
+                self.assertGreaterEqual(sucesso["retrabalho_revisao"], 0)
+        # Fragmentação e casos demonstráveis: >1 projeto/papel, lacunas e
+        # ao menos um arquivo do catálogo nunca acessado.
+        self.assertGreaterEqual(len(projetos), 2)
+        self.assertGreaterEqual(len(papeis), 2)
+        self.assertTrue(set(catalogo) - acessados)
+
+    def test_contract_doc_declares_pending_alignment_and_partials(self):
+        for marker in (
+            "Pendência nomeada restante",
+            "PR #605",
+            "VTX-076 segue parcial",
+            "VTX-096",
+            "2027-01-13",
+            "nenhuma tarefa",
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, self.contrato)
+
+    def test_build_and_ci_cover_metrics(self):
+        self.assertIn(
+            "cp data/uso-recursos.synthetic.json web/data/uso-recursos.synthetic.json",
+            self.readme,
+        )
+        self.assertIn("node --check web/metricas.js", self.workflow)
+        self.assertIn("node --check web/metricas-logica.js", self.workflow)
+        self.assertIn("node --test tests/metricas.test.mjs", self.workflow)
 
 
 if __name__ == "__main__":
