@@ -1,0 +1,20 @@
+schema_version: 1
+# Fixture de demonstração: não representa cliente nem repositório real.
+projetos:
+  - codigo: DEMO-AURORA
+    apelido: Aurora
+    tipo: cliente
+    repositorios:
+      - id: app
+        nome: demo-org/aurora-app
+        caminho: aurora-app
+      - id: docs
+        nome: demo-org/aurora-docs
+        caminho: aurora-docs
+  - codigo: DEMO-HORIZONTE
+    apelido: Horizonte
+    tipo: interno
+    repositorios:
+      - id: painel
+        nome: demo-org/horizonte-painel
+        caminho: horizonte-painel
