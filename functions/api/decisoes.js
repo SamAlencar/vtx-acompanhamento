@@ -112,7 +112,7 @@ export function validateDecisionRecord(input, pedido, today = new Date().toISOSt
   if (!ID_PATTERN.test(input.id || "")) errors.push("id inválido");
   if (!pedido || typeof pedido !== "object" || Array.isArray(pedido)) return [...errors, "pedido correspondente inexistente"];
   if (pedido.id !== input.id || !ID_PATTERN.test(pedido.id || "")) errors.push("id diverge ou é inválido no pedido");
-  if (typeof pedido.tarefa_id !== "string" || !/^VTX-\\d{3}$/.test(pedido.tarefa_id)) errors.push("tarefa_id inválida no pedido");
+  if (typeof pedido.tarefa_id !== "string" || !/^VTX-\d{3}$/.test(pedido.tarefa_id)) errors.push("tarefa_id inválida no pedido");
   if (typeof pedido.pergunta !== "string" || !pedido.pergunta.trim()) errors.push("pergunta ausente no pedido");
   if (typeof pedido.limites !== "string" || !pedido.limites.trim()) errors.push("limites ausentes no pedido");
   if (pedido.status === "retirada") errors.push("pedido retirado não aceita decisão");
