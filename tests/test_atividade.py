@@ -183,6 +183,112 @@ class HandoffsTests(unittest.TestCase):
                 carregar_handoffs_json(caminho)
 
 
+def _documento_sintetico(base, pesos1, pesos2):
+    def digito(digitos, pesos):
+        resto = sum(int(d) * p for d, p in zip(digitos, pesos)) % 11
+        return str(0 if resto < 2 else 11 - resto)
+
+    numero = base + digito(base, pesos1)
+    return numero + digito(numero, pesos2)
+
+
+class EndurecimentoFailClosedTests(unittest.TestCase):
+    """Sondagem adversarial sintética de 2026-12-17 (VTX-091)."""
+
+    def _dias_com_titulo(self, titulo):
+        return [{
+            "data": "2026-12-14",
+            "tarefas": [{"id": "VTX-091", "status": "em andamento",
+                         "titulo": titulo}],
+        }]
+
+    def test_projeto_do_evento_e_validado(self):
+        for projeto in ("ghp_" + "A" * 24, "senha=" + "abc123456"):
+            with self.subTest(projeto=projeto[:6]), self.assertRaises(ErroAtividade):
+                eventos_dos_diarios(DIAS, projeto=projeto)
+        eventos, _ = eventos_dos_diarios(
+            DIAS, projeto="contato pessoa@exemplo.invalid"
+        )
+        self.assertNotIn("pessoa@exemplo.invalid", eventos[0]["projeto"])
+        self.assertIn("[removido]", eventos[0]["projeto"])
+
+    def test_segredo_em_outras_formas_bloqueia(self):
+        titulos = (
+            "ASIA" + "A" * 16,
+            "AIza" + "A" * 35,
+            "sk-proj-" + "A" * 24,
+            "Authorization: Basic " + "A1" * 12,
+            "senha: " + "abc123456",
+            "client_secret=" + "abc123456",
+            "clientSecret: " + "abc123456",
+            "eyJ" + "a" * 10 + "." + "b" * 10 + "." + "c" * 10,
+            "-----BEGIN ENCRYPTED PRIVATE KEY-----",
+            "ghp_" + "A" * 12 + "\u200b" + "A" * 12,
+        )
+        for titulo in titulos:
+            with self.subTest(titulo=titulo[:12]), self.assertRaises(ErroAtividade):
+                eventos_dos_diarios(self._dias_com_titulo(titulo))
+
+    def test_contagem_e_nome_de_recurso_nao_bloqueiam(self):
+        for titulo in ("token_count: 123456", "secret_scanning habilitado",
+                       "token de leitura pendente"):
+            with self.subTest(titulo=titulo):
+                eventos, _ = eventos_dos_diarios(self._dias_com_titulo(titulo))
+                self.assertEqual(eventos[0]["titulo"], titulo)
+
+    def test_pessoal_sem_formatacao_e_partido_redige(self):
+        cpf = _documento_sintetico("123456789", range(10, 1, -1), range(11, 1, -1))
+        cnpj = _documento_sintetico(
+            "123456780001", [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2],
+            [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2],
+        )
+        for titulo, proibido in (
+            (f"documento {cpf}", cpf),
+            (f"documento {cnpj}", cnpj),
+            ("contato pessoa\u200b@exemplo.invalid", "pessoa"),
+            ("contato pessoa @ exemplo.invalid", "pessoa"),
+        ):
+            with self.subTest(titulo=titulo[:16]):
+                eventos, _ = eventos_dos_diarios(self._dias_com_titulo(titulo))
+                self.assertNotIn(proibido, eventos[0]["titulo"])
+                self.assertIn("[removido]", eventos[0]["titulo"])
+        # Número longo sem dígito verificador válido não é documento.
+        eventos, _ = eventos_dos_diarios(
+            self._dias_com_titulo("execução 50063745192 registrada")
+        )
+        self.assertIn("50063745192", eventos[0]["titulo"])
+
+    def test_data_so_canonica(self):
+        for data in ("20261214", "2026-W51-1", "14/12/2026"):
+            with self.subTest(data=data), self.assertRaises(ErroAtividade):
+                eventos_dos_diarios([{"data": data, "tarefas": []}])
+            with self.subTest(data=data), self.assertRaises(ErroAtividade):
+                validar_handoffs([registro(data=data)])
+
+    def test_json_chave_duplicada_e_constante_recusam(self):
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = Path(pasta) / "handoffs.json"
+            caminho.write_text(
+                '{"contract_version": 1, "contract_version": 1, "handoffs": []}',
+                encoding="utf-8",
+            )
+            with self.assertRaises(ErroAtividade):
+                carregar_handoffs_json(caminho)
+            bruto = json.dumps({"contract_version": 1, "handoffs": [registro()]})
+            bruto = bruto.replace(
+                '"estado": "pronto"', '"estado": "bloqueado", "estado": "pronto"'
+            )
+            caminho.write_text(bruto, encoding="utf-8")
+            with self.assertRaises(ErroAtividade):
+                carregar_handoffs_json(caminho)
+            caminho.write_text(
+                '{"contract_version": 1, "handoffs": [], "extra": NaN}',
+                encoding="utf-8",
+            )
+            with self.assertRaises(ErroAtividade):
+                carregar_handoffs_json(caminho)
+
+
 class ConstruirAtividadeTests(unittest.TestCase):
     def test_sem_payload_declarado_nao_vira_zero_handoffs(self):
         atividade = construir_atividade(DIAS, projeto="VTX")
