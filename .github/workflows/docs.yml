@@ -46,3 +46,4 @@ jobs:
         run: node --test tests/conexoes.test.mjs
       - name: Run operational metrics logic tests
         run: node --test tests/metricas-operacionais.test.mjs
+      - name: Run decision endpoint security tests\n        run: node --test tests/decisoes-function.test.mjs\n
