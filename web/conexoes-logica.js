@@ -2,6 +2,7 @@ const TYPES = new Set(["api", "mcp", "webhook", "oauth", "storage", "database"])
 const ENVIRONMENTS = new Set(["dev", "staging", "producao"]);
 const STATUSES = new Set(["planejada", "ativa", "desativada"]);
 const CATALOG_URL = /^https:\/\/github\.com\/SamAlencar\/vtx-core\/blob\/main\/knowledge\/ferramentas\/[a-z0-9-]+\/[a-z0-9-]+\.md$/;
+const CONNECTION_FIELDS = new Set(["id", "tool_id", "type", "environment", "status", "scopes"]);
 
 export function validateConnections(data) {
   if (data?.meta?.kind !== "synthetic-project-connections" || data.meta.contract_version !== 1) {
@@ -24,16 +25,13 @@ export function validateConnections(data) {
     projectIds.add(project.id);
     const connectionIds = new Set();
     for (const connection of project.connections) {
-      if (!connection || typeof connection.id !== "string" || !connection.id ||
+      if (!connection || Object.keys(connection).some(key => !CONNECTION_FIELDS.has(key)) ||
+          typeof connection.id !== "string" || !connection.id ||
           connectionIds.has(connection.id) || !catalog.has(connection.tool_id) ||
           !TYPES.has(connection.type) || !ENVIRONMENTS.has(connection.environment) ||
           !STATUSES.has(connection.status) || !Array.isArray(connection.scopes) ||
           connection.scopes.some(scope => typeof scope !== "string" || !scope.trim())) {
-        throw new Error("Conexão inválida ou ferramenta ausente do catálogo.");
-      }
-      // Segredos não fazem parte do contrato da interface: rejeitar, não apenas ocultar.
-      if (Object.keys(connection).some(key => /secret|token|password|credential|api[_-]?key|dsn/i.test(key))) {
-        throw new Error("Campo de credencial não permitido na fixture.");
+        throw new Error("Conexão inválida ou ferramenta ausente do catálogo (campos extras não são permitidos).");
       }
       connectionIds.add(connection.id);
     }

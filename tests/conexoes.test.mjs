@@ -42,8 +42,10 @@ test("recusa ferramenta ausente, URL externa e status fora do contrato", () => {
   assert.throws(() => validateConnections(invalid), /Conexão inválida/);
 });
 
-test("rejeita campos de segredo em vez de apenas escondê-los", () => {
-  const unsafe = structuredClone(fixture);
-  unsafe.projects[0].connections[0].token = "nao-real";
-  assert.throws(() => validateConnections(unsafe), /Campo de credencial/);
+test("rejeita campos extras, inclusive credenciais", () => {
+  for (const field of ["token", "private_key", "segredo_ref", "unexpected"]) {
+    const unsafe = structuredClone(fixture);
+    unsafe.projects[0].connections[0][field] = "nao-real";
+    assert.throws(() => validateConnections(unsafe), /Conexão inválida/);
+  }
 });
