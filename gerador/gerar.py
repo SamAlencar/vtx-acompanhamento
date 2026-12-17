@@ -156,7 +156,7 @@ def gravar_privado(documento: dict[str, Any], destino: Path, raiz_repo: Path) ->
 
 
 CODIGO_PROJETO = re.compile(r"^[A-Z0-9][A-Z0-9_-]{1,31}$")
-ID_REPOSITORIO = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+ID_REPOSITORIO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*$")
 ID_LOCAL = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
 
 
@@ -206,7 +206,7 @@ def agregar_repositorios(
         chave_apelido = apelido.strip().casefold()
         if chave_apelido in apelidos:
             raise ErroGeracao("apelido de projeto duplicado: " + apelido)
-        if tipo not in {"interno", "cliente"}:
+        if not isinstance(tipo, str) or tipo not in {"interno", "cliente"}:
             raise ErroGeracao("tipo de projeto deve ser interno ou cliente")
         repositorios = projeto.get("repositorios")
         if not isinstance(repositorios, list) or not repositorios or len(repositorios) > 20:
@@ -226,10 +226,13 @@ def agregar_repositorios(
                 raise ErroGeracao("id local de repositório inválido")
             if not isinstance(nome, str) or not ID_REPOSITORIO.fullmatch(nome):
                 raise ErroGeracao("repositório deve usar identificador owner/name, sem URL")
+            _validar_texto(nome, "repositório")
             if nome in nomes_repos:
                 raise ErroGeracao("repositório duplicado no manifesto: " + nome)
             if not isinstance(caminho_relativo, str) or not caminho_relativo.strip():
                 raise ErroGeracao("caminho local do repositório ausente")
+            if "\\\\" in caminho_relativo or ":" in caminho_relativo:
+                raise ErroGeracao("caminho local deve usar separadores relativos POSIX")
             relativo = Path(caminho_relativo)
             if relativo.is_absolute() or ".." in relativo.parts or relativo == Path("."):
                 raise ErroGeracao("caminho do repositório deve ser relativo e contido na raiz")
