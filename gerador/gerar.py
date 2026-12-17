@@ -14,6 +14,8 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 CHAVES_TAREFA = (
     "id", "titulo", "fase", "area", "prioridade", "status",
     "tamanho", "depende_de", "responsavel", "notas",
@@ -152,15 +154,180 @@ def gravar_privado(documento: dict[str, Any], destino: Path, raiz_repo: Path) ->
     return destino
 
 
+CODIGO_PROJETO = re.compile(r"^[A-Z0-9][A-Z0-9_-]{1,31}$")
+ID_REPOSITORIO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*$")
+ID_LOCAL = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
+
+
+def _carregar_manifesto_projetos(caminho: Path, modulo: Any) -> dict[str, Any]:
+    try:
+        with caminho.open(encoding="utf-8") as arquivo:
+            # ler_yaml da biblioteca canônica recusa chaves YAML duplicadas.
+            manifesto = modulo.ler_yaml(arquivo)
+    except (OSError, yaml.YAMLError) as erro:
+        raise ErroGeracao("manifesto de projetos ausente ou inválido") from erro
+    if (
+        not isinstance(manifesto, dict)
+        or set(manifesto) != {"schema_version", "projetos"}
+        or type(manifesto.get("schema_version")) is not int
+        or manifesto.get("schema_version") != 1
+    ):
+        raise ErroGeracao("manifesto de projetos deve usar schema_version 1")
+    projetos = manifesto.get("projetos")
+    if not isinstance(projetos, list) or not projetos or len(projetos) > 50:
+        raise ErroGeracao("manifesto deve conter de 1 a 50 projetos")
+    return manifesto
+
+
+def agregar_repositorios(
+    documento: dict[str, Any],
+    manifesto_path: Path,
+    repos_root: Path,
+    backlog_lib: Path,
+) -> dict[str, Any]:
+    """Agrega snapshots locais explicitamente listados; não descobre nem clona repos."""
+    modulo = _carregar_backlog_lib(backlog_lib)
+    manifesto = _carregar_manifesto_projetos(manifesto_path, modulo)
+    raiz = repos_root.expanduser().resolve()
+    if not raiz.is_dir():
+        raise ErroGeracao("raiz de repositórios locais não existe")
+    codigos: set[str] = set()
+    apelidos: set[str] = set()
+    nomes_repos: set[str] = set()
+    caminhos: set[Path] = set()
+    resultado: list[dict[str, Any]] = []
+
+    for projeto in manifesto["projetos"]:
+        if not isinstance(projeto, dict) or set(projeto) != {
+            "codigo", "apelido", "tipo", "repositorios",
+        }:
+            raise ErroGeracao("cada projeto do manifesto deve ser um objeto")
+        codigo, apelido, tipo = (
+            projeto.get("codigo"), projeto.get("apelido"), projeto.get("tipo")
+        )
+        if not isinstance(codigo, str) or not CODIGO_PROJETO.fullmatch(codigo):
+            raise ErroGeracao("código de projeto inválido")
+        if codigo in codigos:
+            raise ErroGeracao("código de projeto duplicado: " + codigo)
+        if not isinstance(apelido, str) or not apelido.strip() or len(apelido) > 60:
+            raise ErroGeracao("apelido de projeto inválido")
+        chave_apelido = apelido.strip().casefold()
+        if chave_apelido in apelidos:
+            raise ErroGeracao("apelido de projeto duplicado: " + apelido)
+        if not isinstance(tipo, str) or tipo not in {"interno", "cliente"}:
+            raise ErroGeracao("tipo de projeto deve ser interno ou cliente")
+        repositorios = projeto.get("repositorios")
+        if not isinstance(repositorios, list) or not repositorios or len(repositorios) > 20:
+            raise ErroGeracao("cada projeto deve declarar de 1 a 20 repositórios")
+        codigos.add(codigo)
+        apelidos.add(chave_apelido)
+        _validar_texto({"codigo": codigo, "apelido": apelido}, "projeto")
+
+        saida_repos: list[dict[str, Any]] = []
+        ids_repos_projeto: set[str] = set()
+        for repositorio in repositorios:
+            if not isinstance(repositorio, dict) or set(repositorio) != {
+                "id", "nome", "caminho",
+            }:
+                raise ErroGeracao("repositório deve ser um objeto")
+            identificador = repositorio.get("id")
+            nome = repositorio.get("nome")
+            caminho_relativo = repositorio.get("caminho")
+            if not isinstance(identificador, str) or not ID_LOCAL.fullmatch(identificador):
+                raise ErroGeracao("id local de repositório inválido")
+            if not isinstance(nome, str) or not ID_REPOSITORIO.fullmatch(nome):
+                raise ErroGeracao("repositório deve usar identificador owner/name, sem URL")
+            if identificador in ids_repos_projeto:
+                raise ErroGeracao("id local de repositório duplicado: " + identificador)
+            ids_repos_projeto.add(identificador)
+            _validar_texto(nome, "repositório")
+            if nome.casefold() in nomes_repos:
+                raise ErroGeracao("repositório duplicado no manifesto: " + nome)
+            if not isinstance(caminho_relativo, str) or not caminho_relativo.strip():
+                raise ErroGeracao("caminho local do repositório ausente")
+            if "\\" in caminho_relativo or ":" in caminho_relativo:
+                raise ErroGeracao("caminho local deve usar separadores relativos POSIX")
+            relativo = Path(caminho_relativo)
+            if relativo.is_absolute() or ".." in relativo.parts or relativo == Path("."):
+                raise ErroGeracao("caminho do repositório deve ser relativo e contido na raiz")
+            pasta = (raiz / relativo).resolve()
+            try:
+                pasta.relative_to(raiz)
+            except ValueError as erro:
+                raise ErroGeracao("caminho local escapa da raiz de repositórios") from erro
+            if pasta in caminhos:
+                raise ErroGeracao("caminho local de repositório duplicado")
+            backlog_dir = pasta / "backlog"
+            if not backlog_dir.is_dir():
+                raise ErroGeracao("backlog ausente no snapshot local: " + identificador)
+            # Symlink em backlog/ ou nos YAML lidos não pode escapar do snapshot.
+            backlog_resolvido = backlog_dir.resolve()
+            try:
+                backlog_resolvido.relative_to(pasta)
+                for arquivo in (
+                    backlog_dir / "projeto.yaml",
+                    *backlog_dir.glob(
+                        "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].yaml"
+                    ),
+                ):
+                    if arquivo.exists() or arquivo.is_symlink():
+                        arquivo.resolve().relative_to(backlog_resolvido)
+            except ValueError as erro:
+                raise ErroGeracao(
+                    "backlog local escapa do snapshot: " + identificador
+                ) from erro
+            projeto_repo, dias = modulo.carregar(str(backlog_resolvido))
+            fases = projeto_repo.get("fases") or []
+            tarefas = projeto_repo.get("tarefas") or []
+            if not isinstance(fases, list) or not isinstance(tarefas, list):
+                raise ErroGeracao("estrutura de backlog inválida: " + identificador)
+            repo_doc = {
+                "id": identificador,
+                "nome": nome,
+                "fases": [
+                    {chave: fase[chave] for chave in ("id", "nome") if chave in fase}
+                    for fase in fases if isinstance(fase, dict)
+                ],
+                "tarefas": [
+                    _sanitizar_tarefa(tarefa)
+                    for tarefa in tarefas if isinstance(tarefa, dict)
+                ],
+                "diarios_considerados": [dia["data"] for dia in dias],
+            }
+            _validar_texto(repo_doc, "projeto." + codigo + ".repositorio." + identificador)
+            saida_repos.append(repo_doc)
+            nomes_repos.add(nome.casefold())
+            caminhos.add(pasta)
+
+        resultado.append({
+            "codigo": codigo,
+            "apelido": apelido.strip(),
+            "tipo": tipo,
+            "repositorios": saida_repos,
+        })
+
+    documento["projetos"] = resultado
+    documento["meta"]["catalogo_projetos"] = "manifesto_local_explicito"
+    documento["meta"]["somente_leitura"] = True
+    _validar_texto(resultado, "projetos")
+    return documento
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--backlog-dir", type=Path, required=True, help="diretório backlog do clone vtx-core")
     parser.add_argument("--backlog-lib", type=Path, required=True, help="caminho para scripts/backlog_lib.py")
     parser.add_argument("--output", type=Path, required=True, help="destino do JSON privado, fora deste repositório")
+    parser.add_argument("--projetos-yaml", type=Path, help="manifesto explícito de projetos/repositórios locais")
+    parser.add_argument("--repos-root", type=Path, help="raiz que contém os snapshots locais listados no manifesto")
     args = parser.parse_args(argv)
     raiz_repo = Path(__file__).resolve().parents[1]
     try:
+        if bool(args.projetos_yaml) != bool(args.repos_root):
+            raise ErroGeracao("--projetos-yaml e --repos-root devem ser informados juntos")
         documento = construir_documento(args.backlog_dir, args.backlog_lib)
+        if args.projetos_yaml:
+            documento = agregar_repositorios(documento, args.projetos_yaml, args.repos_root, args.backlog_lib)
         destino = gravar_privado(documento, args.output, raiz_repo)
     except (ErroGeracao, OSError, json.JSONDecodeError) as erro:
         print(f"erro: {erro}", file=sys.stderr)

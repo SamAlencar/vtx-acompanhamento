@@ -1,8 +1,8 @@
-# Gerador do JSON privado — VTX-089
+# Gerador do JSON privado — VTX-089 / VTX-097
 
 O gerador consolida o backlog mestre e os diários do clone local de `vtx-core`, usando a implementação canônica `scripts/backlog_lib.py`. A saída é um único `plataforma.json`, classificado como **privado** e destinado ao consumo somente de leitura pela plataforma interna.
 
-## Dependência
+## Dependências
 
 Python 3.12+ e PyYAML, instalado por:
 
@@ -10,37 +10,52 @@ Python 3.12+ e PyYAML, instalado por:
 
 O repositório-fonte `SamAlencar/vtx-core` deve estar clonado localmente e atualizado. Não há chamadas de rede, GitHub API, MCP ou serviços externos durante a geração.
 
-## Execução
-
-Na raiz deste repositório:
+## Execução — fonte VTX
 
     python3 gerador/gerar.py \
       --backlog-dir ../vtx-core/backlog \
       --backlog-lib ../vtx-core/scripts/backlog_lib.py \
       --output ../dados-privados/plataforma.json
 
-O destino é obrigatório e precisa ficar fora da árvore deste repositório. O gerador cria o diretório, grava atomicamente e restringe o arquivo a permissões de leitura/escrita do proprietário (0600 em sistemas POSIX). A saída nunca deve ser adicionada ao Git, anexada a preview público ou compartilhada como fixture.
+## Catálogo de projetos e múltiplos repositórios (VTX-097)
 
-## Contrato v1
+O argumento opcional `--projetos-yaml` permite declarar projetos por código/apelido e vários repositórios por projeto. `--repos-root` aponta para uma pasta que contém snapshots locais previamente disponíveis. O gerador **não clona, descobre, consulta ou atualiza repositórios**: lê apenas os caminhos explicitamente declarados e existentes, em modo somente leitura, usando a biblioteca canônica do vtx-core.
+
+Exemplo exclusivamente sintético:
+
+    python3 gerador/gerar.py \
+      --backlog-dir ../vtx-core/backlog \
+      --backlog-lib ../vtx-core/scripts/backlog_lib.py \
+      --projetos-yaml gerador/projetos.synthetic.yaml \
+      --repos-root ../repos-sinteticos \
+      --output ../dados-privados/plataforma.json
+
+O exemplo `gerador/projetos.synthetic.yaml` usa nomes fictícios e não representa clientes nem repositórios reais. Cada caminho é relativo à raiz indicada; caminhos absolutos, traversal, symlinks que escapem da raiz, repositórios duplicados, URLs e identificadores inválidos são recusados. O catálogo é validado antes de ser anexado ao JSON privado. A saída inclui código, apelido, tipo, repositórios e tarefas allowlist por repositório.
+
+**Portão VTX-094:** o suporte técnico e seus testes sintéticos não ativam projetos reais de clientes. A inclusão operacional de clientes continua bloqueada até Samuel decidir continuar após a etapa de uso real da VTX-094. Não preencher o manifesto com nomes, dados, URLs privadas ou conteúdo de clientes antes desse portão.
+
+## Contrato
 
 - `schema_version`: versão do documento.
 - `meta`: instante UTC, fonte lógica, classificação privada, modo somente leitura e datas dos diários consolidados.
-- `projeto`: nome, fases (id/nome) e tarefas.
+- `projeto`: visão legada VTX, fases (id/nome) e tarefas.
+- `projetos` (opcional): projetos por código/apelido, tipo e lista de repositórios; cada repositório inclui fases, tarefas e diários considerados.
 - Tarefas usam allowlist explícita: id, título, fase, área, prioridade, status, tamanho, dependências, responsável e notas.
 - Status efetivo e precedência temporal vêm de `backlog_lib.carregar()`; o gerador não reimplementa a consolidação.
-- Chaves fora da allowlist são descartadas. Padrões conhecidos de credenciais, CPF/CNPJ e e-mail bloqueiam a geração; não são mascarados nem exportados parcialmente.
+- Chaves fora da allowlist são descartadas. Padrões conhecidos de credenciais bloqueiam a geração; dados pessoais conhecidos são redigidos.
 
 ## Limites e segurança
 
-- Somente leitura: nenhuma alteração é feita no clone `vtx-core` nem em serviços.
-- A sanitização por padrões é uma barreira adicional, não uma garantia de ausência de toda informação sensível. Revisar a classificação das fontes e o arquivo resultante antes de qualquer consumo operacional.
-- Não contém eventos, aprovações, custos ou conexões inventados; este incremento exporta somente o backlog consolidado.
+- Somente leitura; nenhum clone ou serviço é alterado.
+- A sanitização por padrões é barreira adicional, não garantia de ausência de toda informação sensível.
+- Não resolve referências de segredos, não acessa APIs, não faz clone/fetch e não usa token.
 - Nenhum JSON gerado é versionado. A prévia pública sintética continua separada do artefato privado.
 - Sem login, publicação, deploy, token novo, MCP, serviço externo ou custo.
+- O arquivo de saída precisa ficar fora da árvore do repositório e recebe permissão 0600 em POSIX.
 
 ## Testes
 
     VTX_CORE_BACKLOG_LIB=../vtx-core/scripts/backlog_lib.py \
       python3 -m unittest discover -s tests -v
 
-Os testes usam backlog temporário sintético e a biblioteca canônica fornecida pelo clone local.
+Os testes usam backlogs temporários sintéticos e a biblioteca canônica fornecida pelo clone local.
