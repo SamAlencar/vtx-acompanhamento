@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="styles.css">
 <script type="module" src="app.js"></script>
 <script type="module" src="metricas.js"></script>
+<script type="module" src="aprovacoes.js"></script>
 </head>
 <body>
 <header><a class="brand" href="./"><b>V</b> VTX <small>ACOMPANHAMENTO INTERNO</small></a><span class="flag">ACESSO RESTRITO · DADOS SINTÉTICOS</span></header>
@@ -15,6 +16,7 @@
 <nav class="tabs" role="tablist" aria-label="Seções do acompanhamento">
 <button type="button" role="tab" id="tab-portfolio" aria-controls="painel-portfolio" aria-selected="true">Portfólio</button>
 <button type="button" role="tab" id="tab-metricas" aria-controls="painel-metricas" aria-selected="false" tabindex="-1">Métricas de uso de recursos</button>
+<button type="button" role="tab" id="tab-aprovacoes" aria-controls="painel-aprovacoes" aria-selected="false" tabindex="-1">Aprovações e decisões</button>
 </nav>
 
 <div id="painel-portfolio" role="tabpanel" aria-labelledby="tab-portfolio">
@@ -57,7 +59,23 @@ não prova de que o arquivo causou o resultado.
 <div id="metricas-resultado" aria-live="polite"></div>
 </div>
 
-<footer><b>Somente leitura</b><span>Sem login = bloqueio (Cloudflare Access) · sem backend · sem escrita · fontes sintéticas: data/preview.synthetic.json e data/uso-recursos.synthetic.json</span></footer>
+<div id="painel-aprovacoes" role="tabpanel" aria-labelledby="tab-aprovacoes" hidden>
+<section class="intro"><div><p class="eyebrow">APROVAÇÕES</p><h1>Fila de aprovações e registro de decisões.</h1>
+<p class="muted">O que aguarda decisão, com contexto, opções e recomendação — e o registro do que já foi decidido, com justificativa. <strong>Sem ações nesta plataforma:</strong> aprovar, recusar e registrar acontecem no GitHub, pelos links de cada item.</p></div></section>
+<div class="notice" role="note"><strong>Dado sintético nesta etapa.</strong> Projetos, tarefas e links abaixo são fictícios (fixture <code>data/aprovacoes.synthetic.json</code>, organização de exemplo inexistente); a fila real só entra atrás do Access, alimentada a partir do registro de decisões e dos PRs. Contrato em <code>docs/contrato-aprovacoes-decisoes.md</code>.</div>
+<div id="aprovacoes-notice" class="notice" role="status" aria-live="polite">Carregando fixture sintética de aprovações…</div>
+<section class="metrics"><article class="metric"><span>Aguardando decisão</span><strong id="metric-aguardando">—</strong></article><article class="metric"><span>Decisões do gestor (A2)</span><strong id="metric-aguardando-a2">—</strong></article><article class="metric"><span>Decisões registradas</span><strong id="metric-decisoes">—</strong></article><article class="metric"><span>Espera mais longa</span><strong id="metric-espera">—</strong></article></section>
+<section class="block"><div class="heading"><div><p class="eyebrow">FILA</p><h2>Aguardando</h2></div><input id="busca-aprovacoes" type="search" placeholder="Buscar na fila…" aria-label="Buscar na fila de aprovações"></div>
+<form class="filters" aria-label="Filtros da fila de aprovações">
+<label>Tipo <select id="filtro-aprovacao-tipo"><option value="todos">Todos os tipos</option><option value="decisao_a2">Decisão do gestor (A2)</option><option value="pr">PR para aprovar</option></select></label>
+<label>Projeto <select id="filtro-aprovacao-projeto"><option value="todos">Todos os projetos</option></select></label>
+</form>
+<div id="fila-aprovacoes" class="cards" aria-live="polite"></div></section>
+<section class="block"><div class="heading"><div><p class="eyebrow">REGISTRO</p><h2>Decisões registradas</h2></div></div>
+<div id="registro-decisoes" class="cards"></div></section>
+</div>
+
+<footer><b>Somente leitura</b><span>Sem login = bloqueio (Cloudflare Access) · sem backend · sem escrita · fontes sintéticas: data/preview.synthetic.json, data/uso-recursos.synthetic.json e data/aprovacoes.synthetic.json</span></footer>
 </main>
 </body>
 </html>

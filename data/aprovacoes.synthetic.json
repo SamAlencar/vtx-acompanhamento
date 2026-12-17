@@ -1,0 +1,106 @@
+{
+  "decisoes": [
+    {
+      "contexto": "Exemplo fictício de decisão registrada com pedido, resposta e evidência.",
+      "decidido_em": "2026-12-10T10:00:00-03:00",
+      "decisor_papel": "gestor",
+      "github_url": "https://github.com/exemplo-vtx/projeto-aurora/issues/90",
+      "id": "dec-demo-01",
+      "justificativa": "O painel destrava a operação diária; custo e publicação continuam pedindo decisão própria.",
+      "opcao_escolhida": "Antecipar, mantendo os demais portões de aprovação",
+      "projeto": "Projeto Aurora",
+      "resultado": "aprovada",
+      "tarefa": "VTX-DEMO-00",
+      "titulo": "Antecipar a plataforma interna sem esperar clientes pagantes"
+    },
+    {
+      "contexto": "Exemplo fictício: a opção gratuita cobre o uso atual.",
+      "decidido_em": "2026-12-12T11:00:00-03:00",
+      "decisor_papel": "gestor",
+      "github_url": "https://github.com/exemplo-vtx/projeto-horizonte/issues/91",
+      "id": "dec-demo-02",
+      "justificativa": "Sem ganho demonstrado que justifique custo recorrente neste exemplo.",
+      "opcao_escolhida": "Manter a ferramenta gratuita",
+      "projeto": "Projeto Horizonte",
+      "resultado": "recusada",
+      "tarefa": "VTX-DEMO-04",
+      "titulo": "Trocar a ferramenta de métricas por opção paga"
+    },
+    {
+      "contexto": "Exemplo fictício: domínio próprio só depois do uso real validar o painel.",
+      "decidido_em": "2026-12-13T09:30:00-03:00",
+      "decisor_papel": "gestor",
+      "github_url": "https://github.com/exemplo-vtx/projeto-raiz/issues/92",
+      "id": "dec-demo-03",
+      "justificativa": "Evita custo e exposição antes da validação neste exemplo.",
+      "opcao_escolhida": "Adiar até a revisão de uso real",
+      "projeto": "Projeto Raiz",
+      "resultado": "adiada",
+      "tarefa": "VTX-DEMO-05",
+      "titulo": "Publicar o painel em domínio próprio"
+    }
+  ],
+  "fila": [
+    {
+      "contexto": "Exemplo fictício: sem a decisão, a publicação protegida do painel não anda. Custo demonstrativo zero no plano gratuito.",
+      "criado_em": "2026-12-14T09:00:00-03:00",
+      "estado": "aguardando",
+      "github_url": "https://github.com/exemplo-vtx/projeto-aurora/issues/101",
+      "id": "apr-demo-01",
+      "opcoes": [
+        "Aprovar o plano gratuito",
+        "Manter sem publicar",
+        "Pedir outra comparação"
+      ],
+      "prioridade": "alta",
+      "projeto": "Projeto Aurora",
+      "recomendacao": "Aprovar o plano gratuito: reversível e sem custo novo neste exemplo.",
+      "solicitante_papel": "orquestrador",
+      "tarefa": "VTX-DEMO-01",
+      "tipo": "decisao_a2",
+      "titulo": "Aprovar serviço de hospedagem do painel interno"
+    },
+    {
+      "contexto": "Exemplo fictício: CI verde demonstrativo e veredito pendente de revisor independente.",
+      "criado_em": "2026-12-15T15:30:00-03:00",
+      "estado": "aguardando",
+      "github_url": "https://github.com/exemplo-vtx/projeto-horizonte/pull/102",
+      "id": "apr-demo-02",
+      "opcoes": [
+        "Aprovar no GitHub",
+        "Pedir correção no GitHub"
+      ],
+      "prioridade": "media",
+      "projeto": "Projeto Horizonte",
+      "recomendacao": "Revisar o diff e registrar o veredito no próprio PR.",
+      "solicitante_papel": "produtor",
+      "tarefa": "VTX-DEMO-02",
+      "tipo": "pr",
+      "titulo": "Revisar e aprovar o PR da tela de portfólio"
+    },
+    {
+      "contexto": "Exemplo fictício: incluir cliente muda o cuidado com dado pessoal; decisão pode esperar a validação do painel.",
+      "criado_em": "2026-12-16T08:00:00-03:00",
+      "estado": "aguardando",
+      "github_url": "https://github.com/exemplo-vtx/projeto-raiz/issues/103",
+      "id": "apr-demo-03",
+      "opcoes": [
+        "Só projetos internos por enquanto",
+        "Incluir clientes por código/apelido"
+      ],
+      "prioridade": "baixa",
+      "projeto": "Projeto Raiz",
+      "recomendacao": "Manter só internos até o uso real validar o painel.",
+      "solicitante_papel": "orquestrador",
+      "tarefa": "VTX-DEMO-03",
+      "tipo": "decisao_a2",
+      "titulo": "Definir escopo dos projetos de cliente no painel"
+    }
+  ],
+  "meta": {
+    "contract_version": 1,
+    "generated_at": "2026-12-16T12:00:00-03:00",
+    "kind": "synthetic-approvals",
+    "notice": "Fixture sintética: projetos, tarefas, pessoas por papel e links são fictícios (organização exemplo-vtx não existe). Nenhum dado real."
+  }
+}

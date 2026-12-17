@@ -179,5 +179,115 @@ class UsageMetricsTests(unittest.TestCase):
         self.assertIn("node --test tests/metricas.test.mjs", self.workflow)
 
 
+class ApprovalsTests(unittest.TestCase):
+    """Fila de aprovações e registro de decisões (VTX-092, fixture sintética)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.html = (WEB / "index.html").read_text(encoding="utf-8")
+        cls.app = (WEB / "aprovacoes.js").read_text(encoding="utf-8")
+        cls.logica = (WEB / "aprovacoes-logica.js").read_text(encoding="utf-8")
+        cls.readme = (WEB / "README.md").read_text(encoding="utf-8")
+        cls.contrato = (
+            ROOT / "docs/contrato-aprovacoes-decisoes.md"
+        ).read_text(encoding="utf-8")
+        cls.fixture = json.loads(
+            (ROOT / "data/aprovacoes.synthetic.json").read_text(encoding="utf-8")
+        )
+        cls.workflow = (ROOT / ".github/workflows/docs.yml").read_text(
+            encoding="utf-8"
+        )
+
+    def test_tab_filters_and_sections_present(self):
+        for marker in (
+            'id="tab-aprovacoes"',
+            'id="painel-aprovacoes"',
+            "Aprovações e decisões",
+            "Sem ações nesta plataforma",
+            'id="fila-aprovacoes"',
+            'id="registro-decisoes"',
+            'id="filtro-aprovacao-tipo"',
+            'id="filtro-aprovacao-projeto"',
+            'id="busca-aprovacoes"',
+            'src="aprovacoes.js"',
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, self.html)
+
+    def test_safe_dom_and_local_fixture_only(self):
+        self.assertIn('fetch("./data/aprovacoes.synthetic.json"', self.app)
+        for source in (self.app, self.logica):
+            self.assertNotIn("innerHTML", source)
+            self.assertNotIn("insertAdjacentHTML", source)
+            # Sem escrita: nenhum método de mutação na tela de aprovações.
+            self.assertNotRegex(source, r"method:\s*[\"'](POST|PUT|PATCH|DELETE)")
+        self.assertIn("item.textContent", self.app)
+        self.assertIn("noopener noreferrer", self.app)
+        self.assertIn("Aprovações indisponíveis", self.app)
+        self.assertIn("Nenhum item aguardando corresponde aos filtros", self.app)
+
+    def test_fixture_contract(self):
+        meta = self.fixture["meta"]
+        self.assertEqual(meta["kind"], "synthetic-approvals")
+        self.assertEqual(meta["contract_version"], 1)
+        self.assertIn("sintética", meta["notice"])
+        ids = set()
+        for item in self.fixture["fila"]:
+            self.assertNotIn(item["id"], ids)
+            ids.add(item["id"])
+            self.assertIn(item["tipo"], {"pr", "decisao_a2"})
+            self.assertIn(item["prioridade"], {"alta", "media", "baixa"})
+            self.assertEqual(item["estado"], "aguardando")
+            self.assertGreaterEqual(len(item["opcoes"]), 2)
+            self.assertTrue(item["contexto"].strip())
+            self.assertTrue(item["recomendacao"].strip())
+            datetime.fromisoformat(item["criado_em"])
+            self.assertRegex(
+                item["github_url"],
+                r"^https://github\.com/exemplo-vtx/[a-z-]+/(pull|issues)/[0-9]+$",
+            )
+        for decisao in self.fixture["decisoes"]:
+            self.assertNotIn(decisao["id"], ids)
+            ids.add(decisao["id"])
+            self.assertIn(
+                decisao["resultado"], {"aprovada", "recusada", "adiada"}
+            )
+            self.assertTrue(decisao["opcao_escolhida"].strip())
+            self.assertTrue(decisao["justificativa"].strip())
+            datetime.fromisoformat(decisao["decidido_em"])
+            self.assertRegex(
+                decisao["github_url"],
+                r"^https://github\.com/exemplo-vtx/[a-z-]+/(pull|issues)/[0-9]+$",
+            )
+        # A fila demonstra os dois tipos e o registro os três resultados.
+        self.assertEqual(
+            {item["tipo"] for item in self.fixture["fila"]}, {"pr", "decisao_a2"}
+        )
+        self.assertEqual(
+            {d["resultado"] for d in self.fixture["decisoes"]},
+            {"aprovada", "recusada", "adiada"},
+        )
+
+    def test_contract_doc_names_limits(self):
+        for marker in (
+            "sem ações na plataforma",
+            "VTX-096",
+            "decisoes.yaml",
+            "fail-closed",
+            "fixture sintética",
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, self.contrato)
+
+    def test_build_and_ci_cover_approvals(self):
+        self.assertIn(
+            "cp data/aprovacoes.synthetic.json web/data/aprovacoes.synthetic.json",
+            self.readme,
+        )
+        self.assertIn("node --check web/aprovacoes.js", self.workflow)
+        self.assertIn("node --check web/aprovacoes-logica.js", self.workflow)
+        self.assertIn("node --test tests/aprovacoes.test.mjs", self.workflow)
+
+
 if __name__ == "__main__":
     unittest.main()
