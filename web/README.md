@@ -19,7 +19,7 @@ conforme ADR aceito em `docs/adr/0001-interface-web-acesso-restrito.md`.
 
 - Fonte: GitHub `SamAlencar/vtx-acompanhamento`, branch de produção `main`.
 - Build command (raiz do repositório):
-  `mkdir -p web/data && cp data/preview.synthetic.json web/data/preview.synthetic.json && cp data/uso-recursos.synthetic.json web/data/uso-recursos.synthetic.json && cp data/aprovacoes.synthetic.json web/data/aprovacoes.synthetic.json && cp data/conexoes.synthetic.json data/metricas-operacionais.synthetic.json web/data/conexoes.synthetic.json && cp data/metricas-operacionais.synthetic.json web/data/metricas-operacionais.synthetic.json`
+  `mkdir -p web/data && cp data/preview.synthetic.json web/data/preview.synthetic.json && cp data/uso-recursos.synthetic.json web/data/uso-recursos.synthetic.json && cp data/aprovacoes.synthetic.json web/data/aprovacoes.synthetic.json && cp data/conexoes.synthetic.json web/data/conexoes.synthetic.json && cp data/metricas-operacionais.synthetic.json web/data/metricas-operacionais.synthetic.json`
 - Destination directory: `web`. Root directory: `/`.
 - `web/data/` é gerado no build e não é versionado.
 - Produção e previews atrás de política Access Allow somente com

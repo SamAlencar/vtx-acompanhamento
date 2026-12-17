@@ -382,6 +382,16 @@ class OperationalMetricsTests(unittest.TestCase):
             "web/data/metricas-operacionais.synthetic.json",
             self.readme,
         )
+        # Build: cada cp tem uma fonte e um destino arquivo; cp com
+        # várias fontes para destino arquivo falha no build.
+        self.assertIn(
+            "cp data/conexoes.synthetic.json web/data/conexoes.synthetic.json",
+            self.readme,
+        )
+        self.assertNotIn(
+            "data/metricas-operacionais.synthetic.json web/data/conexoes",
+            self.readme,
+        )
         self.assertIn("node --check web/metricas-operacionais.js", self.workflow)
         self.assertIn(
             "node --check web/metricas-operacionais-logica.js", self.workflow
