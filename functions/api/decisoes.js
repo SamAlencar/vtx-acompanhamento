@@ -111,6 +111,9 @@ export function validateDecisionRecord(input, pedido, today = new Date().toISOSt
   }
   if (!ID_PATTERN.test(input.id || "")) errors.push("id inválido");
   if (!pedido || typeof pedido !== "object" || Array.isArray(pedido)) return [...errors, "pedido correspondente inexistente"];
+  const pedidoKeys = ["versao", "id", "tarefa_id", "pergunta", "opcoes", "recomendacao", "limites", "pedido_em", "valido_ate", "status", "contexto_hash"].sort();
+  if (Object.keys(pedido).sort().join(",") !== pedidoKeys.join(",")) errors.push("campos do pedido fora do contrato VTX-304");
+  if (pedido.versao !== 1) errors.push("versao do pedido deve ser 1");
   if (pedido.id !== input.id || !ID_PATTERN.test(pedido.id || "")) errors.push("id diverge ou é inválido no pedido");
   if (typeof pedido.tarefa_id !== "string" || !/^VTX-\d{3}$/.test(pedido.tarefa_id)) errors.push("tarefa_id inválida no pedido");
   if (typeof pedido.pergunta !== "string" || !pedido.pergunta.trim()) errors.push("pergunta ausente no pedido");
