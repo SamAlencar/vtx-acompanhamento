@@ -1,0 +1,29 @@
+{
+  "meta": {
+    "kind": "synthetic-project-connections",
+    "contract_version": 1,
+    "generated_at": "2026-12-17T00:00:00-03:00",
+    "notice": "Fixture inteiramente sintética; não representa conexões reais nem comprova disponibilidade."
+  },
+  "catalog": [
+    {"id":"github-actions","name":"GitHub + Actions","url":"https://github.com/SamAlencar/vtx-core/blob/main/knowledge/ferramentas/ci-cd/github-actions.md"},
+    {"id":"cloudflare","name":"Cloudflare","url":"https://github.com/SamAlencar/vtx-core/blob/main/knowledge/ferramentas/ci-cd/cloudflare.md"},
+    {"id":"supabase","name":"Supabase","url":"https://github.com/SamAlencar/vtx-core/blob/main/knowledge/ferramentas/backend/supabase.md"},
+    {"id":"cursor","name":"Cursor","url":"https://github.com/SamAlencar/vtx-core/blob/main/knowledge/ferramentas/ia-dev/cursor.md"},
+    {"id":"sentry","name":"Sentry","url":"https://github.com/SamAlencar/vtx-core/blob/main/knowledge/ferramentas/observabilidade/sentry.md"}
+  ],
+  "projects": [
+    {"id":"demo-portal","name":"Projeto demonstrativo · Portal","connections":[
+      {"id":"repo","tool_id":"github-actions","type":"api","environment":"dev","status":"planejada","scopes":["contents:read","pull_requests:read"]},
+      {"id":"preview","tool_id":"cloudflare","type":"api","environment":"staging","status":"planejada","scopes":["pages:read"]}
+    ]},
+    {"id":"demo-analytics","name":"Projeto demonstrativo · Analytics","connections":[
+      {"id":"database","tool_id":"supabase","type":"database","environment":"dev","status":"desativada","scopes":[]},
+      {"id":"errors","tool_id":"sentry","type":"api","environment":"staging","status":"planejada","scopes":["events:read"]}
+    ]},
+    {"id":"demo-automation","name":"Projeto demonstrativo · Automação","connections":[
+      {"id":"editor","tool_id":"cursor","type":"oauth","environment":"dev","status":"planejada","scopes":[]},
+      {"id":"repo","tool_id":"github-actions","type":"api","environment":"producao","status":"desativada","scopes":["contents:read"]}
+    ]}
+  ]
+}
