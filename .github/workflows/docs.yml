@@ -37,6 +37,8 @@ jobs:
         with:
           node-version: "22"
       - name: Check JavaScript syntax
-        run: node --check src/app.js && node --check web/app.js && node --check web/metricas.js && node --check web/metricas-logica.js
+        run: node --check src/app.js && node --check web/app.js && node --check web/metricas.js && node --check web/metricas-logica.js && node --check web/aprovacoes.js && node --check web/aprovacoes-logica.js
       - name: Run usage-metrics logic tests
         run: node --test tests/metricas.test.mjs
+      - name: Run approvals logic tests
+        run: node --test tests/aprovacoes.test.mjs

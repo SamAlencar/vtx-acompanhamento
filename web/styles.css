@@ -42,3 +42,7 @@ code{font-family:ui-monospace,monospace;font-size:.9em}
 .handoff{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
 .handoff-arrow{font-weight:700;color:var(--accent)}
 .handoff-state,.handoff-work{font-size:.85rem;color:var(--muted)}
+.approve-link{display:inline-block;margin-top:8px;color:var(--accent);font-weight:600;text-decoration:none}
+.approve-link:hover,.approve-link:focus-visible{text-decoration:underline;outline:2px solid var(--accent);outline-offset:2px}
+.options{margin:6px 0;padding-left:20px;color:var(--muted)}
+.card h3{margin:10px 0 6px}
