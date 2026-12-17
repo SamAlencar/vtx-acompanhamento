@@ -288,6 +288,118 @@ class ApprovalsTests(unittest.TestCase):
         self.assertIn("node --check web/aprovacoes-logica.js", self.workflow)
         self.assertIn("node --test tests/aprovacoes.test.mjs", self.workflow)
 
+class OperationalMetricsTests(unittest.TestCase):
+    """Métricas, custos e alertas (VTX-093, fixture sintética)."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.html = (WEB / "index.html").read_text(encoding="utf-8")
+        cls.app = (WEB / "metricas-operacionais.js").read_text(encoding="utf-8")
+        cls.logica = (WEB / "metricas-operacionais-logica.js").read_text(
+            encoding="utf-8"
+        )
+        cls.readme = (WEB / "README.md").read_text(encoding="utf-8")
+        cls.contrato = (
+            ROOT / "docs/contrato-metricas-custos-alertas.md"
+        ).read_text(encoding="utf-8")
+        cls.evidencia = (
+            ROOT / "docs/evidencias/vtx-093-metricas-custos-alertas-2026-12-17.md"
+        ).read_text(encoding="utf-8")
+        cls.fixture = json.loads(
+            (ROOT / "data/metricas-operacionais.synthetic.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        cls.workflow = (ROOT / ".github/workflows/docs.yml").read_text(
+            encoding="utf-8"
+        )
+
+    def test_tab_filters_and_sections_present(self):
+        for marker in (
+            'id="tab-operacional"',
+            'id="painel-operacional"',
+            "Métricas, custos e alertas",
+            "Vazão, lead time, retrabalho, CI, cota de tokens",
+            'id="filtro-operacional-projeto"',
+            'id="filtro-alerta-severidade"',
+            'id="alertas-operacionais"',
+            'id="semanas-operacionais"',
+            'id="custos-projetos"',
+            'id="planos-ativos"',
+            'src="metricas-operacionais.js"',
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, self.html)
+
+    def test_safe_dom_and_local_fixture_only(self):
+        self.assertIn(
+            'fetch("./data/metricas-operacionais.synthetic.json"', self.app
+        )
+        for source in (self.app, self.logica):
+            self.assertNotIn("innerHTML", source)
+            self.assertNotIn("insertAdjacentHTML", source)
+            self.assertNotRegex(source, r"https?://")
+            self.assertNotRegex(
+                source, r"method:\s*[\"'](POST|PUT|PATCH|DELETE)"
+            )
+        self.assertIn("item.textContent", self.app)
+        self.assertIn("Nenhum alerta corresponde aos filtros", self.app)
+        self.assertIn("Métricas, custos e alertas indisponíveis", self.app)
+
+    def test_fixture_contract(self):
+        meta = self.fixture["meta"]
+        self.assertEqual(meta["kind"], "synthetic-operational-metrics")
+        self.assertEqual(meta["contract_version"], 1)
+        self.assertIn("sintética", meta["notice"])
+        projetos = set()
+        for semana in self.fixture["semanas"]:
+            self.assertRegex(semana["projeto"], r"^demo-[a-z-]+$")
+            projetos.add(semana["projeto"])
+            self.assertGreaterEqual(
+                semana["lead_time_p85_horas"], semana["lead_time_mediana_horas"]
+            )
+            self.assertLessEqual(
+                semana["prs_com_retrabalho"], semana["prs_mesclados"]
+            )
+            self.assertLessEqual(semana["ci_sucessos"], semana["ci_execucoes"])
+        self.assertGreaterEqual(len(projetos), 2)
+        estados = {plano["estado"] for plano in self.fixture["planos_ativos"]}
+        self.assertEqual(estados, {"ativo", "cancelamento_agendado"})
+        self.assertGreater(self.fixture["cota_tokens"]["limite_periodo"], 0)
+
+    def test_contract_and_evidence_name_limits(self):
+        for marker in ("VTX-093", "VTX-096", "fail-closed", "fixture sintética",
+                       "somente leitura", "demo-*"):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, self.contrato)
+        for marker in ("VTX-093", "Reuso", "Limites nomeados", "VTX-118"):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, self.evidencia)
+
+    def test_build_and_ci_cover_operational_metrics(self):
+        self.assertIn(
+            "cp data/metricas-operacionais.synthetic.json "
+            "web/data/metricas-operacionais.synthetic.json",
+            self.readme,
+        )
+        # Build: cada cp tem uma fonte e um destino arquivo; cp com
+        # várias fontes para destino arquivo falha no build.
+        self.assertIn(
+            "cp data/conexoes.synthetic.json web/data/conexoes.synthetic.json",
+            self.readme,
+        )
+        self.assertNotIn(
+            "data/metricas-operacionais.synthetic.json web/data/conexoes",
+            self.readme,
+        )
+        self.assertIn("node --check web/metricas-operacionais.js", self.workflow)
+        self.assertIn(
+            "node --check web/metricas-operacionais-logica.js", self.workflow
+        )
+        self.assertIn(
+            "node --test tests/metricas-operacionais.test.mjs", self.workflow
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -10,6 +10,7 @@
 <script type="module" src="metricas.js"></script>
 <script type="module" src="aprovacoes.js"></script>
 <script type="module" src="conexoes.js"></script>
+<script type="module" src="metricas-operacionais.js"></script>
 </head>
 <body>
 <header><a class="brand" href="./"><b>V</b> VTX <small>ACOMPANHAMENTO INTERNO</small></a><span class="flag">ACESSO RESTRITO · DADOS SINTÉTICOS</span></header>
@@ -19,6 +20,7 @@
 <button type="button" role="tab" id="tab-metricas" aria-controls="painel-metricas" aria-selected="false" tabindex="-1">Métricas de uso de recursos</button>
 <button type="button" role="tab" id="tab-aprovacoes" aria-controls="painel-aprovacoes" aria-selected="false" tabindex="-1">Aprovações e decisões</button>
 <button type="button" role="tab" id="tab-conexoes" aria-controls="painel-conexoes" aria-selected="false" tabindex="-1">Ferramentas e conexões</button>
+<button type="button" role="tab" id="tab-operacional" aria-controls="painel-operacional" aria-selected="false" tabindex="-1">Métricas, custos e alertas</button>
 </nav>
 
 <div id="painel-portfolio" role="tabpanel" aria-labelledby="tab-portfolio">
@@ -97,7 +99,35 @@ não prova de que o arquivo causou o resultado.
 <div id="conexoes-lista" class="cards" aria-live="polite"></div>
 </div>
 
-<footer><b>Somente leitura</b><span>Sem login = bloqueio (Cloudflare Access) · sem backend · sem escrita · fontes sintéticas: data/preview.synthetic.json, data/uso-recursos.synthetic.json e data/aprovacoes.synthetic.json e data/conexoes.synthetic.json</span></footer>
+<div id="painel-operacional" role="tabpanel" aria-labelledby="tab-operacional" hidden>
+<section class="intro"><div><p class="eyebrow">OPERAÇÃO</p><h1>Métricas, custos e alertas.</h1>
+<p class="muted">Vazão, lead time, retrabalho, CI, cota de tokens, custos por projeto e planos ativos — com alertas derivados dos limiares declarados na fonte. <strong>Somente leitura:</strong> nenhum alerta executa ação, altera cota ou cancela plano nesta plataforma.</p></div></section>
+<div class="notice" role="note"><strong>Dado sintético nesta etapa.</strong> Projetos <code>demo-*</code>, custos, planos e cota abaixo são fictícios (fixture <code>data/metricas-operacionais.synthetic.json</code>); dado real só atrás do Access. Lead time mediano é a mediana das medianas semanais ponderada por PRs mesclados, aproximação declarada — não a mediana bruta de cada PR. Contrato em <code>docs/contrato-metricas-custos-alertas.md</code>.</div>
+<div id="operacional-notice" class="notice" role="status" aria-live="polite">Carregando fixture sintética de métricas operacionais…</div>
+<form class="filters" aria-label="Filtros de métricas, custos e alertas">
+<label>Projeto <select id="filtro-operacional-projeto"><option value="todos">Todos os projetos</option></select></label>
+<label>Severidade do alerta <select id="filtro-alerta-severidade"><option value="todos">Todas</option><option value="critico">Crítico</option><option value="atencao">Atenção</option></select></label>
+</form>
+<section class="metrics">
+<article class="metric"><span>Vazão média</span><strong id="metric-vazao">—</strong></article>
+<article class="metric"><span>Lead time mediano</span><strong id="metric-lead">—</strong></article>
+<article class="metric"><span>Retrabalho em PRs</span><strong id="metric-retrabalho">—</strong></article>
+<article class="metric"><span>Sucesso de CI</span><strong id="metric-ci">—</strong></article>
+<article class="metric"><span>Custo no período</span><strong id="metric-custo">—</strong></article>
+<article class="metric"><span>Cota de tokens (global)</span><strong id="metric-cota">—</strong></article>
+<article class="metric"><span>Planos ativos</span><strong id="metric-planos">—</strong></article>
+</section>
+<section class="block"><div class="heading"><div><p class="eyebrow">ALERTAS</p><h2>Alertas pelos limiares</h2></div></div>
+<div id="alertas-operacionais" class="cards" aria-live="polite"></div></section>
+<section class="block"><div class="heading"><div><p class="eyebrow">SÉRIE SEMANAL</p><h2>Vazão, lead time, retrabalho e CI por semana</h2></div></div>
+<div id="semanas-operacionais"></div></section>
+<section class="block"><div class="heading"><div><p class="eyebrow">CUSTOS</p><h2>Custos e tokens por projeto</h2></div></div>
+<div id="custos-projetos"></div></section>
+<section class="block"><div class="heading"><div><p class="eyebrow">PLANOS</p><h2>Planos ativos e renovação</h2></div></div>
+<div id="planos-ativos"></div></section>
+</div>
+
+<footer><b>Somente leitura</b><span>Sem login = bloqueio (Cloudflare Access) · sem backend · sem escrita · fontes sintéticas: data/preview.synthetic.json, data/uso-recursos.synthetic.json e data/aprovacoes.synthetic.json data/conexoes.synthetic.json e data/metricas-operacionais.synthetic.json</span></footer>
 </main>
 </body>
 </html>

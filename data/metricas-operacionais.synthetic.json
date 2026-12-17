@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "kind": "synthetic-operational-metrics",
+    "contract_version": 1,
+    "generated_at": "2026-12-17T00:00:00-03:00",
+    "notice": "Fixture sintética da VTX-093: projetos demo-*, custos, planos, cota e métricas fictícios; nenhum dado real."
+  },
+  "periodo": {"inicio": "2026-11-23", "fim": "2026-12-13"},
+  "limiares": {
+    "ci_sucesso_minimo_percentual": 90,
+    "retrabalho_maximo_percentual": 25,
+    "lead_time_p85_maximo_horas": 72,
+    "cota_tokens_atencao_percentual": 80,
+    "cota_tokens_critico_percentual": 95,
+    "custo_semanal_projeto_maximo_brl": 450,
+    "plano_renovacao_dias": 30
+  },
+  "cota_tokens": {"limite_periodo": 2000000, "usado_periodo": 1730000, "renova_em": "2027-01-01"},
+  "semanas": [
+    {"semana_inicio": "2026-11-23", "projeto": "demo-plataforma", "tarefas_concluidas": 6, "prs_mesclados": 8, "lead_time_mediana_horas": 18, "lead_time_p85_horas": 44, "prs_com_retrabalho": 1, "ci_execucoes": 40, "ci_sucessos": 38, "ci_duracao_mediana_min": 9, "custo_brl": 320.50, "tokens_usados": 210000},
+    {"semana_inicio": "2026-11-30", "projeto": "demo-plataforma", "tarefas_concluidas": 8, "prs_mesclados": 10, "lead_time_mediana_horas": 16, "lead_time_p85_horas": 40, "prs_com_retrabalho": 2, "ci_execucoes": 52, "ci_sucessos": 50, "ci_duracao_mediana_min": 8, "custo_brl": 355.00, "tokens_usados": 240000},
+    {"semana_inicio": "2026-12-07", "projeto": "demo-plataforma", "tarefas_concluidas": 7, "prs_mesclados": 9, "lead_time_mediana_horas": 20, "lead_time_p85_horas": 58, "prs_com_retrabalho": 2, "ci_execucoes": 47, "ci_sucessos": 44, "ci_duracao_mediana_min": 10, "custo_brl": 390.25, "tokens_usados": 255000},
+    {"semana_inicio": "2026-11-23", "projeto": "demo-atendimento", "tarefas_concluidas": 4, "prs_mesclados": 6, "lead_time_mediana_horas": 30, "lead_time_p85_horas": 80, "prs_com_retrabalho": 2, "ci_execucoes": 30, "ci_sucessos": 25, "ci_duracao_mediana_min": 14, "custo_brl": 410.00, "tokens_usados": 180000},
+    {"semana_inicio": "2026-11-30", "projeto": "demo-atendimento", "tarefas_concluidas": 5, "prs_mesclados": 7, "lead_time_mediana_horas": 28, "lead_time_p85_horas": 76, "prs_com_retrabalho": 3, "ci_execucoes": 36, "ci_sucessos": 31, "ci_duracao_mediana_min": 13, "custo_brl": 475.75, "tokens_usados": 205000},
+    {"semana_inicio": "2026-12-07", "projeto": "demo-atendimento", "tarefas_concluidas": 6, "prs_mesclados": 8, "lead_time_mediana_horas": 24, "lead_time_p85_horas": 64, "prs_com_retrabalho": 2, "ci_execucoes": 41, "ci_sucessos": 38, "ci_duracao_mediana_min": 12, "custo_brl": 430.00, "tokens_usados": 220000}
+  ],
+  "planos_ativos": [
+    {"id": "plano-demo-hospedagem", "nome": "Hospedagem demo", "projeto": "demo-plataforma", "custo_mensal_brl": 120.00, "renova_em": "2026-12-28", "estado": "ativo"},
+    {"id": "plano-demo-observabilidade", "nome": "Observabilidade demo", "projeto": "demo-atendimento", "custo_mensal_brl": 240.00, "renova_em": "2027-02-15", "estado": "ativo"},
+    {"id": "plano-demo-banco", "nome": "Banco demo", "projeto": "demo-plataforma", "custo_mensal_brl": 90.00, "renova_em": "2027-01-10", "estado": "cancelamento_agendado"}
+  ]
+}
