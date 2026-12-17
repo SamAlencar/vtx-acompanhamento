@@ -1,0 +1,70 @@
+{
+  "origem": "sintetico",
+  "h1_dias": [
+    {
+      "bloqueios_encontrados": 2,
+      "dia": 1,
+      "informacao_essencial_ausente": false,
+      "minutos": 4,
+      "reconstrucao_manual": false
+    },
+    {
+      "bloqueios_encontrados": 1,
+      "dia": 2,
+      "informacao_essencial_ausente": false,
+      "minutos": 5,
+      "reconstrucao_manual": false
+    },
+    {
+      "bloqueios_encontrados": 3,
+      "dia": 3,
+      "informacao_essencial_ausente": false,
+      "minutos": 3,
+      "reconstrucao_manual": false
+    },
+    {
+      "bloqueios_encontrados": 2,
+      "dia": 4,
+      "informacao_essencial_ausente": false,
+      "minutos": 6,
+      "reconstrucao_manual": false
+    },
+    {
+      "bloqueios_encontrados": 1,
+      "dia": 5,
+      "informacao_essencial_ausente": false,
+      "minutos": 4,
+      "reconstrucao_manual": false
+    }
+  ],
+  "h2": {
+    "com_fonte": 20,
+    "concordantes": 20,
+    "divergencias_silenciosas": 0,
+    "falsos_positivos_saude": 0,
+    "total": 20
+  },
+  "h3": {
+    "atualizacao_detectavel": true,
+    "falha_apresentada_como_atual": false,
+    "telas_com_timestamp": 6,
+    "telas_total": 6
+  },
+  "h4": {
+    "aprovacao_publicacao": false,
+    "caminho_para_painel_interno": false,
+    "custo_adicional_reais": 0,
+    "estado": "nao_avaliado",
+    "vazamento": false
+  },
+  "custo_total_reais": 0,
+  "supabase": {
+    "alternativa_arquivos_insuficiente": false,
+    "justificativa": "",
+    "necessidade_acoes_gravadas": false,
+    "necessidade_historico_consultavel": false
+  },
+  "debitos": [
+    "demo: fonte real atrás do Access ainda não ligada (exemplo sintético)"
+  ]
+}

@@ -4,6 +4,7 @@ Plataforma interna de acompanhamento VTX. Fonte da verdade: SamAlencar/vtx-core.
 
 - **Planejamento:** vtx-core/knowledge/projetos-internos/plataforma-acompanhamento.md
 - **PRD MVP F11:** [docs/prd-mvp.md](docs/prd-mvp.md) — H1–H4, critérios e apetite aprovados por Samuel em 14/12/2026; revisão independente ainda pendente.
+- **Relatório do MVP (VTX-094):** [docs/relatorio-mvp.md](docs/relatorio-mvp.md) — roteiro da semana de uso real e da decisão continuar/pivotar/parar; preparação completa com exemplo sintético, uso real ainda não iniciado e decisão de Samuel pendente.
 - **Backlog:** F11 do vtx-core (VTX-085 a VTX-097).
 - **Segurança:** painel interno privado e com login obrigatório; preview público, se autorizado em portão próprio, é independente, estático e somente com fixture sintética. Nunca compartilhar JSON privado ou fontes internas.
 
