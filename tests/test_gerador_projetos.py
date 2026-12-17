@@ -125,6 +125,39 @@ tarefas:
                 self.documento_base(), self.manifesto, self.repos, Path(BACKLOG_LIB)
             )
 
+    def test_rejeita_repositorio_duplicado_e_apelido_duplicado(self):
+        manifesto = yaml.safe_load(self.manifesto.read_text(encoding="utf-8"))
+        manifesto["projetos"][1]["repositorios"][0]["nome"] = "demo-org/aurora-app"
+        self.manifesto.write_text(yaml.safe_dump(manifesto), encoding="utf-8")
+        with self.assertRaises(ErroGeracao):
+            agregar_repositorios(
+                self.documento_base(), self.manifesto, self.repos, Path(BACKLOG_LIB)
+            )
+
+    def test_rejeita_caminho_windows_e_symlink_para_fora_da_raiz(self):
+        manifesto = yaml.safe_load(self.manifesto.read_text(encoding="utf-8"))
+        manifesto["projetos"][0]["repositorios"][0]["caminho"] = r"C:\\repos\\cliente"
+        self.manifesto.write_text(yaml.safe_dump(manifesto), encoding="utf-8")
+        with self.assertRaises(ErroGeracao):
+            agregar_repositorios(
+                self.documento_base(), self.manifesto, self.repos, Path(BACKLOG_LIB)
+            )
+        manifesto["projetos"][0]["repositorios"][0]["caminho"] = "atalho"
+        self.manifesto.write_text(yaml.safe_dump(manifesto), encoding="utf-8")
+        fora = self.root / "fora"
+        (fora / "backlog").mkdir(parents=True)
+        (fora / "backlog/projeto.yaml").write_text(
+            "projeto: fora\nfases: []\ntarefas: []\n", encoding="utf-8"
+        )
+        try:
+            (self.repos / "atalho").symlink_to(fora, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink indisponível neste ambiente")
+        with self.assertRaises(ErroGeracao):
+            agregar_repositorios(
+                self.documento_base(), self.manifesto, self.repos, Path(BACKLOG_LIB)
+            )
+
     def test_rejeita_raiz_local_ausente_e_backlog_ausente(self):
         with self.assertRaises(ErroGeracao):
             agregar_repositorios(

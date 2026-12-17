@@ -231,7 +231,7 @@ def agregar_repositorios(
                 raise ErroGeracao("repositório duplicado no manifesto: " + nome)
             if not isinstance(caminho_relativo, str) or not caminho_relativo.strip():
                 raise ErroGeracao("caminho local do repositório ausente")
-            if "\\\\" in caminho_relativo or ":" in caminho_relativo:
+            if "\\" in caminho_relativo or ":" in caminho_relativo:
                 raise ErroGeracao("caminho local deve usar separadores relativos POSIX")
             relativo = Path(caminho_relativo)
             if relativo.is_absolute() or ".." in relativo.parts or relativo == Path("."):
