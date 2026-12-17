@@ -26,6 +26,26 @@ conforme ADR aceito em `docs/adr/0001-interface-web-acesso-restrito.md`.
   e-mails nomeados por Samuel; teste negativo (sem login responde a
   tela de login) registrado na evidência da VTX-096 no `vtx-core`.
 
+## Teste negativo sem login (preparado; executar após publicar)
+
+Depois que Samuel aprovar a escrita agrupada na Cloudflare e a
+publicação protegida existir, registrar a evidência da condição 3 do
+ADR 0001 com o verificador fail-closed (sem cookies, sem seguir
+redirecionamentos, sem credencial):
+
+    python3 -m gerador.verificar_acesso \
+        --producao https://<projeto>.pages.dev \
+        --preview https://<preview>.<projeto>.pages.dev
+
+Domínio próprio, se um dia existir, entra com `--dominio`. Só
+redirecionamento para o Access conta como `protegido`; HTTP 200 sem
+login é `exposto` (código 1) e qualquer outro caso é `inconclusivo`
+(código 2), nunca aprovação. A saída JSON sanitizada (superfície,
+host, status, classificação, motivo e instante) é o registro a colar
+na evidência da VTX-096 no `vtx-core`, junto do veredito do revisor.
+Ensaio com host reservado (`.invalid`, `.example`, `.test`) é
+recusado para nunca ser confundido com evidência real.
+
 ## Local
 
     mkdir -p web/data && cp data/preview.synthetic.json data/uso-recursos.synthetic.json data/aprovacoes.synthetic.json data/conexoes.synthetic.json data/metricas-operacionais.synthetic.json web/data/
