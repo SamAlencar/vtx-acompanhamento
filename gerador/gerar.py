@@ -16,6 +16,19 @@ from typing import Any
 
 import yaml
 
+try:
+    from gerador.atividade import (
+        ErroAtividade,
+        carregar_handoffs_json,
+        construir_atividade,
+    )
+except ModuleNotFoundError:  # execução direta: python3 gerador/gerar.py
+    from atividade import (  # type: ignore[no-redef]
+        ErroAtividade,
+        carregar_handoffs_json,
+        construir_atividade,
+    )
+
 CHAVES_TAREFA = (
     "id", "titulo", "fase", "area", "prioridade", "status",
     "tamanho", "depende_de", "responsavel", "notas",
@@ -92,7 +105,11 @@ def _sanitizar_tarefa(tarefa: dict[str, Any]) -> dict[str, Any]:
     return resultado
 
 
-def construir_documento(backlog_dir: Path, backlog_lib: Path) -> dict[str, Any]:
+def construir_documento(
+    backlog_dir: Path,
+    backlog_lib: Path,
+    handoffs: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """Consolida o backlog mestre e diários usando a biblioteca canônica."""
     modulo = _carregar_backlog_lib(backlog_lib)
     projeto, dias = modulo.carregar(str(backlog_dir.resolve()))
@@ -123,6 +140,20 @@ def construir_documento(backlog_dir: Path, backlog_lib: Path) -> dict[str, Any]:
             ],
         },
     }
+    titulos = {
+        tarefa["id"]: tarefa["titulo"]
+        for tarefa in documento["projeto"]["tarefas"]
+        if isinstance(tarefa.get("id"), str) and isinstance(tarefa.get("titulo"), str)
+    }
+    try:
+        documento["atividade"] = construir_atividade(
+            dias,
+            projeto=str(projeto.get("projeto") or ""),
+            titulos_por_tarefa=titulos,
+            handoffs=handoffs,
+        )
+    except ErroAtividade as erro:
+        raise ErroGeracao(str(erro)) from erro
     _validar_texto(documento, "plataforma")
     return documento
 
@@ -294,6 +325,18 @@ def agregar_repositorios(
                 ],
                 "diarios_considerados": [dia["data"] for dia in dias],
             }
+            titulos_repo = {
+                tarefa["id"]: tarefa["titulo"]
+                for tarefa in repo_doc["tarefas"]
+                if isinstance(tarefa.get("id"), str)
+                and isinstance(tarefa.get("titulo"), str)
+            }
+            try:
+                repo_doc["atividade"] = construir_atividade(
+                    dias, projeto=nome, titulos_por_tarefa=titulos_repo
+                )
+            except ErroAtividade as erro:
+                raise ErroGeracao(str(erro)) from erro
             _validar_texto(repo_doc, "projeto." + codigo + ".repositorio." + identificador)
             saida_repos.append(repo_doc)
             nomes_repos.add(nome.casefold())
@@ -320,12 +363,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, required=True, help="destino do JSON privado, fora deste repositório")
     parser.add_argument("--projetos-yaml", type=Path, help="manifesto explícito de projetos/repositórios locais")
     parser.add_argument("--repos-root", type=Path, help="raiz que contém os snapshots locais listados no manifesto")
+    parser.add_argument("--handoffs-json", type=Path, help="arquivo local com payloads de handoff declarados (VTX-091)")
     args = parser.parse_args(argv)
     raiz_repo = Path(__file__).resolve().parents[1]
     try:
         if bool(args.projetos_yaml) != bool(args.repos_root):
             raise ErroGeracao("--projetos-yaml e --repos-root devem ser informados juntos")
-        documento = construir_documento(args.backlog_dir, args.backlog_lib)
+        handoffs = None
+        if args.handoffs_json:
+            try:
+                handoffs = carregar_handoffs_json(args.handoffs_json)
+            except ErroAtividade as erro:
+                raise ErroGeracao(str(erro)) from erro
+        documento = construir_documento(args.backlog_dir, args.backlog_lib, handoffs)
         if args.projetos_yaml:
             documento = agregar_repositorios(documento, args.projetos_yaml, args.repos_root, args.backlog_lib)
         destino = gravar_privado(documento, args.output, raiz_repo)
