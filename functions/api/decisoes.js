@@ -84,6 +84,22 @@ export async function verifyAccessJwt(token, env, fetchImpl = fetch, nowSeconds 
   return { email: AUTHORIZED_EMAIL };
 }
 
+function pythonCompatibleJson(value) {
+  if (Array.isArray(value)) return `[${value.map(pythonCompatibleJson).join(", ")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}: ${pythonCompatibleJson(value[key])}`).join(", ")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+export async function calculateContextHash(pedido) {
+  const context = Object.fromEntries(
+    ["id", "tarefa_id", "pergunta", "opcoes", "recomendacao", "limites"].map((key) => [key, pedido?.[key]]),
+  );
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pythonCompatibleJson(context)));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
 export function validateDecisionRecord(input, pedido, today = new Date().toISOString().slice(0, 10)) {
   const errors = [];
   if (!input || typeof input !== "object" || Array.isArray(input)) return ["registro deve ser um objeto"];
@@ -194,6 +210,8 @@ export async function submitDecision({ request, env, fetchImpl = fetch, now = ne
   };
   const validationErrors = validateDecisionRecord(body, pedido, now.toISOString().slice(0, 10));
   if (validationErrors.length) return jsonResponse(422, { error: "decision_record_invalid", details: validationErrors });
+  const canonicalContextHash = await calculateContextHash(pedido);
+  if (canonicalContextHash !== pedido.contexto_hash) return jsonResponse(422, { error: "decision_request_context_invalid" });
 
   const existingPath = `/repos/${CORE_REPOSITORY}/contents/backlog/decisoes/registros/${id}.yaml?ref=main`;
   const existing = await githubRequest(existingPath, apiToken, {}, fetchImpl);
