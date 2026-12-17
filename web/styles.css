@@ -22,7 +22,7 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:
 .filters{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0}
 .filters label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:.9rem}
 select{background:var(--card);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:9px 12px;min-width:180px;font:inherit}
-.block{margin-top:24px}.block h3{margin:0 0 10px}
+.block{margin-top:24px}.block h2{margin:0 0 10px;font-size:1.15rem}
 .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;background:var(--card)}
 .table{border-collapse:collapse;width:100%;font-size:.92rem}
 .table th,.table td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}

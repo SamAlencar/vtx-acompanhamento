@@ -1,7 +1,7 @@
 // Tela de métricas de uso de recursos: somente leitura, fixture sintética.
 // Renderização só com createElement/textContent (sem HTML montado a partir de dado).
 import {
-  TIPOS_ARQUIVO, agregar, filtrarRegistros, janelaPeriodo,
+  TIPOS_ARQUIVO, agregar, filtrarCatalogo, filtrarRegistros, janelaPeriodo,
   validarContrato, valoresDistintos,
 } from "./metricas-logica.js";
 
@@ -38,7 +38,7 @@ function tabela(cabecalhos, linhas) {
 
 function secao(titulo, conteudo) {
   const section = el("section", "block");
-  section.append(el("h3", "", titulo), conteudo);
+  section.append(el("h2", "", titulo), conteudo);
   return section;
 }
 
@@ -63,7 +63,7 @@ function render(dados) {
     ...janelaPeriodo(dados.registros, $("filtro-periodo").value),
   };
   const registros = filtrarRegistros(dados.registros, filtros);
-  const agg = agregar(registros, dados.catalogo_arquivos);
+  const agg = agregar(registros, filtrarCatalogo(dados.catalogo_arquivos, filtros.tipo));
   const alvo = $("metricas-resultado");
   alvo.replaceChildren();
 
@@ -96,16 +96,16 @@ function render(dados) {
   const s = agg.sucesso;
   alvo.append(secao("Sucesso do fluxo (por registro)", tabela(
     ["Fechada", "Parcial", "Falha", "Em andamento", "CI verde", "CI vermelho", "CI não aplicável", "CI desconhecido", "Retrabalho (total observado)", "Retrabalho médio (observados)"],
-    [[s.fechada, s.parcial, s.falha, s.em_andamento, s.ci_verde, s.ci_vermelho, s.ci_nao_aplicavel, s.ci_desconhecido, s.retrabalho_total, s.retrabalho_medio.toFixed(2) + " em " + s.retrabalho_observados]],
+    [[s.fechada, s.parcial, s.falha, s.em_andamento, s.ci_verde, s.ci_vermelho, s.ci_nao_aplicavel, s.ci_desconhecido, s.retrabalho_total, s.retrabalho_medio === null ? "não observável" : s.retrabalho_medio.toFixed(2) + " em " + s.retrabalho_observados]],
   )));
 
   alvo.append(secao("Por projeto", tabela(
-    ["Projeto", "Registros", "Acessos", "Reaproveitados", "Fechadas", "Parciais", "Falhas", "Lacunas"],
-    agg.por_projeto.map((g) => [g.nome, g.registros, g.acessos, g.reaproveitados, g.fechadas, g.parciais, g.falhas, g.lacunas]),
+    ["Projeto", "Registros", "Acessos", "Reaproveitados", "Fechadas", "Parciais", "Falhas", "Em andamento", "Lacunas"],
+    agg.por_projeto.map((g) => [g.nome, g.registros, g.acessos, g.reaproveitados, g.fechadas, g.parciais, g.falhas, g.em_andamento, g.lacunas]),
   )));
   alvo.append(secao("Por agente/papel", tabela(
-    ["Papel", "Registros", "Acessos", "Reaproveitados", "Fechadas", "Parciais", "Falhas", "Lacunas"],
-    agg.por_papel.map((g) => [g.nome, g.registros, g.acessos, g.reaproveitados, g.fechadas, g.parciais, g.falhas, g.lacunas]),
+    ["Papel", "Registros", "Acessos", "Reaproveitados", "Fechadas", "Parciais", "Falhas", "Em andamento", "Lacunas"],
+    agg.por_papel.map((g) => [g.nome, g.registros, g.acessos, g.reaproveitados, g.fechadas, g.parciais, g.falhas, g.em_andamento, g.lacunas]),
   )));
 
   alvo.append(secao("Lacunas recorrentes", agg.lacunas.length

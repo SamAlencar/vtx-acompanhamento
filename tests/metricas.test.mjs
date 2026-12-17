@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import {
-  agregar, filtrarRegistros, janelaPeriodo, validarContrato, valoresDistintos,
+  agregar, filtrarCatalogo, filtrarRegistros, janelaPeriodo, validarContrato,
+  valoresDistintos,
 } from "../web/metricas-logica.js";
 
 const fixture = JSON.parse(readFileSync(
@@ -109,7 +110,7 @@ test("agregação: frequência, utilidade, sucesso, lacunas e nunca acessados", 
 test("recorte vazio agrega zeros sem quebrar", () => {
   const agg = agregar([], catalogo);
   assert.equal(agg.total_registros, 0);
-  assert.equal(agg.sucesso.retrabalho_medio, 0);
+  assert.equal(agg.sucesso.retrabalho_medio, null);
   assert.equal(agg.nunca_acessados.length, catalogo.length);
 });
 
@@ -121,5 +122,36 @@ test("retrabalho null é não observável, fora da média (não é zero)", () =>
   assert.equal(agg.sucesso.em_andamento, 1);
   assert.equal(agg.sucesso.ci_desconhecido, 1);
   assert.equal(agg.sucesso.retrabalho_observados, 0);
+  assert.equal(agg.sucesso.retrabalho_medio, null);
+  assert.equal(agg.por_papel[0].em_andamento, 1);
   assert.equal(agg.utilidade.neutro, 1);
+});
+
+test("validador alinhado ao esquema: lacunas opcional, resto fechado", () => {
+  const semLacunas = structuredClone(fixture);
+  delete semLacunas.registros[0].lacunas;
+  assert.deepEqual(validarContrato(semLacunas).registros[0].lacunas, []);
+  const casos = [
+    (d) => { d.registros[0].arquivos = []; },
+    (d) => { d.registros[0].arquivos.push({ ...d.registros[0].arquivos[0] }); },
+    (d) => { d.registros[0].data = "2026-02-30"; },
+    (d) => { d.registros[0].projeto = "Projeto Inválido"; },
+    (d) => { d.registros[0].tarefa = "sem-numero"; },
+    (d) => { d.registros[0].pr = 0; },
+    (d) => { d.registros[0].arquivos[0].caminho = "../fora.md"; },
+    (d) => { d.registros[0].campo_extra = true; },
+    (d) => { d.registros[0].origem = "retrospectivo"; d.registros[0].fonte = null; },
+  ];
+  for (const quebrar of casos) {
+    const copia = structuredClone(fixture);
+    quebrar(copia);
+    assert.throws(() => validarContrato(copia));
+  }
+});
+
+test("catálogo sem acesso respeita o filtro de tipo", () => {
+  const filtrados = filtrarRegistros(amostra, { tipo: "skill" });
+  const agg = agregar(filtrados, filtrarCatalogo(catalogo, "skill"));
+  assert.deepEqual(agg.nunca_acessados, []);
+  assert.equal(filtrarCatalogo(catalogo, "todos").length, catalogo.length);
 });

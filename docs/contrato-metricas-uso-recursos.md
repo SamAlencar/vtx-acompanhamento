@@ -40,7 +40,13 @@ sintética tem exatamente a forma de um registro do JSONL
 Pendência nomeada restante: o PR #605 ainda aguardava revisão/merge ao
 produzir esta tela; se a revisão mudar o esquema, conferir de novo e
 ajustar fixture/validador (subindo `contract_version` se a forma
-mudar). O invólucro da fixture (`meta` + `catalogo_arquivos`) é da
+mudar). Reconferido na revisão independente desta tela em
+2026-12-16: o PR #605 seguia aberto (HEAD `30029ca`) e o
+`esquema.json` estava idêntico ao alinhado (só um teste mudou entre
+`d1eb991` e `30029ca`); o validador da tela espelha também os padrões
+e limites do esquema (slug, tarefa, data real, caminho relativo,
+arquivos não vazios sem duplicidade, `lacunas` opcional, campos
+fechados). O invólucro da fixture (`meta` + `catalogo_arquivos`) é da
 tela, não do registro: `meta` rotula o dado sintético e
 `catalogo_arquivos` é o universo conhecido para listar os sem acesso
 declarado — no dado real, esse universo vem do repositório (o
@@ -127,7 +133,7 @@ esquema):
   `desconhecido`.
 - `sucesso_fluxo.retrabalho_revisao`: inteiro ≥ 0 ou `null`
   (não observável — fora do total e da média, nunca contado como
-  zero).
+  zero; sem nenhum observado, a média exibida é "não observável").
 
 `catalogo_arquivos` é o universo conhecido de arquivos da fonte; é ele
 que permite listar os **sem acesso declarado** no recorte. Sem um
