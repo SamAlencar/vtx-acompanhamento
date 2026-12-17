@@ -16,8 +16,13 @@ no contrato ``knowledge/processos/handoff.schema.json`` do vtx-core
 Validação fail-closed: campo desconhecido, enum fora do contrato,
 segredo conhecido ou estrutura malformada recusam a fonte inteira.
 Dado pessoal conhecido (e-mail/CPF/CNPJ) em texto livre é redigido,
-como já faz ``gerador/gerar.py`` nas notas do backlog. Nada aqui lê
-rede, escreve em fonte ou executa handoff: é somente leitura.
+como já faz ``gerador/gerar.py`` nas notas do backlog. Texto é
+normalizado (NFKC, sem caracteres invisíveis) antes das conferências,
+para padrão partido por zero-width não escapar; data só na forma
+canônica ``AAAA-MM-DD``; o arquivo de handoffs é JSON estrito, sem
+chave duplicada nem constante não JSON, para um ``estado`` declarado
+não ser escondido por outro. Nada aqui lê rede, escreve em fonte ou
+executa handoff: é somente leitura.
 """
 
 from __future__ import annotations
@@ -25,6 +30,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -33,18 +39,56 @@ ESTADOS_HANDOFF = {"pronto", "em andamento", "bloqueado", "concluído"}
 TIPOS_EVIDENCIA = {"pr", "commit", "teste", "arquivo", "checklist", "outro"}
 ID_TAREFA = re.compile(r"^[A-Z][A-Z0-9]*-[0-9]+$")
 ID_REGISTRO = re.compile(r"^[a-z0-9]+(?:[-_][a-z0-9]+)*$")
-# Mesmos padrões de gerador/gerar.py: segredo bloqueia, dado pessoal redige.
+# Segredo bloqueia, dado pessoal redige. Os padrões cobrem as formas
+# conhecidas que a sondagem de 2026-12-17 mostrou escapando (chave de
+# nuvem temporária, chave de API, JWT, Basic/Token, atribuição de
+# senha/token e chave privada em qualquer grafia), sem disparar em
+# contagem ou nome de recurso (``token_count``, ``secret_scanning``).
 PADROES_SEGREDO = (
     re.compile(r"(?i)\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
-    re.compile(r"(?i)\bAKIA[0-9A-Z]{16}\b"),
-    re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]{12,}"),
-    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+    re.compile(r"(?i)\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
+    re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
+    re.compile(r"\bsk-(?:proj-|ant-|live-)?[A-Za-z0-9_-]{20,}\b"),
+    re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
+    re.compile(
+        r"(?i)(?:\b(?:Bearer|Basic)\s+|\bAuthorization\s*:\s*Token\s+)"
+        r"[A-Za-z0-9._~+/=-]{12,}"
+    ),
+    re.compile(
+        r"(?i)\bToken\s+"
+        r"(?=[A-Za-z0-9._~+/=-]*\d)[A-Za-z0-9._~+/=-]{12,}"
+    ),
+    re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b"),
+    re.compile(r"(?i)-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----"),
+    re.compile(r"(?i)://[^\s/:@]+:[^\s/@]{4,}@"),
+    re.compile(
+        r"(?i)[\"']?\b(?:senha|password|passwd|secret|token|credencial|"
+        r"chave(?:[_-]?(?:api|secreta|privada|de[_-]?acesso))?|"
+        r"(?:client|access|api|private|auth)[_-]?(?:secret|token|key))"
+        r"(?:[_-]?(?:key|value|valor|hash))?"
+        r"[\"']?\s*[:=]\s*"
+        r"(?:[\"'](?!(?:<|\[|\*|x{3,}|exemplo|pendente|removido|nao\b|não\b))"
+        r"[^\"\'\n]{6,}[\"']"
+        r"|(?!(?:[\"']?(?:<|\[|\*|x{3,}|exemplo|pendente|removido|nao\b|não\b)))"
+        r"\S{6,})"
+    ),
 )
 PADROES_PESSOAIS = (
-    re.compile(r"(?i)\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"),
-    re.compile(r"(?i)\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b"),
-    re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"),
+    re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"),
+    re.compile(r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b"),
+    re.compile(r"(?i)\b[A-Z0-9._%+-]+\s*@\s*[A-Z0-9.-]+\.[A-Z]{2,}\b"),
+    re.compile(
+        r"(?i)\b[A-Z0-9._%+-]+\s*(?:\[at\]|\(at\)|\barroba\b)\s*"
+        r"[A-Z0-9.-]+\.[A-Z]{2,}\b"
+    ),
 )
+# CPF/CNPJ sem formatação (ou agrupado por espaço/ponto/hífen/barra) só
+# redige com dígito verificador válido: número longo comum (id de
+# execução, por exemplo) não é dado pessoal.
+DOCUMENTO_AGRUPADO = re.compile(
+    r"\b\d(?:[ .\-/]?\d){13}\b|\b\d(?:[ .\-/]?\d){10}\b"
+)
+DATA_CANONICA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 REDACAO = "[removido]"
 TAMANHO_MAXIMO_ARQUIVO = 5 * 1024 * 1024
 CHAVES_PAYLOAD = {
@@ -58,10 +102,55 @@ class ErroAtividade(ValueError):
     """Fonte de atividade/handoffs inválida ou não exportável."""
 
 
+def _normalizar(texto: str) -> str:
+    # Remove todo caractere de formatação (categoria Cf: zero-width,
+    # word joiner, marcas direcionais, soft hyphen), o combining
+    # grapheme joiner e seletores de variação: padrão partido por
+    # qualquer invisível não escapa. NFC recompõe acentos decompostos.
+    normalizado = unicodedata.normalize("NFKC", texto)
+    limpo = "".join(
+        caractere
+        for caractere in normalizado
+        if unicodedata.category(caractere) != "Cf"
+        and caractere != "\u034f"
+        and not "\ufe00" <= caractere <= "\ufe0f"
+        and not "\U000e0100" <= caractere <= "\U000e01ef"
+    )
+    return unicodedata.normalize("NFC", limpo)
+
+
+def _digito_verificador(digitos: str, pesos: Any) -> int:
+    resto = sum(int(d) * p for d, p in zip(digitos, pesos)) % 11
+    return 0 if resto < 2 else 11 - resto
+
+
+def _documento_valido(numero: str) -> bool:
+    """CPF (11) ou CNPJ (14) sem formatação, pelo dígito verificador."""
+    if len(set(numero)) == 1:
+        return False
+    if len(numero) == 11:
+        return (
+            _digito_verificador(numero[:9], range(10, 1, -1)) == int(numero[9])
+            and _digito_verificador(numero[:10], range(11, 1, -1))
+            == int(numero[10])
+        )
+    pesos = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+    if _digito_verificador(numero[:12], pesos) != int(numero[12]):
+        return False
+    return _digito_verificador(numero[:13], [6, *pesos]) == int(numero[13])
+
+
+def _redigir_documento(correspondencia: re.Match[str]) -> str:
+    digitos = re.sub(r"\D", "", correspondencia.group())
+    return REDACAO if _documento_valido(digitos) else correspondencia.group()
+
+
 def _texto(valor: Any, campo: str, limite: int = 500) -> str:
     if not isinstance(valor, str) or not valor.strip():
         raise ErroAtividade(f"{campo} deve ser texto não vazio")
-    texto = valor.strip()
+    texto = _normalizar(valor).strip()
+    if not texto:
+        raise ErroAtividade(f"{campo} deve ser texto não vazio")
     if len(texto) > limite:
         raise ErroAtividade(f"{campo} excede {limite} caracteres")
     for padrao in PADROES_SEGREDO:
@@ -69,7 +158,7 @@ def _texto(valor: Any, campo: str, limite: int = 500) -> str:
             raise ErroAtividade(f"conteúdo sensível bloqueado em {campo}")
     for padrao in PADROES_PESSOAIS:
         texto = padrao.sub(REDACAO, texto)
-    return texto
+    return DOCUMENTO_AGRUPADO.sub(_redigir_documento, texto)
 
 
 def _texto_opcional(valor: Any, campo: str, limite: int = 200) -> str | None:
@@ -81,8 +170,11 @@ def _texto_opcional(valor: Any, campo: str, limite: int = 200) -> str | None:
 def _data(valor: Any, campo: str) -> str:
     if not isinstance(valor, str):
         raise ErroAtividade(f"{campo} deve ser data ISO AAAA-MM-DD")
+    texto = _normalizar(valor).strip()
+    if not DATA_CANONICA.fullmatch(texto):
+        raise ErroAtividade(f"{campo} deve ser data ISO AAAA-MM-DD")
     try:
-        return dt.date.fromisoformat(valor.strip()).isoformat()
+        return dt.date.fromisoformat(texto).isoformat()
     except ValueError as erro:
         raise ErroAtividade(f"{campo} deve ser data ISO AAAA-MM-DD") from erro
 
@@ -102,6 +194,7 @@ def eventos_dos_diarios(
     if not isinstance(dias, list):
         raise ErroAtividade("diários devem ser lista")
     titulos = titulos_por_tarefa or {}
+    projeto = _texto_opcional(projeto, "atividade.projeto", 120) or ""
     eventos: list[dict[str, Any]] = []
     registros = 0
     sem_status_valido = 0
@@ -120,7 +213,7 @@ def eventos_dos_diarios(
             tarefa = tarefa.strip()
             status_bruto = entrada.get("status")
             status = (
-                status_bruto.strip().lower()
+                _normalizar(status_bruto).strip().lower()
                 if isinstance(status_bruto, str)
                 else ""
             )
@@ -252,17 +345,38 @@ def validar_handoffs(registros: Any) -> list[dict[str, Any]]:
     return resultado
 
 
+def _objeto_sem_duplicidade(pares: list[tuple[str, Any]]) -> dict[str, Any]:
+    objeto: dict[str, Any] = {}
+    for chave, valor in pares:
+        if chave in objeto:
+            raise ErroAtividade("arquivo de handoffs com chave duplicada")
+        objeto[chave] = valor
+    return objeto
+
+
+def _constante_nao_json(nome: str) -> Any:
+    raise ErroAtividade("arquivo de handoffs não é JSON válido")
+
+
 def carregar_handoffs_json(caminho: Path) -> list[dict[str, Any]]:
     """Lê o arquivo local de payloads declarados (nunca versionado com dado real)."""
     try:
+        if caminho.stat().st_size > TAMANHO_MAXIMO_ARQUIVO:
+            raise ErroAtividade("arquivo de handoffs excede o limite de tamanho")
         bruto = caminho.read_bytes()
     except OSError as erro:
         raise ErroAtividade("arquivo de handoffs ausente ou ilegível") from erro
     if len(bruto) > TAMANHO_MAXIMO_ARQUIVO:
         raise ErroAtividade("arquivo de handoffs excede o limite de tamanho")
     try:
-        documento = json.loads(bruto.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as erro:
+        documento = json.loads(
+            bruto.decode("utf-8"),
+            object_pairs_hook=_objeto_sem_duplicidade,
+            parse_constant=_constante_nao_json,
+        )
+    except ErroAtividade:
+        raise
+    except (UnicodeDecodeError, ValueError, RecursionError) as erro:
         raise ErroAtividade("arquivo de handoffs não é JSON válido") from erro
     if (
         not isinstance(documento, dict)
