@@ -19,8 +19,9 @@ a fixture sintética ``data/conexoes.synthetic.json``.
 
 Validação fail-closed, espelhando o schema VTX-115 e o validador web:
 campo desconhecido, enum fora do contrato, id duplicado, ferramenta
-fora do catálogo, escopo fora do formato ``recurso:ação`` ou segredo
-conhecido recusam a fonte inteira, sem ecoar o valor recusado.
+fora do catálogo, escopo fora do formato ``recurso:ação``, chave JSON
+duplicada no catálogo ou segredo conhecido recusam a fonte inteira,
+sem ecoar o valor recusado.
 """
 
 from __future__ import annotations
@@ -76,6 +77,10 @@ def _texto(valor: Any, campo: str, limite: int = 120) -> str:
     if not isinstance(valor, str) or not valor.strip():
         raise ErroConexoes(f"{campo} deve ser texto não vazio")
     texto = valor.strip()
+    try:
+        texto.encode("utf-8")
+    except UnicodeEncodeError as erro:
+        raise ErroConexoes(f"{campo} deve ser texto UTF-8 válido") from erro
     if len(texto) > limite:
         raise ErroConexoes(f"{campo} excede {limite} caracteres")
     for padrao in PADROES_SEGREDO + PADROES_PESSOAIS:
@@ -181,6 +186,28 @@ def carregar_manifesto(caminho: Path) -> dict[str, Any]:
     return {"id": projeto_id, "name": projeto_id, "connections": saida}
 
 
+def _objeto_json_sem_duplicadas(pares: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Recusa chave JSON duplicada em qualquer nível, sem ecoar a chave.
+
+    Sem isto, ``json.loads`` mantém só o último valor: um primeiro
+    ``catalog``/``url``/``id`` inválido ficaria escondido atrás do
+    segundo e a fonte seria aceita como se ele não existisse. A chave
+    já chega decodificada, então a forma escapada (``\u0063atalog``)
+    também é detectada.
+    """
+    objeto: dict[str, Any] = {}
+    for chave, valor in pares:
+        if chave in objeto:
+            raise ErroConexoes("chave JSON duplicada no catálogo")
+        objeto[chave] = valor
+    return objeto
+
+
+def _constante_json_recusada(_constante: str) -> Any:
+    """Recusa NaN/Infinity/-Infinity, que não são JSON válido."""
+    raise ErroConexoes("catálogo JSON inválido")
+
+
 def carregar_catalogo(caminho: Path) -> list[dict[str, Any]]:
     """Lê o payload declarado do catálogo F12 (id, name, url da ficha)."""
     try:
@@ -190,8 +217,12 @@ def carregar_catalogo(caminho: Path) -> list[dict[str, Any]]:
     if len(bruto) > TAMANHO_MAXIMO_ARQUIVO:
         raise ErroConexoes("catálogo excede o tamanho máximo")
     try:
-        payload = json.loads(bruto.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as erro:
+        payload = json.loads(
+            bruto.decode("utf-8"),
+            object_pairs_hook=_objeto_json_sem_duplicadas,
+            parse_constant=_constante_json_recusada,
+        )
+    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as erro:
         raise ErroConexoes("catálogo JSON inválido") from erro
     if not isinstance(payload, dict) or set(payload) != {"catalog"}:
         raise ErroConexoes("catálogo deve ser objeto com a chave catalog")
