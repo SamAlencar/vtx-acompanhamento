@@ -34,4 +34,4 @@ Depois de Samuel cadastrar os segredos, executar ensaio sintético ponta a ponta
 
 ## Limites e evidência
 
-Não houve chamada real à Cloudflare, publicação, alteração administrativa, uso de token real, gravação de decisão real ou abertura de PR de decisão. CI deve confirmar os testes na HEAD final. A função não mescla o PR criado; CI verde, revisão independente na HEAD exata e merge continuam obrigatórios.
+Não houve chamada real à Cloudflare, publicação, alteração administrativa, uso de token real, gravação de decisão real ou abertura de PR de decisão. CI GitHub Actions run 50045296559: success na HEAD 0e31d29b91078dc6005d06d1be9d200abb64ffca. Suítes Python, gerador privado, sintaxe JavaScript e testes Node de métricas, aprovações, conexões, métricas operacionais e segurança do endpoint concluíram com sucesso. A atualização documental posterior exige nova execução na HEAD atual. A função não mescla o PR criado; CI verde, revisão independente na HEAD exata e merge continuam obrigatórios.
