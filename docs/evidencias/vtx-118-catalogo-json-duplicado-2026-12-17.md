@@ -48,11 +48,30 @@ tipo do campo.
   pareado) como erro nomeado.
 - Contrato `docs/contrato-conexoes-operacional.md` registra a regra.
 
+## Correção do revisor independente
+
+Sondagem adversarial sintética do revisor sobre a HEAD do produtor
+reproduziu escape da mesma classe no mesmo módulo: inteiro JSON com
+mais de 4300 dígitos no catálogo escapava como `ValueError` (limite
+de dígitos do Python), e no manifesto YAML inteiro gigante
+(`ValueError`) e aninhamento excessivo (`RecursionError`) também
+escapavam — traceback na CLI, contra o contrato. Correção:
+`carregar_catalogo()` e `carregar_manifesto()` convertem
+`ValueError`/`RecursionError` no erro nomeado (re-erguendo
+`ErroConexoes` antes, para a recusa de chave duplicada não ser
+mascarada), com regressões nos testes (incl. `-Infinity`) e contrato
+atualizado. Sem ampliar escopo: mesma fonte, mesmo fail-closed.
+
 ## Verificação
 
 - `tests/test_conexoes_gerador.py`: 2 testes novos (4 casos de chave
   duplicada sem eco do valor escondido; constante não-JSON,
   aninhamento excessivo e surrogate) — 10/10 locais.
+- Revisor: suíte do gerador reexecutada localmente com as regressões
+  da correção acima (11/11); sondagem sintética adicional (duplicada
+  aninhada em campo extra, caixa diferente, BOM, surrogate em
+  id/url/chave, par surrogate válido, alias de chave YAML duplicada)
+  recusada ou aceita conforme o contrato, sem eco de valor.
 - Ruff não está instalado no ambiente do produtor e não foi
   executado localmente (declarado); a suíte completa deste
   repositório roda no CI do PR, cuja HEAD exata deve ser lida na

@@ -116,7 +116,12 @@ def carregar_manifesto(caminho: Path) -> dict[str, Any]:
         texto = bruto.decode("utf-8")
         _sem_chaves_duplicadas(yaml.compose(texto))
         manifesto = yaml.safe_load(texto)
-    except (UnicodeDecodeError, yaml.YAMLError) as erro:
+    except ErroConexoes:
+        raise
+    except (yaml.YAMLError, ValueError, RecursionError) as erro:
+        # ValueError cobre UTF-8 inválido e o limite de dígitos de
+        # inteiro do Python; RecursionError, o aninhamento excessivo.
+        # Sem isto, escapavam como traceback, não erro nomeado.
         raise ErroConexoes("manifesto YAML inválido") from erro
     if (
         not isinstance(manifesto, dict)
@@ -222,7 +227,12 @@ def carregar_catalogo(caminho: Path) -> list[dict[str, Any]]:
             object_pairs_hook=_objeto_json_sem_duplicadas,
             parse_constant=_constante_json_recusada,
         )
-    except (UnicodeDecodeError, json.JSONDecodeError, RecursionError) as erro:
+    except ErroConexoes:
+        raise
+    except (ValueError, RecursionError) as erro:
+        # ValueError cobre JSONDecodeError, UTF-8 inválido e o limite
+        # de dígitos de inteiro do Python (>4300 dígitos escapava como
+        # traceback); RecursionError, o aninhamento excessivo.
         raise ErroConexoes("catálogo JSON inválido") from erro
     if not isinstance(payload, dict) or set(payload) != {"catalog"}:
         raise ErroConexoes("catálogo deve ser objeto com a chave catalog")
