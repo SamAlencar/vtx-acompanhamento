@@ -187,6 +187,55 @@ tarefas:
                 self.documento_base(), self.manifesto, self.repos, Path(BACKLOG_LIB)
             )
 
+    def test_rejeita_symlink_de_backlog_e_de_projeto_para_fora(self):
+        fora = self.root / "fora-backlog"
+        fora.mkdir()
+        (fora / "projeto.yaml").write_text(
+            "projeto: fora\nfases: []\ntarefas: []\n", encoding="utf-8"
+        )
+        backlog = self.repos / "aurora-app/backlog"
+        for arquivo in backlog.iterdir():
+            arquivo.unlink()
+        backlog.rmdir()
+        try:
+            backlog.symlink_to(fora, target_is_directory=True)
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink indisponível neste ambiente")
+        with self.assertRaises(ErroGeracao):
+            agregar_repositorios(
+                self.documento_base(), self.manifesto, self.repos, Path(BACKLOG_LIB)
+            )
+        backlog.unlink()
+        backlog.mkdir()
+        (backlog / "projeto.yaml").symlink_to(fora / "projeto.yaml")
+        with self.assertRaises(ErroGeracao):
+            agregar_repositorios(
+                self.documento_base(), self.manifesto, self.repos, Path(BACKLOG_LIB)
+            )
+
+    def test_rejeita_repositorio_duplicado_sem_distinguir_caixa(self):
+        manifesto = yaml.safe_load(self.manifesto.read_text(encoding="utf-8"))
+        manifesto["projetos"][1]["repositorios"][0]["nome"] = "DEMO-ORG/Aurora-App"
+        self.manifesto.write_text(yaml.safe_dump(manifesto), encoding="utf-8")
+        with self.assertRaises(ErroGeracao):
+            agregar_repositorios(
+                self.documento_base(), self.manifesto, self.repos, Path(BACKLOG_LIB)
+            )
+
+    def test_rejeita_schema_booleano_chave_extra_e_chave_yaml_duplicada(self):
+        original = self.manifesto.read_text(encoding="utf-8")
+        for texto in (
+            original.replace("schema_version: 1", "schema_version: true"),
+            original.replace("tipo: cliente", "tipo: cliente\n    extra: oculto"),
+            original + "schema_version: 1\n",
+        ):
+            self.manifesto.write_text(texto, encoding="utf-8")
+            with self.assertRaises(ErroGeracao):
+                agregar_repositorios(
+                    self.documento_base(), self.manifesto, self.repos,
+                    Path(BACKLOG_LIB),
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

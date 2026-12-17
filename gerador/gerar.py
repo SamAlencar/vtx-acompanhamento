@@ -159,12 +159,19 @@ ID_REPOSITORIO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_
 ID_LOCAL = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
 
 
-def _carregar_manifesto_projetos(caminho: Path) -> dict[str, Any]:
+def _carregar_manifesto_projetos(caminho: Path, modulo: Any) -> dict[str, Any]:
     try:
-        manifesto = yaml.safe_load(caminho.read_text(encoding="utf-8"))
+        with caminho.open(encoding="utf-8") as arquivo:
+            # ler_yaml da biblioteca canônica recusa chaves YAML duplicadas.
+            manifesto = modulo.ler_yaml(arquivo)
     except (OSError, yaml.YAMLError) as erro:
         raise ErroGeracao("manifesto de projetos ausente ou inválido") from erro
-    if not isinstance(manifesto, dict) or manifesto.get("schema_version") != 1:
+    if (
+        not isinstance(manifesto, dict)
+        or set(manifesto) != {"schema_version", "projetos"}
+        or type(manifesto.get("schema_version")) is not int
+        or manifesto.get("schema_version") != 1
+    ):
         raise ErroGeracao("manifesto de projetos deve usar schema_version 1")
     projetos = manifesto.get("projetos")
     if not isinstance(projetos, list) or not projetos or len(projetos) > 50:
@@ -179,11 +186,11 @@ def agregar_repositorios(
     backlog_lib: Path,
 ) -> dict[str, Any]:
     """Agrega snapshots locais explicitamente listados; não descobre nem clona repos."""
-    manifesto = _carregar_manifesto_projetos(manifesto_path)
+    modulo = _carregar_backlog_lib(backlog_lib)
+    manifesto = _carregar_manifesto_projetos(manifesto_path, modulo)
     raiz = repos_root.expanduser().resolve()
     if not raiz.is_dir():
         raise ErroGeracao("raiz de repositórios locais não existe")
-    modulo = _carregar_backlog_lib(backlog_lib)
     codigos: set[str] = set()
     apelidos: set[str] = set()
     nomes_repos: set[str] = set()
@@ -191,7 +198,9 @@ def agregar_repositorios(
     resultado: list[dict[str, Any]] = []
 
     for projeto in manifesto["projetos"]:
-        if not isinstance(projeto, dict):
+        if not isinstance(projeto, dict) or set(projeto) != {
+            "codigo", "apelido", "tipo", "repositorios",
+        }:
             raise ErroGeracao("cada projeto do manifesto deve ser um objeto")
         codigo, apelido, tipo = (
             projeto.get("codigo"), projeto.get("apelido"), projeto.get("tipo")
@@ -217,7 +226,9 @@ def agregar_repositorios(
         saida_repos: list[dict[str, Any]] = []
         ids_repos_projeto: set[str] = set()
         for repositorio in repositorios:
-            if not isinstance(repositorio, dict):
+            if not isinstance(repositorio, dict) or set(repositorio) != {
+                "id", "nome", "caminho",
+            }:
                 raise ErroGeracao("repositório deve ser um objeto")
             identificador = repositorio.get("id")
             nome = repositorio.get("nome")
@@ -230,7 +241,7 @@ def agregar_repositorios(
                 raise ErroGeracao("id local de repositório duplicado: " + identificador)
             ids_repos_projeto.add(identificador)
             _validar_texto(nome, "repositório")
-            if nome in nomes_repos:
+            if nome.casefold() in nomes_repos:
                 raise ErroGeracao("repositório duplicado no manifesto: " + nome)
             if not isinstance(caminho_relativo, str) or not caminho_relativo.strip():
                 raise ErroGeracao("caminho local do repositório ausente")
@@ -249,7 +260,23 @@ def agregar_repositorios(
             backlog_dir = pasta / "backlog"
             if not backlog_dir.is_dir():
                 raise ErroGeracao("backlog ausente no snapshot local: " + identificador)
-            projeto_repo, dias = modulo.carregar(str(backlog_dir))
+            # Symlink em backlog/ ou nos YAML lidos não pode escapar do snapshot.
+            backlog_resolvido = backlog_dir.resolve()
+            try:
+                backlog_resolvido.relative_to(pasta)
+                for arquivo in (
+                    backlog_dir / "projeto.yaml",
+                    *backlog_dir.glob(
+                        "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].yaml"
+                    ),
+                ):
+                    if arquivo.exists() or arquivo.is_symlink():
+                        arquivo.resolve().relative_to(backlog_resolvido)
+            except ValueError as erro:
+                raise ErroGeracao(
+                    "backlog local escapa do snapshot: " + identificador
+                ) from erro
+            projeto_repo, dias = modulo.carregar(str(backlog_resolvido))
             fases = projeto_repo.get("fases") or []
             tarefas = projeto_repo.get("tarefas") or []
             if not isinstance(fases, list) or not isinstance(tarefas, list):
@@ -269,7 +296,7 @@ def agregar_repositorios(
             }
             _validar_texto(repo_doc, "projeto." + codigo + ".repositorio." + identificador)
             saida_repos.append(repo_doc)
-            nomes_repos.add(nome)
+            nomes_repos.add(nome.casefold())
             caminhos.add(pasta)
 
         resultado.append({
