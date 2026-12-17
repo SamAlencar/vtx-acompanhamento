@@ -25,8 +25,8 @@ const SENSITIVE = [
   /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/i,
   /\b(?:Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{12,}/i,
   /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----/i,
-  /\\b(?:Bearer|Basic|Token)\\s+[A-Za-z0-9._~+/=-]{12,}/i,
-  /(?:senha|password|passwd|secret|token|credencial|chave[_-]?(?:api|secreta|privada)|(?:client|access|api|private|auth)[_-]?(?:secret|token|key))\\s*[:=]\\s*[\\\"']?[^\\s\\\"']{6,}/i,
+  /\b(?:Bearer|Basic|Token)\s+[A-Za-z0-9._~+/=-]{12,}/i,
+  /(?:senha|password|passwd|secret|token|credencial|chave[_-]?(?:api|secreta|privada)|(?:client|access|api|private|auth)[_-]?(?:secret|token|key))\s*[:=]\\s*[\\\"']?[^\\s\\\"']{6,}/i,
   /\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b/,
   /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\b/,
   /\b(?:senha|password|passwd|token|api[_-]?key|secret|segredo)\s*[:=]\s*\S+/i,
@@ -49,7 +49,7 @@ function displayText(value, maxLength) {
   const normalized = value.normalize("NFKC");
   // Categoria Cf cobre controles de formatação/bidi além da lista
   // explícita; grapheme joiner e seletores também são recusados.
-  if (/[\\p{Cf}\\u034f\\ufe00-\\ufe0f\\u{e0100}-\\u{e01ef}]/u.test(normalized)) return false;
+  if (/[\p{Cf}\u034f\ufe00-\\ufe0f\u{e0100}-\u{e01ef}]/u.test(normalized)) return false;
   return !CONTROL.test(normalized) && !SENSITIVE.some(pattern => pattern.test(normalized));
 }
 
