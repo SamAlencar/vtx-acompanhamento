@@ -36,29 +36,106 @@ CHAVES_TAREFA = (
     "tamanho", "depende_de", "responsavel", "notas",
 )
 STATUS_VALIDOS = {"a fazer", "em andamento", "concluído", "aguardando", "cancelado"}
+# Segredo bloqueia, dado pessoal redige. Os padrões espelham os já
+# mesclados em ``gerador/atividade.py`` (VTX-091): cobrem chave de nuvem
+# temporária, chave de API, JWT, Basic/Token, atribuição de
+# senha/token em outra grafia e chave privada em qualquer caixa, sem
+# disparar em contagem ou nome de recurso (``token_count``,
+# ``secret_scanning``) nem em placeholder.
 PADROES_SEGREDO = (
     re.compile(r"(?i)\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
-    re.compile(r"(?i)\bAKIA[0-9A-Z]{16}\b"),
-    re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]{12,}"),
-    re.compile(r"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----"),
-    re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b"),
-    re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9_-]{16,}\b"),
+    re.compile(r"(?i)\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
+    re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
+    re.compile(r"\bsk-(?:proj-|ant-|live-)?[A-Za-z0-9_-]{16,}\b"),
     re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
     re.compile(
-        r"(?i)\b(?:password|passwd|senha|secret|segredo|api[_-]?key|"
-        r"access[_-]?token|client[_-]?secret|private[_-]?key)"
-        r"\s*[:=]\s*[\"']?[^\s\"']{4,}"
+        r"(?i)(?:\b(?:Bearer|Basic)\s+|\bAuthorization\s*:\s*Token\s+)"
+        r"[A-Za-z0-9._~+/=-]{12,}"
+    ),
+    re.compile(
+        r"(?i)\bToken\s+"
+        r"(?=[A-Za-z0-9._~+/=-]*\d)[A-Za-z0-9._~+/=-]{12,}"
+    ),
+    re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b"),
+    re.compile(r"(?i)-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----"),
+    re.compile(r"(?i)://[^\s/:@]+:[^\s/@]{4,}@"),
+    re.compile(
+        r"(?i)[\"']?\b(?:senha|password|passwd|secret|token|credencial|"
+        r"chave(?:[_-]?(?:api|secreta|privada|de[_-]?acesso))?|"
+        r"(?:client|access|api|private|auth)[_-]?(?:secret|token|key))"
+        r"(?:[_-]?(?:key|value|valor|hash))?"
+        r"[\"']?\s*[:=]\s*"
+        r"(?:[\"'](?!(?:<|\[|\*|x{3,}|exemplo|pendente|removido|nao\b|não\b))"
+        r"[^\"\'\n]{6,}[\"']"
+        r"|(?!(?:[\"']?(?:<|\[|\*|x{3,}|exemplo|pendente|removido|nao\b|não\b)))"
+        r"\S{6,})"
     ),
 )
 # Dado pessoal em texto livre do backlog (ex.: e-mail/CNPJ públicos nas
 # notas) é redigido na sanitização; segredo continua bloqueando a geração.
 PADROES_PESSOAIS = (
-    re.compile(r"(?i)\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"),
-    re.compile(r"(?i)\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b"),
-    re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b"),
+    re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"),
+    re.compile(r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b"),
+    re.compile(r"(?i)\b[A-Z0-9._%+-]+\s*@\s*[A-Z0-9.-]+\.[A-Z]{2,}\b"),
+    re.compile(
+        r"(?i)\b[A-Z0-9._%+-]+\s*(?:\[at\]|\(at\)|\barroba\b)\s*"
+        r"[A-Z0-9.-]+(?:\.|\s*(?:\[dot\]|\(dot\)|\bponto\b)\s*)[A-Z]{2,}\b"
+    ),
+)
+# CPF/CNPJ sem formatação (ou agrupado por espaço/ponto/hífen/barra) só
+# redige com dígito verificador válido: número longo comum (id de
+# execução, por exemplo) não é dado pessoal.
+DOCUMENTO_AGRUPADO = re.compile(
+    r"\b\d(?:[ .\-/]?\d){13}\b|\b\d(?:[ .\-/]?\d){10}\b"
 )
 PADROES_SENSIVEIS = PADROES_SEGREDO + PADROES_PESSOAIS
 REDACAO = "[removido]"
+
+
+def _sem_invisiveis(texto: str) -> str:
+    # Remove todo caractere de formatação (categoria Cf: zero-width,
+    # word joiner, marcas direcionais, soft hyphen), o combining
+    # grapheme joiner e seletores de variação: padrão partido por
+    # qualquer invisível não escapa (mesma regra de atividade.py).
+    limpo = "".join(
+        caractere
+        for caractere in texto
+        if unicodedata.category(caractere) != "Cf"
+        and caractere != "\u034f"
+        and not "\ufe00" <= caractere <= "\ufe0f"
+        and not "\U000e0100" <= caractere <= "\U000e01ef"
+    )
+    return unicodedata.normalize("NFC", limpo)
+
+
+def _normalizar_deteccao(texto: str) -> str:
+    return _sem_invisiveis(unicodedata.normalize("NFKC", texto))
+
+
+def _digito_verificador(digitos: str, pesos: Any) -> int:
+    resto = sum(int(d) * p for d, p in zip(digitos, pesos)) % 11
+    return 0 if resto < 2 else 11 - resto
+
+
+def _documento_valido(numero: str) -> bool:
+    """CPF (11) ou CNPJ (14) sem formatação, pelo dígito verificador."""
+    if len(set(numero)) == 1:
+        return False
+    if len(numero) == 11:
+        return (
+            _digito_verificador(numero[:9], range(10, 1, -1)) == int(numero[9])
+            and _digito_verificador(numero[:10], range(11, 1, -1))
+            == int(numero[10])
+        )
+    pesos = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]
+    if _digito_verificador(numero[:12], pesos) != int(numero[12]):
+        return False
+    return _digito_verificador(numero[:13], [6, *pesos]) == int(numero[13])
+
+
+def _redigir_documento(correspondencia: re.Match[str]) -> str:
+    digitos = re.sub(r"\D", "", correspondencia.group())
+    return REDACAO if _documento_valido(digitos) else correspondencia.group()
 
 
 class ErroGeracao(ValueError):
@@ -96,8 +173,9 @@ def _validar_texto(valor: Any, caminho: str, _profundidade: int = 0) -> None:
             valor.encode("utf-8")
         except UnicodeEncodeError as erro:
             raise ErroGeracao(f"texto não codificável em UTF-8 em {caminho}") from erro
+        normalizado = _normalizar_deteccao(valor)
         for padrao in PADROES_SENSIVEIS:
-            if padrao.search(valor):
+            if padrao.search(valor) or padrao.search(normalizado):
                 raise ErroGeracao(f"conteúdo sensível bloqueado em {caminho}")
     elif valor is None or isinstance(valor, (bool, int)):
         return
@@ -120,9 +198,10 @@ def _validar_texto(valor: Any, caminho: str, _profundidade: int = 0) -> None:
 
 def _redigir_pessoal(valor: Any) -> Any:
     if isinstance(valor, str):
+        valor = _sem_invisiveis(valor)
         for padrao in PADROES_PESSOAIS:
             valor = padrao.sub(REDACAO, valor)
-        return valor
+        return DOCUMENTO_AGRUPADO.sub(_redigir_documento, valor)
     if isinstance(valor, dict):
         resultado: dict[Any, Any] = {}
         for chave, item in valor.items():
@@ -148,7 +227,11 @@ def _sanitizar_tarefa(tarefa: Any) -> dict[str, Any]:
     resultado = {chave: tarefa[chave] for chave in CHAVES_TAREFA if chave in tarefa}
     identificador = _texto_obrigatorio(resultado.get("id"), "tarefa.id")
     if any(
-        caractere.isspace() or unicodedata.category(caractere) in {"Cc", "Cf", "Cs"}
+        caractere.isspace()
+        or unicodedata.category(caractere) in {"Cc", "Cf", "Cs"}
+        or caractere == "\u034f"
+        or "\ufe00" <= caractere <= "\ufe0f"
+        or "\U000e0100" <= caractere <= "\U000e01ef"
         for caractere in identificador
     ):
         raise ErroGeracao("tarefa.id contém espaço ou caractere de controle")
@@ -241,8 +324,8 @@ def construir_documento(
         },
         "projeto": {
             "nome": nome_projeto,
-            "fases": _sanitizar_fases(projeto.get("fases") or []),
-            "tarefas": _sanitizar_tarefas(projeto.get("tarefas") or []),
+            "fases": _sanitizar_fases(projeto.get("fases") if projeto.get("fases") is not None else []),
+            "tarefas": _sanitizar_tarefas(projeto.get("tarefas") if projeto.get("tarefas") is not None else []),
         },
     }
     titulos = {
@@ -298,7 +381,13 @@ _CATEGORIAS_OCULTAS = {"Cc", "Cf", "Cs", "Zl", "Zp"}
 
 
 def _tem_caractere_oculto(texto: str) -> bool:
-    return any(unicodedata.category(c) in _CATEGORIAS_OCULTAS for c in texto)
+    return any(
+        unicodedata.category(c) in _CATEGORIAS_OCULTAS
+        or c == "\u034f"
+        or "\ufe00" <= c <= "\ufe0f"
+        or "\U000e0100" <= c <= "\U000e01ef"
+        for c in texto
+    )
 
 
 def _validar_apelido(apelido: Any) -> str:
@@ -421,8 +510,8 @@ def _validar_snapshot(backlog: Path, modulo: Any, identificador: str) -> None:
     mestre = _ler_yaml_snapshot(backlog / "projeto.yaml", modulo, identificador)
     if not isinstance(mestre, dict):
         raise ErroGeracao("backlog mestre inválido no snapshot: " + identificador)
-    _sanitizar_fases(mestre.get("fases") or [])
-    tarefas = mestre.get("tarefas") or []
+    _sanitizar_fases(mestre.get("fases") if mestre.get("fases") is not None else [])
+    tarefas = mestre.get("tarefas") if mestre.get("tarefas") is not None else []
     if not isinstance(tarefas, list):
         raise ErroGeracao("tarefas inválidas no snapshot: " + identificador)
     for tarefa in tarefas:
@@ -442,7 +531,7 @@ def _validar_snapshot(backlog: Path, modulo: Any, identificador: str) -> None:
             continue
         if not isinstance(documento_dia, dict):
             raise ErroGeracao("diário inválido no snapshot: " + identificador)
-        entradas = documento_dia.get("tarefas") or []
+        entradas = documento_dia.get("tarefas") if documento_dia.get("tarefas") is not None else []
         if not isinstance(entradas, list) or any(
             not isinstance(entrada, dict)
             or not isinstance(entrada.get("id"), str)
@@ -562,8 +651,8 @@ def agregar_repositorios(
             repo_doc = {
                 "id": identificador,
                 "nome": nome,
-                "fases": _sanitizar_fases(projeto_repo.get("fases") or []),
-                "tarefas": _sanitizar_tarefas(projeto_repo.get("tarefas") or []),
+                "fases": _sanitizar_fases(projeto_repo.get("fases") if projeto_repo.get("fases") is not None else []),
+                "tarefas": _sanitizar_tarefas(projeto_repo.get("tarefas") if projeto_repo.get("tarefas") is not None else []),
                 "diarios_considerados": diarios_repo,
             }
             titulos_repo = {

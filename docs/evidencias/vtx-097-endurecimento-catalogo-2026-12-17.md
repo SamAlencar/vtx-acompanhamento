@@ -104,6 +104,23 @@ existentes e workflow `.github/workflows/docs.yml`. Skills, bibliotecas,
 dependências, ferramentas externas e serviços novos: nenhum. Sem clone,
 token, rede ou escrita nas fontes durante a geração.
 
+## Correção do revisor independente
+
+Sondagem adversarial sintética do revisor reproduziu variantes do mesmo
+mecanismo ainda passando: `Basic`/`Authorization: Token`, `ASIA`/`AIza`,
+chave privada em minúsculas, atribuição em outra grafia (`secretKey`,
+`chave_api`, senha entre aspas com espaços), padrão partido por
+invisível fora da lista original (word joiner, grapheme joiner, seletor
+de variação no apelido), CPF/CNPJ sem formatação ou agrupado com
+espaços e e-mail `[at]`/`arroba` sem redação, e estrutura falsy
+malformada (`fases: 0`) filtrada como vazia. Fechado no mesmo
+`gerador/gerar.py`, espelhando os padrões e a normalização já mesclados
+em `gerador/atividade.py` (VTX-091): detecção sobre texto NFKC sem
+invisíveis, redação de documento agrupado só com dígito verificador
+válido, sem sobrebloqueio de `token_count`/`secret_scanning`.
+Regressão sintética nova em `tests/test_gerador_projetos.py`; segredos
+de teste montados em tempo de execução.
+
 ## Parcial nomeada
 
 **VTX-094 — uso real por uma semana e decisão continuar/pivotar.**

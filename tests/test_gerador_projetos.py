@@ -421,6 +421,74 @@ tarefas:
         with self.assertRaises(ErroGeracao):
             self._agregar()
 
+    def test_revisor_bloqueia_variantes_e_redige_documento(self):
+        # Correção do revisor (só sintético): variantes do mesmo mecanismo
+        # ainda passavam — Basic/Token, ASIA/AIza, chave privada em
+        # minúsculas, atribuição em outra grafia, invisível partindo o
+        # padrão — e CPF/CNPJ sem formatação e e-mail [at]/arroba não
+        # eram redigidos; grapheme joiner/seletor no apelido escapava.
+        projeto = self.repos / "aurora-app/backlog/projeto.yaml"
+        original = projeto.read_text(encoding="utf-8")
+        wj = chr(0x2060)
+        for notas in (
+            "Basic " + "dXNlcjpwYXNzd29yZA==",
+            "Authorization: Token " + "a" * 16,
+            "-----begin private key-----",
+            "secretKey = valor-sintetico",
+            "chave_api: valor-sintetico",
+            '"senha" : "valor-sintetico"',
+            "ASIA" + "A" * 16,
+            "AIza" + "A" * 35,
+            "pass" + wj + "word: valor-sintetico",
+        ):
+            projeto.write_text(
+                "projeto: x\nfases: []\ntarefas:\n"
+                f"  - {{id: APP-1, titulo: ok, status: a fazer, notas: '{notas}'}}\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ErroGeracao, msg=notas[:12]):
+                self._agregar()
+        for notas in (
+            "doc 52998224725 fim",
+            "doc 529 982 247 25 fim",
+            "doc 11222333000181 fim",
+            "teste [at] exemplo [dot] com",
+            "teste arroba exemplo ponto com",
+            "teste" + wj + "@exemplo.com",
+        ):
+            projeto.write_text(
+                "projeto: x\nfases: []\ntarefas:\n"
+                f"  - {{id: APP-1, titulo: ok, status: a fazer, notas: '{notas}'}}\n",
+                encoding="utf-8",
+            )
+            doc = self._agregar()
+            tarefa = doc["projetos"][0]["repositorios"][0]["tarefas"][0]
+            self.assertIn("[removido]", tarefa["notas"], msg=notas[:12])
+        # Sem sobrebloqueio de contagem/nome de recurso.
+        projeto.write_text(
+            "projeto: x\nfases: []\ntarefas:\n"
+            "  - {id: APP-1, titulo: ok, status: a fazer, "
+            "notas: 'token_count: 123 secret_scanning enabled'}\n",
+            encoding="utf-8",
+        )
+        self._agregar()
+        # Estrutura falsy malformada não é filtrada como vazia.
+        projeto.write_text(
+            "projeto: x\nfases: 0\ntarefas: []\n", encoding="utf-8"
+        )
+        with self.assertRaises(ErroGeracao):
+            self._agregar()
+        projeto.write_text(original, encoding="utf-8")
+        manifesto = self.manifesto.read_text(encoding="utf-8")
+        for apelido in ("Aurora" + chr(0x034F), "Aurora" + chr(0xFE0F)):
+            self.manifesto.write_text(
+                manifesto.replace("apelido: Aurora", f"apelido: {apelido}"),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ErroGeracao):
+                self._agregar()
+        self.manifesto.write_text(manifesto, encoding="utf-8")
+
 
 if __name__ == "__main__":
     unittest.main()
