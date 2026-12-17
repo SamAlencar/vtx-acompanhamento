@@ -62,7 +62,7 @@ PADROES_SEGREDO = (
     re.compile(r"(?i)\b(?:Bearer|Basic|Token)\s+[A-Za-z0-9._~+/=-]{12,}"),
     re.compile(r"(?i)\bAuthorization\s*:\s*Token\s+[A-Za-z0-9._~+/=-]{12,}"),
     re.compile(r"(?i)-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----"),
-    re.compile(r"(?i)\b(?:secret|senha|password|passwd|token|chave[_-]?(?:api|secreta|privada)|(?:client|access|api|private|auth)[_-]?(?:secret|token|key))\s*[:=]\s*[^\s]{6,}"),
+    re.compile(r"(?i)\b(?:secret|senha|password|passwd|token|chave[_-]?(?:api|secreta|privada)|(?:client|access|api|private|auth)[_-]?(?:secret|token|key))(?:[_-]?(?:key|value))?\s*[:=]\s*[^\s]{6,}"),
     re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b"),
     re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\b"),
     re.compile(
