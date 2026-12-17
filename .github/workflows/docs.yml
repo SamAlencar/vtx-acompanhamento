@@ -36,8 +36,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Install server-function dependency
+        run: npm install --ignore-scripts --no-audit --no-fund
       - name: Check JavaScript syntax
-        run: node --check src/app.js && node --check web/app.js && node --check web/metricas.js && node --check web/metricas-logica.js && node --check web/aprovacoes.js && node --check web/aprovacoes-logica.js && node --check web/conexoes.js && node --check web/conexoes-logica.js && node --check web/metricas-operacionais.js && node --check web/metricas-operacionais-logica.js
+        run: node --check src/app.js && node --check web/app.js && node --check web/metricas.js && node --check web/metricas-logica.js && node --check web/aprovacoes.js && node --check web/aprovacoes-logica.js && node --check web/conexoes.js && node --check web/conexoes-logica.js && node --check web/metricas-operacionais.js && node --check web/metricas-operacionais-logica.js && node --check functions/api/decisoes.js
       - name: Run usage-metrics logic tests
         run: node --test tests/metricas.test.mjs
       - name: Run approvals logic tests
@@ -46,4 +48,5 @@ jobs:
         run: node --test tests/conexoes.test.mjs
       - name: Run operational metrics logic tests
         run: node --test tests/metricas-operacionais.test.mjs
-      - name: Run decision endpoint security tests\n        run: node --test tests/decisoes-function.test.mjs\n
+      - name: Run decision endpoint security tests
+        run: node --test tests/decisoes-function.test.mjs
