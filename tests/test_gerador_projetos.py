@@ -116,7 +116,7 @@ tarefas:
                 self.documento_base(), self.manifesto, self.repos, Path(BACKLOG_LIB)
             )
 
-    def test_rejeita_url_e_repositorio_duplicado(self):
+    def test_rejeita_url_no_campo_repositorio(self):
         manifesto = yaml.safe_load(self.manifesto.read_text(encoding="utf-8"))
         manifesto["projetos"][0]["repositorios"][0]["nome"] = "https://github.com/demo-org/aurora"
         self.manifesto.write_text(yaml.safe_dump(manifesto), encoding="utf-8")
@@ -128,6 +128,22 @@ tarefas:
     def test_rejeita_repositorio_duplicado_e_apelido_duplicado(self):
         manifesto = yaml.safe_load(self.manifesto.read_text(encoding="utf-8"))
         manifesto["projetos"][1]["repositorios"][0]["nome"] = "demo-org/aurora-app"
+        self.manifesto.write_text(yaml.safe_dump(manifesto), encoding="utf-8")
+        with self.assertRaises(ErroGeracao):
+            agregar_repositorios(
+                self.documento_base(), self.manifesto, self.repos, Path(BACKLOG_LIB)
+            )
+
+    def test_rejeita_alias_e_id_local_duplicados(self):
+        manifesto = yaml.safe_load(self.manifesto.read_text(encoding="utf-8"))
+        manifesto["projetos"][1]["apelido"] = "aurora"
+        self.manifesto.write_text(yaml.safe_dump(manifesto), encoding="utf-8")
+        with self.assertRaises(ErroGeracao):
+            agregar_repositorios(
+                self.documento_base(), self.manifesto, self.repos, Path(BACKLOG_LIB)
+            )
+        manifesto["projetos"][1]["apelido"] = "Horizonte"
+        manifesto["projetos"][0]["repositorios"][1]["id"] = "app"
         self.manifesto.write_text(yaml.safe_dump(manifesto), encoding="utf-8")
         with self.assertRaises(ErroGeracao):
             agregar_repositorios(

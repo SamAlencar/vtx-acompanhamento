@@ -11,10 +11,10 @@ import re
 import stat
 import sys
 import tempfile
-
-import yaml
 from pathlib import Path
 from typing import Any
+
+import yaml
 
 CHAVES_TAREFA = (
     "id", "titulo", "fase", "area", "prioridade", "status",
@@ -154,7 +154,6 @@ def gravar_privado(documento: dict[str, Any], destino: Path, raiz_repo: Path) ->
     return destino
 
 
-
 CODIGO_PROJETO = re.compile(r"^[A-Z0-9][A-Z0-9_-]{1,31}$")
 ID_REPOSITORIO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*$")
 ID_LOCAL = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
@@ -216,6 +215,7 @@ def agregar_repositorios(
         _validar_texto({"codigo": codigo, "apelido": apelido}, "projeto")
 
         saida_repos: list[dict[str, Any]] = []
+        ids_repos_projeto: set[str] = set()
         for repositorio in repositorios:
             if not isinstance(repositorio, dict):
                 raise ErroGeracao("repositório deve ser um objeto")
@@ -226,6 +226,9 @@ def agregar_repositorios(
                 raise ErroGeracao("id local de repositório inválido")
             if not isinstance(nome, str) or not ID_REPOSITORIO.fullmatch(nome):
                 raise ErroGeracao("repositório deve usar identificador owner/name, sem URL")
+            if identificador in ids_repos_projeto:
+                raise ErroGeracao("id local de repositório duplicado: " + identificador)
+            ids_repos_projeto.add(identificador)
             _validar_texto(nome, "repositório")
             if nome in nomes_repos:
                 raise ErroGeracao("repositório duplicado no manifesto: " + nome)
