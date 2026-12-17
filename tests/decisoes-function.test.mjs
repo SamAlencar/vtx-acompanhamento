@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
-import { verifyAccessJwt, validateDecisionRecord } from "../functions/api/decisoes.js";
+import { verifyAccessJwt, validateDecisionRecord, calculateContextHash } from "../functions/api/decisoes.js";
 
 const encoder = new TextEncoder();
 const b64url = (bytes) => Buffer.from(bytes).toString("base64url");
@@ -97,4 +97,18 @@ test("rejeita registro inválido contra pedido estruturado", () => {
   const errors = validateDecisionRecord(registro, pedido, "2026-12-18");
   assert.ok(errors.some((error) => error.includes("opcao_escolhida")));
   assert.ok(errors.some((error) => error.includes("contexto_hash")));
+});
+
+test("calcula hash canônico compatível com o contrato VTX-304", async () => {
+  const pedido = {
+    id: "DEC-2026-001",
+    tarefa_id: "VTX-305",
+    pergunta: "Pergunta sintética",
+    opcoes: [{ id: "sim", rotulo: "Sim" }, { id: "nao", rotulo: "Não" }],
+    recomendacao: "sim",
+    limites: "Somente ensaio",
+  };
+  const hash = await calculateContextHash(pedido);
+  assert.match(hash, /^[0-9a-f]{64}$/);
+  assert.equal(hash, await calculateContextHash({ ...pedido, opcoes: [...pedido.opcoes] }));
 });
