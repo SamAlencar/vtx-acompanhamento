@@ -134,3 +134,21 @@ test("fixture sintética não declara conexão ativa", () => {
   privada.projects[0].id = "projeto-declarado";
   assert.equal(validateConnections(privada), true);
 });
+
+test("recusa formatação Unicode e credencial fragmentada em nomes", () => {
+  const names = [
+    "ghp_" + "A".repeat(12) + "\u2060" + "A".repeat(12),
+    "senha\u200e=valor-sintetico-123",
+    "Authorization: Token abcdefghijklmnop",
+    "-----begin private key-----",
+    "secretKey: valor-sintetico-123",
+    "chave_api: valor-sintetico-123",
+    "nome\u034foculto",
+    "nome\u{e0100}oculto"
+  ];
+  for (const name of names) {
+    const unsafe = structuredClone(fixture);
+    unsafe.catalog[0].name = name;
+    assert.throws(() => validateConnections(unsafe));
+  }
+});
