@@ -68,19 +68,32 @@ exclusivamente sintético: `gerador/handoffs.synthetic.json`.
 
 Campo desconhecido, enum fora do contrato, data inválida, id duplicado
 ou padrão conhecido de segredo recusam a fonte inteira — nada é
-exportado pela metade. Dado pessoal conhecido (e-mail/CPF/CNPJ) em
-texto livre é redigido, como nas notas do backlog. O JSON privado
-continua fora da árvore Git e com permissão restrita
-(`gerador/README.md`).
+exportado pela metade. O texto é normalizado (NFKC, sem caracteres
+invisíveis) antes das conferências, para padrão partido por qualquer
+caractere invisível não escapar; segredo cobre também chave de nuvem
+temporária, chave de
+API, JWT, `Basic`/`Token`, atribuição de senha/token e chave privada
+em qualquer grafia, sem disparar em contagem ou nome de recurso
+(`token_count`, `secret_scanning`). O campo `projeto` do evento passa
+pela mesma validação dos demais textos. Data só na forma canônica
+`AAAA-MM-DD`. O arquivo de handoffs é JSON estrito: chave duplicada
+(um `estado` escondendo outro) e constante não JSON recusam a fonte.
+Dado pessoal conhecido (e-mail, inclusive na forma `[at]`/`arroba`, e
+CPF/CNPJ sem formatação ou agrupado com dígito verificador válido) em
+texto livre é redigido,
+como nas notas do backlog. O JSON privado continua fora da árvore Git
+e com permissão restrita (`gerador/README.md`).
 
 ## Limites nomeados
 
-- Publicação protegida, Access e teste negativo sem login são da
-  VTX-096 (parcial nomeada, dono Samuel); esta fonte não publica nada
-  e a tela continua exibindo só a fixture sintética até lá.
+- Publicação protegida, Access e teste negativo sem login fecharam
+  com evidência na VTX-096; esta fonte não publica nada e a tela
+  continua exibindo só a fixture sintética.
 - Alimentação com dado real (gerar o JSON privado a partir dos
-  diários e dos payloads declarados e servi-lo atrás do Access) só
-  depois da VTX-096; nenhum dado real foi versionado nesta etapa.
+  diários e dos payloads declarados e servi-lo atrás do Access)
+  aguarda autorização de Samuel, o desenho aprovado da concepção da
+  plataforma (etapa 2) e a semana de uso real da VTX-094; nenhum dado
+  real foi versionado nesta etapa.
 - Quem transfere trabalho continua obrigado a validar o payload com
   `scripts/validar_handoff.py` do `vtx-core` antes de transferir;
   este contrato só consome o registro, não substitui essa validação
