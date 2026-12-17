@@ -46,3 +46,7 @@ code{font-family:ui-monospace,monospace;font-size:.9em}
 .approve-link:hover,.approve-link:focus-visible{text-decoration:underline;outline:2px solid var(--accent);outline-offset:2px}
 .options{margin:6px 0;padding-left:20px;color:var(--muted)}
 .card h3{margin:10px 0 6px}
+
+.connection-card h3{margin:12px 0 6px}
+.connection-meta{display:flex;gap:8px;flex-wrap:wrap}
+.connection-scopes{font-size:.88rem;color:var(--muted);overflow-wrap:anywhere}

@@ -9,6 +9,7 @@
 <script type="module" src="app.js"></script>
 <script type="module" src="metricas.js"></script>
 <script type="module" src="aprovacoes.js"></script>
+<script type="module" src="conexoes.js"></script>
 </head>
 <body>
 <header><a class="brand" href="./"><b>V</b> VTX <small>ACOMPANHAMENTO INTERNO</small></a><span class="flag">ACESSO RESTRITO · DADOS SINTÉTICOS</span></header>
@@ -17,6 +18,7 @@
 <button type="button" role="tab" id="tab-portfolio" aria-controls="painel-portfolio" aria-selected="true">Portfólio</button>
 <button type="button" role="tab" id="tab-metricas" aria-controls="painel-metricas" aria-selected="false" tabindex="-1">Métricas de uso de recursos</button>
 <button type="button" role="tab" id="tab-aprovacoes" aria-controls="painel-aprovacoes" aria-selected="false" tabindex="-1">Aprovações e decisões</button>
+<button type="button" role="tab" id="tab-conexoes" aria-controls="painel-conexoes" aria-selected="false" tabindex="-1">Ferramentas e conexões</button>
 </nav>
 
 <div id="painel-portfolio" role="tabpanel" aria-labelledby="tab-portfolio">
@@ -75,7 +77,27 @@ não prova de que o arquivo causou o resultado.
 <div id="registro-decisoes" class="cards"></div></section>
 </div>
 
-<footer><b>Somente leitura</b><span>Sem login = bloqueio (Cloudflare Access) · sem backend · sem escrita · fontes sintéticas: data/preview.synthetic.json, data/uso-recursos.synthetic.json e data/aprovacoes.synthetic.json</span></footer>
+<div id="painel-conexoes" role="tabpanel" aria-labelledby="tab-conexoes" hidden>
+<section class="intro"><div><p class="eyebrow">FERRAMENTAS E CONEXÕES</p><h1>Conexões por projeto.</h1>
+<p class="muted">Consulte ferramenta, tipo, ambiente, estado declarativo e escopos informados. As fichas abrem no catálogo oficial do vtx-core.</p></div></section>
+<div class="notice" role="note"><strong>Fixture sintética.</strong> Projetos e conexões abaixo são fictícios e não representam configurações operacionais. O estado declarado não comprova conectividade, autenticação ou saúde. Segredos e valores de credenciais não são exibidos nem carregados.</div>
+<div id="conexoes-notice" class="notice" role="status" aria-live="polite">Carregando conexões sintéticas…</div>
+<section class="metrics">
+<article class="metric"><span>Conexões filtradas</span><strong id="conexoes-total">—</strong></article>
+<article class="metric"><span>Planejadas</span><strong id="conexoes-planejadas">—</strong></article>
+<article class="metric"><span>Ativas (declaradas)</span><strong id="conexoes-ativas">—</strong></article>
+<article class="metric"><span>Desativadas</span><strong id="conexoes-desativadas">—</strong></article>
+</section>
+<form class="filters" aria-label="Filtros de ferramentas e conexões">
+<label>Projeto <select id="conexoes-projeto"><option value="todos">Todos os projetos</option></select></label>
+<label>Ferramenta <select id="conexoes-ferramenta"><option value="todos">Todas as ferramentas</option></select></label>
+<label>Ambiente <select id="conexoes-ambiente"><option value="todos">Todos os ambientes</option></select></label>
+<label>Estado <select id="conexoes-estado"><option value="todos">Todos os estados</option></select></label>
+</form>
+<div id="conexoes-lista" class="cards" aria-live="polite"></div>
+</div>
+
+<footer><b>Somente leitura</b><span>Sem login = bloqueio (Cloudflare Access) · sem backend · sem escrita · fontes sintéticas: data/preview.synthetic.json, data/uso-recursos.synthetic.json e data/aprovacoes.synthetic.json e data/conexoes.synthetic.json</span></footer>
 </main>
 </body>
 </html>
