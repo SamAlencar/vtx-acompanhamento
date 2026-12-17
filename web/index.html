@@ -1,8 +1,56 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>VTX · Acompanhamento interno</title><link rel="stylesheet" href="styles.css"><script type="module" src="app.js"></script></head>
-<body><header><a class="brand" href="./"><b>V</b> VTX <small>ACOMPANHAMENTO INTERNO</small></a><span class="flag">ACESSO RESTRITO · DADOS SINTÉTICOS</span></header><main>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>VTX · Acompanhamento interno</title>
+<link rel="stylesheet" href="styles.css">
+<script type="module" src="app.js"></script>
+<script type="module" src="metricas.js"></script>
+</head>
+<body>
+<header><a class="brand" href="./"><b>V</b> VTX <small>ACOMPANHAMENTO INTERNO</small></a><span class="flag">ACESSO RESTRITO · DADOS SINTÉTICOS</span></header>
+<main>
+<nav class="tabs" role="tablist" aria-label="Seções do acompanhamento">
+<button type="button" role="tab" id="tab-portfolio" aria-controls="painel-portfolio" aria-selected="true">Portfólio</button>
+<button type="button" role="tab" id="tab-metricas" aria-controls="painel-metricas" aria-selected="false" tabindex="-1">Métricas de uso de recursos</button>
+</nav>
+
+<div id="painel-portfolio" role="tabpanel" aria-labelledby="tab-portfolio">
 <section class="intro"><div><p class="eyebrow">PORTFÓLIO</p><h1>Projetos em movimento.</h1><p class="muted">Interface interna somente leitura, atrás de login. Nesta etapa, apenas a amostra sintética é publicada — nenhum dado real.</p></div><span id="updated-at">Carregando amostra…</span></section>
 <div id="notice" class="notice" role="status" aria-live="polite">Carregando fixture sintética…</div>
 <section class="metrics"><article class="metric"><span>Projetos</span><strong id="metric-projects">—</strong></article><article class="metric"><span>Itens ativos</span><strong id="metric-active">—</strong></article><article class="metric"><span>Decisões aguardando</span><strong id="metric-decisions">—</strong></article></section>
 <section><div class="heading"><div><p class="eyebrow">PORTFÓLIO</p><h2>Projetos</h2></div><input id="filter" type="search" placeholder="Filtrar projetos…" aria-label="Filtrar projetos"></div><div id="projects" class="cards"></div></section>
-<footer><b>Somente leitura</b><span>Sem login = bloqueio (Cloudflare Access) · sem backend · sem escrita · fonte: data/preview.synthetic.json</span></footer></main></body></html>
+</div>
+
+<div id="painel-metricas" role="tabpanel" aria-labelledby="tab-metricas" hidden>
+<section class="intro"><div><p class="eyebrow">USO DE RECURSOS</p><h1>Frequência de acesso dos agentes aos arquivos.</h1>
+<p class="muted">Fragmentável por projeto e por agente/papel (e por tipo de arquivo e período): frequência, utilidade (reaproveitado/útil ou só consultado/não útil), sucesso do fluxo e lacunas.</p></div></section>
+<div class="notice" role="note">
+<strong>Dado sintético nesta etapa.</strong> Projetos, tarefas, arquivos e resultados abaixo são fictícios
+(fixture <code>data/uso-recursos.synthetic.json</code>); dado real só atrás do Access, quando o registro
+obrigatório da VTX-076 estiver produzindo. <strong>Cobertura e viés:</strong> o registro é declarado pelo
+próprio agente ao fim da tarefa — consulta não declarada não aparece, então frequência baixa pode ser
+subdeclaração, não ausência de uso; e sucesso do fluxo ao lado de um arquivo é correlação declarada,
+não prova de que o arquivo causou o resultado.
+</div>
+<div id="metricas-notice" class="notice" role="status" aria-live="polite">Carregando fixture sintética de uso de recursos…</div>
+<form class="filters" aria-label="Filtros das métricas de uso">
+<label>Projeto <select id="filtro-projeto"><option value="todos">Todos os projetos</option></select></label>
+<label>Agente/papel <select id="filtro-papel"><option value="todos">Todos os papéis</option></select></label>
+<label>Tipo de arquivo <select id="filtro-tipo"><option value="todos">Todos os tipos</option></select></label>
+<label>Período <select id="filtro-periodo">
+<option value="todos">Todo o período</option>
+<option value="7">Últimos 7 dias da fonte</option>
+<option value="30">Últimos 30 dias da fonte</option>
+<option value="90">Últimos 90 dias da fonte</option>
+</select></label>
+</form>
+<div id="metricas-resultado" aria-live="polite"></div>
+</div>
+
+<footer><b>Somente leitura</b><span>Sem login = bloqueio (Cloudflare Access) · sem backend · sem escrita · fontes sintéticas: data/preview.synthetic.json e data/uso-recursos.synthetic.json</span></footer>
+</main>
+</body>
+</html>
