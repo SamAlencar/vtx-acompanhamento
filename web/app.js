@@ -1,3 +1,6 @@
+import { validarDados as validarAprovacoes } from "./aprovacoes-logica.js";
+import { pendentesDoProjeto } from "./cartao-decisao-logica.js";
+
 const $ = (id) => document.getElementById(id);
 const dateTime = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
 function el(tag, className, text) {
@@ -18,7 +21,37 @@ function validate(data) {
     if (event.kind === "handoff" && ["from_role", "to_role", "handoff_state", "work_item"].some(field => typeof event[field] !== "string" || !event[field].trim())) throw new Error("Handoff sem origem, destino, estado ou item de trabalho.");
   }
 }
-function projects(data, filter = "") {
+function cartaoDecisao(projeto, fila) {
+  const pendentes = pendentesDoProjeto(fila, projeto);
+  if (!pendentes.length) return null;
+  const bloco = el("section", "decision-preview");
+  bloco.append(
+    el("p", "eyebrow", "DECISÃO PENDENTE · PRÉVIA TÉCNICA"),
+    el("p", "muted", "Exploratório — desenho final ainda não aprovado."),
+  );
+  for (const item of pendentes) {
+    const card = el("article", "decision-preview__item");
+    const opcoes = el("ul", "options");
+    for (const opcao of item.opcoes) opcoes.append(el("li", "", opcao));
+    const link = el("a", "approve-link", "Abrir no GitHub para decidir →");
+    link.href = item.github_url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    card.append(
+      el("h4", "", item.titulo),
+      el("p", "muted", item.tarefa),
+      el("p", "", item.contexto),
+      el("p", "", "Opções:"),
+      opcoes,
+      el("p", "", "Recomendação: " + item.recomendacao),
+      link,
+      el("p", "muted", "A plataforma não aprova nem registra decisões."),
+    );
+    bloco.append(card);
+  }
+  return bloco;
+}
+function projects(data, filter = "", fila = []) {
   const target = $("projects"); target.replaceChildren();
   const rows = data.projects.filter(p => p.name.toLocaleLowerCase("pt-BR").includes(filter.toLocaleLowerCase("pt-BR")));
   for (const p of rows) {
@@ -28,6 +61,8 @@ function projects(data, filter = "") {
     card.append(top, el("h3", "", p.name), el("p", "", p.active_items + " itens ativos na amostra"),
       el("p", "", "Progresso demonstrativo · " + p.progress + "%"), bar,
       el("p", "", "Próxima etapa: " + p.next));
+    const decisao = cartaoDecisao(p.name, fila);
+    if (decisao) card.append(decisao);
     target.append(card);
   }
   if (!rows.length) target.append(el("p", "muted", "Nenhum projeto corresponde ao filtro."));
@@ -56,13 +91,13 @@ function activity(data, project = "todos") {
   }
   if (!events.length) target.append(el("li", "muted", "Nenhuma atividade corresponde ao filtro."));
 }
-function render(data) {
+function render(data, fila) {
   $("metric-projects").textContent = data.projects.length;
   $("metric-active").textContent = data.projects.reduce((n, p) => n + p.active_items, 0);
   $("metric-decisions").textContent = data.decisions.filter(d => d.state === "Aguardando").length;
   $("updated-at").textContent = "Amostra gerada em " + dateTime.format(new Date(data.meta.generated_at));
-  projects(data);
-  $("filter").addEventListener("input", e => projects(data, e.target.value));
+  projects(data, "", fila);
+  $("filter").addEventListener("input", e => projects(data, e.target.value, fila));
   const projectFilter = $("activity-project");
   for (const project of data.projects) {
     const option = el("option", "", project.name); option.value = project.name; projectFilter.append(option);
@@ -74,9 +109,24 @@ function render(data) {
 async function start() {
   try {
     const response = await fetch("./data/preview.synthetic.json", { cache: "no-store" });
-    if (!response.ok) throw new Error("Falha ao carregar fixture (" + response.status + ").");
-    const data = await response.json(); validate(data); render(data);
-    $("notice").textContent = "Amostra sintética carregada. Somente leitura; nenhuma fonte externa foi consultada.";
+    if (!response.ok) throw new Error("Falha ao carregar fixture ( " + response.status + ").");
+    const data = await response.json();
+    validate(data);
+    let fila = [];
+    let avisoDecisoes = "Cartões de decisão ocultos: nenhuma fonte pendente disponível.";
+    try {
+      const aprovacoesResponse = await fetch("./data/aprovacoes.synthetic.json", { cache: "no-store" });
+      if (!aprovacoesResponse.ok) throw new Error("Falha ao carregar fila sintética (" + aprovacoesResponse.status + ").");
+      const aprovacoes = validarAprovacoes(await aprovacoesResponse.json());
+      fila = aprovacoes.fila;
+      avisoDecisoes = fila.some(item => item.estado === "aguardando")
+        ? "Cartões exploratórios carregados somente com decisões sintéticas; desenho final pendente de aprovação."
+        : "Nenhuma decisão pendente; blocos de decisão ocultos.";
+    } catch (error) {
+      avisoDecisoes = "Cartões de decisão indisponíveis: " + error.message;
+    }
+    render(data, fila);
+    $("notice").textContent = "Amostra sintética carregada. Somente leitura; nenhuma fonte externa foi consultada. " + avisoDecisoes;
   } catch (error) {
     $("notice").classList.add("error");
     $("notice").textContent = "Interface indisponível: " + error.message;

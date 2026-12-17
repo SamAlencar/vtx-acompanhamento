@@ -8,6 +8,14 @@ backend. Lê fixtures explicitamente sintéticas: `data/preview.synthetic.json` 
 vazão, lead time, retrabalho, CI, cota de tokens, custos por projeto, planos
 ativos e alertas por limiar, VTX-093; contrato em
 `docs/contrato-metricas-custos-alertas.md`).
+
+A prévia técnica da VTX-306 exibe, dentro do cartão do projeto, os itens
+sintéticos aguardando decisão naquele projeto. O bloco fica ausente quando
+não há pendências e cada link leva ao GitHub; não existe ação de aprovação
+ou gravação na plataforma. O desenho final segue pendente de aprovação de
+Samuel e a integração com a função da VTX-305 não está ativada. Contrato em
+`docs/contrato-cartao-decisao.md`.
+
 A aba de conexões oferece filtros por projeto, ferramenta, ambiente e estado, e
 links para as fichas existentes no catálogo do `vtx-core`. Os dados seguem
 o vocabulário do contrato VTX-115; não são manifestos operacionais. A interface
