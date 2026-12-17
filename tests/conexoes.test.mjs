@@ -49,3 +49,20 @@ test("rejeita campos extras, inclusive credenciais", () => {
     assert.throws(() => validateConnections(unsafe), /Conexão inválida/);
   }
 });
+
+test("rejeita campos extras em qualquer nível e escopo fora do formato", () => {
+  const mutations = [
+    data => { data.token = "nao-real"; },
+    data => { data.meta.secret = "nao-real"; },
+    data => { data.catalog[0].api_key = "nao-real"; },
+    data => { data.projects[0].token = "nao-real"; },
+    data => { data.projects[0].connections[0].scopes = ["valor livre"]; },
+    data => { data.projects[0].connections[0].scopes = ["contents:read", "contents:read"]; },
+    data => { data.catalog = []; data.projects = []; }
+  ];
+  for (const mutate of mutations) {
+    const unsafe = structuredClone(fixture);
+    mutate(unsafe);
+    assert.throws(() => validateConnections(unsafe));
+  }
+});

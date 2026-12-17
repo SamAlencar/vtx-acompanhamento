@@ -2,35 +2,56 @@ const TYPES = new Set(["api", "mcp", "webhook", "oauth", "storage", "database"])
 const ENVIRONMENTS = new Set(["dev", "staging", "producao"]);
 const STATUSES = new Set(["planejada", "ativa", "desativada"]);
 const CATALOG_URL = /^https:\/\/github\.com\/SamAlencar\/vtx-core\/blob\/main\/knowledge\/ferramentas\/[a-z0-9-]+\/[a-z0-9-]+\.md$/;
+const SCOPE = /^[a-z][a-z0-9_-]*(:[a-z][a-z0-9_-]*)?$/;
+const ROOT_FIELDS = new Set(["meta", "catalog", "projects"]);
+const META_FIELDS = new Set(["kind", "contract_version", "generated_at", "notice"]);
+const TOOL_FIELDS = new Set(["id", "name", "url"]);
+const PROJECT_FIELDS = new Set(["id", "name", "connections"]);
 const CONNECTION_FIELDS = new Set(["id", "tool_id", "type", "environment", "status", "scopes"]);
 
+function exactFields(value, fields) {
+  return value && typeof value === "object" && !Array.isArray(value) &&
+    Object.keys(value).length === fields.size &&
+    Object.keys(value).every(key => fields.has(key));
+}
+function filled(value) {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
 export function validateConnections(data) {
-  if (data?.meta?.kind !== "synthetic-project-connections" || data.meta.contract_version !== 1) {
+  if (!exactFields(data, ROOT_FIELDS) || !exactFields(data.meta, META_FIELDS) ||
+      data.meta.kind !== "synthetic-project-connections" || data.meta.contract_version !== 1 ||
+      !filled(data.meta.generated_at) || !filled(data.meta.notice)) {
     throw new Error("Fonte não identificada como fixture sintética de conexões.");
   }
-  if (!Array.isArray(data.catalog) || !Array.isArray(data.projects)) throw new Error("Catálogo ou projetos inválidos.");
+  if (!Array.isArray(data.catalog) || !data.catalog.length ||
+      !Array.isArray(data.projects) || !data.projects.length) {
+    throw new Error("Catálogo ou projetos inválidos.");
+  }
   const catalog = new Map();
   for (const tool of data.catalog) {
-    if (!tool || typeof tool.id !== "string" || !tool.id || typeof tool.name !== "string" ||
-        !tool.name || typeof tool.url !== "string" || !CATALOG_URL.test(tool.url) || catalog.has(tool.id)) {
+    if (!exactFields(tool, TOOL_FIELDS) || !filled(tool.id) || !filled(tool.name) ||
+        typeof tool.url !== "string" || !CATALOG_URL.test(tool.url) || catalog.has(tool.id)) {
       throw new Error("Ferramenta de catálogo inválida.");
     }
     catalog.set(tool.id, tool);
   }
   const projectIds = new Set();
   for (const project of data.projects) {
-    if (!project || typeof project.id !== "string" || !project.id.startsWith("demo-") ||
-        typeof project.name !== "string" || !project.name || !Array.isArray(project.connections) ||
-        projectIds.has(project.id)) throw new Error("Projeto sintético inválido.");
+    if (!exactFields(project, PROJECT_FIELDS) || !filled(project.id) ||
+        !project.id.startsWith("demo-") || !filled(project.name) ||
+        !Array.isArray(project.connections) || projectIds.has(project.id)) {
+      throw new Error("Projeto sintético inválido.");
+    }
     projectIds.add(project.id);
     const connectionIds = new Set();
     for (const connection of project.connections) {
-      if (!connection || Object.keys(connection).some(key => !CONNECTION_FIELDS.has(key)) ||
-          typeof connection.id !== "string" || !connection.id ||
+      if (!exactFields(connection, CONNECTION_FIELDS) || !filled(connection.id) ||
           connectionIds.has(connection.id) || !catalog.has(connection.tool_id) ||
           !TYPES.has(connection.type) || !ENVIRONMENTS.has(connection.environment) ||
           !STATUSES.has(connection.status) || !Array.isArray(connection.scopes) ||
-          connection.scopes.some(scope => typeof scope !== "string" || !scope.trim())) {
+          new Set(connection.scopes).size !== connection.scopes.length ||
+          connection.scopes.some(scope => typeof scope !== "string" || !SCOPE.test(scope))) {
         throw new Error("Conexão inválida ou ferramenta ausente do catálogo (campos extras não são permitidos).");
       }
       connectionIds.add(connection.id);
