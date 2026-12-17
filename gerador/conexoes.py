@@ -64,6 +64,8 @@ PADROES_SEGREDO = (
     re.compile(r"(?i)-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----"),
     re.compile(r"(?i)\b(?:secret|senha|password|passwd|token|chave[_-]?(?:api|secreta|privada)|(?:client|access|api|private|auth)[_-]?(?:secret|token|key))(?:[_-]?(?:key|value))?\s*[:=]\s*[^\s]{6,}"),
     re.compile(r"\bsk-(?:proj-)?[A-Za-z0-9_-]{20,}\b"),
+    re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
+    re.compile(r"\bglpat-[A-Za-z0-9_-]{15,}\b"),
     re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{4,}\b"),
     re.compile(
         r"(?i)\b(?:senha|password|passwd|token|api[_-]?key|secret|segredo)"
@@ -120,8 +122,26 @@ def _texto(valor: Any, campo: str, limite: int = 120) -> str:
     return texto
 
 
-def _sem_chaves_duplicadas(no: Any) -> None:
-    """Recusa chaves YAML duplicadas em qualquer nível (fail-closed)."""
+def _sensivel(valor: str) -> bool:
+    """Padrão de segredo/dado pessoal conhecido, mesmo em campo de id."""
+    return any(
+        padrao.search(valor) for padrao in PADROES_SEGREDO + PADROES_PESSOAIS
+    )
+
+
+def _sem_chaves_duplicadas(no: Any, visitados: set[int] | None = None) -> None:
+    """Recusa chaves duplicadas e âncoras/aliases YAML (fail-closed).
+
+    Alias reusa o mesmo nó composto: sem esta recusa, âncoras aninhadas
+    expandem exponencialmente na leitura (arquivo pequeno, memória e
+    tempo sem teto) antes de qualquer validação de campos. Manifesto
+    VTX-115 não precisa de âncora nem de chave de mescla.
+    """
+    if visitados is None:
+        visitados = set()
+    if id(no) in visitados:
+        raise ErroConexoes("âncora ou alias YAML não permitido no manifesto")
+    visitados.add(id(no))
     if isinstance(no, yaml.MappingNode):
         vistos: set[str] = set()
         for chave, valor in no.value:
@@ -129,10 +149,11 @@ def _sem_chaves_duplicadas(no: Any) -> None:
                 if chave.value in vistos:
                     raise ErroConexoes("chave YAML duplicada no manifesto")
                 vistos.add(chave.value)
-            _sem_chaves_duplicadas(valor)
+            _sem_chaves_duplicadas(chave, visitados)
+            _sem_chaves_duplicadas(valor, visitados)
     elif isinstance(no, yaml.SequenceNode):
         for item in no.value:
-            _sem_chaves_duplicadas(item)
+            _sem_chaves_duplicadas(item, visitados)
 
 
 def _ler_limitado(caminho: Any, rotulo: str) -> bytes:
@@ -171,7 +192,11 @@ def carregar_manifesto(caminho: Path) -> dict[str, Any]:
     ):
         raise ErroConexoes("manifesto deve usar schema_version 1 e campos exatos")
     projeto_id = manifesto.get("projeto_id")
-    if not isinstance(projeto_id, str) or not ID.fullmatch(projeto_id):
+    if (
+        not isinstance(projeto_id, str)
+        or not ID.fullmatch(projeto_id)
+        or _sensivel(projeto_id)
+    ):
         raise ErroConexoes("projeto_id inválido no manifesto")
     conexoes = manifesto.get("conexoes")
     if not isinstance(conexoes, list) or len(conexoes) > MAX_CONEXOES_POR_PROJETO:
@@ -188,12 +213,20 @@ def carregar_manifesto(caminho: Path) -> dict[str, Any]:
             raise ErroConexoes("conexão com campos fora do contrato VTX-115")
         identificador = conexao.get("id")
         ferramenta = conexao.get("ferramenta_id")
-        if not isinstance(identificador, str) or not ID.fullmatch(identificador):
+        if (
+            not isinstance(identificador, str)
+            or not ID.fullmatch(identificador)
+            or _sensivel(identificador)
+        ):
             raise ErroConexoes("id de conexão inválido")
         if identificador in ids:
             raise ErroConexoes("id de conexão duplicado no projeto")
         ids.add(identificador)
-        if not isinstance(ferramenta, str) or not ID.fullmatch(ferramenta):
+        if (
+            not isinstance(ferramenta, str)
+            or not ID.fullmatch(ferramenta)
+            or _sensivel(ferramenta)
+        ):
             raise ErroConexoes("ferramenta_id inválido")
         # Tipo não textual (lista/mapa YAML) não é hashable e escapava
         # como TypeError/traceback na consulta ao conjunto do enum.
@@ -226,6 +259,7 @@ def carregar_manifesto(caminho: Path) -> dict[str, Any]:
                 not isinstance(escopo, str)
                 or len(escopo) > MAX_ESCOPO_CARACTERES
                 or not ESCOPO.fullmatch(escopo)
+                or _sensivel(escopo)
                 for escopo in escopos
             )
             or len(set(escopos)) != len(escopos)

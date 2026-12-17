@@ -148,3 +148,61 @@ class EndurecimentoPainelTests(unittest.TestCase):
         }]}
         with self.assertRaises(ErroPainel):
             connections(self.projects, temporal, self.now)
+
+
+class VariantesRevisorPainelTests(unittest.TestCase):
+    """Variantes do mesmo mecanismo fechadas pelo revisor (só sintético)."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.projects = Path(self.temp.name)
+        for project in ("vtx-core", "plataforma-projetos"):
+            folder = self.projects / project
+            folder.mkdir()
+            (folder / "conexoes.yaml").write_text(yaml.safe_dump({
+                "schema_version": 1, "projeto_id": project, "conexoes": [],
+            }), encoding="utf-8")
+        self.now = datetime(2026, 12, 17, 15, 0, tzinfo=timezone.utc)
+        self.base = {
+            "id": "api-interna", "ferramenta_id": "github", "tipo": "api",
+            "ambiente": "dev", "status": "planejada",
+        }
+
+    def _escrever(self, items=None, raw=None):
+        path = self.projects / "vtx-core" / "conexoes.yaml"
+        if raw is not None:
+            path.write_text(raw, encoding="utf-8")
+        else:
+            path.write_text(yaml.safe_dump({
+                "schema_version": 1, "projeto_id": "vtx-core",
+                "conexoes": items,
+            }), encoding="utf-8")
+
+    def test_id_ferramenta_e_escopo_com_padrao_de_token(self):
+        casos = [
+            [dict(self.base, id="sk-" + "a1" * 12)],
+            [dict(self.base, ferramenta_id="sk-proj-" + "b2" * 12)],
+            [dict(self.base, id="xoxb-" + "1" * 12)],
+            [dict(self.base, escopos=["sk-" + "a1" * 12 + ":read"])],
+        ]
+        for items in casos:
+            with self.subTest(items=len(items)):
+                self._escrever(items)
+                with self.assertRaises(ErroPainel) as ctx:
+                    connections(self.projects, None, self.now)
+                self.assertNotIn("sk-", str(ctx.exception))
+
+    def test_alias_yaml_aninhado_recusado_sem_expandir(self):
+        linhas = [
+            "schema_version: 1", "projeto_id: vtx-core", "conexoes: []",
+            'x: &a ["' + "a" * 100 + '"]',
+        ]
+        for i in range(1, 10):
+            anterior = "a" if i == 1 else f"b{i - 1}"
+            linhas.append(
+                f"y{i}: &b{i} [*" + anterior + (",*" + anterior) * 9 + "]"
+            )
+        self._escrever(raw="\n".join(linhas) + "\n")
+        with self.assertRaises(ErroPainel):
+            connections(self.projects, None, self.now)

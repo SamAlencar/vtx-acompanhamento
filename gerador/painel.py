@@ -257,10 +257,17 @@ def _constante_json_recusada(_constante):
     raise ErroPainel("constante JSON inválida na entrada")
 
 
+MAX_JSON_BYTES = 16 * 1024 * 1024
+
+
 def _ler_json(caminho: Path):
     try:
+        with caminho.open("rb") as arquivo:
+            bruto = arquivo.read(MAX_JSON_BYTES + 1)
+        if len(bruto) > MAX_JSON_BYTES:
+            raise ErroPainel("JSON de entrada excede o tamanho máximo")
         return json.loads(
-            caminho.read_text(encoding="utf-8"),
+            bruto.decode("utf-8"),
             object_pairs_hook=_objeto_json_sem_duplicadas,
             parse_constant=_constante_json_recusada,
         )

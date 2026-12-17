@@ -62,3 +62,33 @@ na VTX-118 (`gerador/conexoes.py`).
   status/timestamp seguem declarativos, sem prova de saúde.
 - Limite inalterado, fora do aceite: fonte de observação real ou
   credencial exigiria A2 próprio de Samuel.
+
+## Correção do revisor independente (2026-12-17)
+
+Sondagem adversarial do revisor, só com sintético, reproduziu variantes
+do mesmo mecanismo ainda abertas na HEAD do produtor e fechadas sem
+ampliar o escopo:
+
+- id/ferramenta/escopo com padrão de token que o formato de id aceita
+  (`sk-…`, `sk-proj-…`, `xoxb-…`) era emitido no relatório: os padrões
+  de segredo/dado pessoal de `gerador/conexoes.py` (mais `xox[baprs]-`
+  e `glpat-`) agora também conferem `projeto_id`, id, ferramenta e
+  escopos, sem ecoar o valor;
+- âncora/alias YAML aninhado expandia exponencialmente na leitura do
+  manifesto (arquivo pequeno, tempo/memória sem teto) antes da
+  validação: nó composto repetido é recusado com erro nomeado;
+  manifesto VTX-115 não precisa de âncora nem de chave de mescla;
+- `source` temporal aceitava padrão de credencial (`ghp_…`) e de
+  documento formatado, contra o contrato de identificador curto:
+  padrões sensíveis recusam `source` e ids temporais;
+- timestamp com `-00:00` (fuso desconhecido, não UTC) ou deslocamento
+  implausível (`+15:00`, `+23:59`) deslocava o instante avaliado:
+  recusado; deslocamento real extremo (`+14:00`) segue aceito;
+- CLI lia o JSON de entrada inteiro sem teto: leitura limitada a
+  16 MiB com erro nomeado, no mesmo padrão do manifesto.
+
+Regressões sintéticas do revisor em `tests/test_temporal.py` e
+`tests/test_temporal_panel.py`; local após a correção:
+`python3 -m unittest tests.test_painel tests.test_temporal
+tests.test_temporal_panel` — 33/33 verdes. Ruff indisponível local
+(declarado); suíte completa e lint no CI da HEAD final exata.

@@ -149,3 +149,45 @@ class EndurecimentoTemporalTests(unittest.TestCase):
         ]
         with self.assertRaises(ErroTemporal):
             validar_metadados(document(items))
+
+
+class VariantesRevisorTemporalTests(unittest.TestCase):
+    """Variantes do mesmo mecanismo fechadas pelo revisor (só sintético)."""
+
+    def _check(self, **extra):
+        item = {
+            "project_id": "vtx-core", "connection_id": "api-interna",
+            "checked_at": "2026-12-17T14:00:00Z",
+        }
+        item.update(extra)
+        return item
+
+    def test_source_e_id_com_padrao_de_credencial_ou_documento(self):
+        casos = [
+            self._check(source="ghp_" + "a" * 36),
+            self._check(source="123.456.789-09"),
+            self._check(source="sk-" + "a1" * 12),
+            self._check(connection_id="sk-" + "a1" * 12),
+            self._check(connection_id="xoxb-" + "1" * 12),
+        ]
+        for item in casos:
+            with self.subTest(item=sorted(item)):
+                with self.assertRaises(ErroTemporal):
+                    validar_metadados(document([item]))
+
+    def test_deslocamento_implausivel_ou_desconhecido(self):
+        for instante in (
+            "2026-12-17T14:00:00-00:00",
+            "2026-12-17T14:00:00.123-00:00",
+            "2026-12-17T14:00:00+15:00",
+            "2026-12-17T14:00:00+23:59",
+        ):
+            with self.subTest(instante=instante):
+                with self.assertRaises(ErroTemporal):
+                    validar_metadados(document([
+                        self._check(checked_at=instante)
+                    ]))
+        # Deslocamento real extremo continua aceito.
+        validar_metadados(document([
+            self._check(checked_at="2026-12-17T14:00:00+14:00")
+        ]))
