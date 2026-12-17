@@ -1,21 +1,96 @@
 {
-  "meta":{"kind":"synthetic-demo","generated_at":"2026-12-14T12:00:00-03:00","notice":"Todos os nomes, projetos, eventos e valores são fictícios."},
-  "projects":[
-    {"id":"demo-01","name":"Projeto Aurora","phase":"Descoberta","status":"Em andamento","progress":42,"next":"Validar mapa de necessidades","active_items":3},
-    {"id":"demo-02","name":"Projeto Horizonte","phase":"Construção","status":"Em andamento","progress":68,"next":"Revisar protótipo navegável","active_items":2},
-    {"id":"demo-03","name":"Projeto Raiz","phase":"Validação","status":"Aguardando","progress":85,"next":"Conferir evidências do experimento","active_items":1}
+  "meta": {
+    "kind": "synthetic-demo",
+    "generated_at": "2026-12-14T12:00:00-03:00",
+    "notice": "Todos os nomes, projetos, eventos e valores são fictícios."
+  },
+  "projects": [
+    {
+      "id": "demo-01",
+      "name": "Projeto Aurora",
+      "phase": "Descoberta",
+      "status": "Em andamento",
+      "progress": 42,
+      "next": "Validar mapa de necessidades",
+      "active_items": 3
+    },
+    {
+      "id": "demo-02",
+      "name": "Projeto Horizonte",
+      "phase": "Construção",
+      "status": "Em andamento",
+      "progress": 68,
+      "next": "Revisar protótipo navegável",
+      "active_items": 2
+    },
+    {
+      "id": "demo-03",
+      "name": "Projeto Raiz",
+      "phase": "Validação",
+      "status": "Aguardando",
+      "progress": 85,
+      "next": "Conferir evidências do experimento",
+      "active_items": 1
+    }
   ],
-  "events":[
-    {"id":"evt-demo-03","at":"2026-12-14T11:40:00-03:00","kind":"handoff","title":"Handoff de Produto para QA","detail":"Critérios demonstrativos enviados para conferência.","project":"Projeto Horizonte"},
-    {"id":"evt-demo-02","at":"2026-12-14T10:15:00-03:00","kind":"event","title":"Atualização de progresso","detail":"Amostra sintética atualizada após revisão simulada.","project":"Projeto Aurora"},
-    {"id":"evt-demo-01","at":"2026-12-13T16:30:00-03:00","kind":"event","title":"Etapa de validação iniciada","detail":"Registro fictício para demonstrar a linha do tempo.","project":"Projeto Raiz"}
+  "events": [
+    {
+      "id": "evt-demo-03",
+      "at": "2026-12-14T11:40:00-03:00",
+      "kind": "handoff",
+      "title": "Handoff de Produto para QA",
+      "detail": "Critérios demonstrativos enviados para conferência.",
+      "project": "Projeto Horizonte",
+      "from_role": "Produto",
+      "to_role": "QA",
+      "handoff_state": "Aguardando conferência",
+      "work_item": "ITEM-DEMO-03"
+    },
+    {
+      "id": "evt-demo-02",
+      "at": "2026-12-14T10:15:00-03:00",
+      "kind": "event",
+      "title": "Atualização de progresso",
+      "detail": "Amostra sintética atualizada após revisão simulada.",
+      "project": "Projeto Aurora"
+    },
+    {
+      "id": "evt-demo-01",
+      "at": "2026-12-13T16:30:00-03:00",
+      "kind": "event",
+      "title": "Etapa de validação iniciada",
+      "detail": "Registro fictício para demonstrar a linha do tempo.",
+      "project": "Projeto Raiz"
+    }
   ],
-  "decisions":[
-    {"id":"dec-demo-01","title":"Priorizar fluxo de leitura","state":"Aguardando","context":"Exemplo sem efeito operacional.","project":"Projeto Aurora"},
-    {"id":"dec-demo-02","title":"Manter escopo demonstrativo","state":"Registrada","context":"Exemplo de decisão documentada.","project":"Projeto Horizonte"}
+  "decisions": [
+    {
+      "id": "dec-demo-01",
+      "title": "Priorizar fluxo de leitura",
+      "state": "Aguardando",
+      "context": "Exemplo sem efeito operacional.",
+      "project": "Projeto Aurora"
+    },
+    {
+      "id": "dec-demo-02",
+      "title": "Manter escopo demonstrativo",
+      "state": "Registrada",
+      "context": "Exemplo de decisão documentada.",
+      "project": "Projeto Horizonte"
+    }
   ],
-  "costs":[
-    {"id":"cost-demo-01","label":"Consumo de exemplo — modelo A","amount_brl":12.5,"period":"dez/2026"},
-    {"id":"cost-demo-02","label":"Consumo de exemplo — ferramenta B","amount_brl":4.75,"period":"dez/2026"}
+  "costs": [
+    {
+      "id": "cost-demo-01",
+      "label": "Consumo de exemplo — modelo A",
+      "amount_brl": 12.5,
+      "period": "dez/2026"
+    },
+    {
+      "id": "cost-demo-02",
+      "label": "Consumo de exemplo — ferramenta B",
+      "amount_brl": 4.75,
+      "period": "dez/2026"
+    }
   ]
 }
