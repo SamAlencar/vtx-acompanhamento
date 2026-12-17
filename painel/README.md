@@ -24,7 +24,7 @@ portfolio.md e fases.md citam no próprio cabeçalho a fonte (JSON privado VTX-0
 
 ## Limite dos alertas
 
-VTX-115/VTX-116 fornecem metadados e status declarativo. O contrato atual não contém timestamp de verificação nem data de expiração e não comprova conectividade. Assim, VTX-117 exibe esses sinais como não avaliáveis; não converte ausência de dados em conexão saudável. segredo_ref e valores de credenciais nunca são exibidos.
+VTX-115/VTX-116 fornecem metadados e status declarativo. O contrato atual não contém timestamp de verificação nem data de expiração e não comprova conectividade. Assim, VTX-117 exibe esses sinais como não avaliáveis; não converte ausência de dados em conexão saudável. segredo_ref e valores de credenciais nunca são exibidos. Os manifestos são validados fail-closed pelo mesmo validador da fonte VTX-118 (`gerador/conexoes.py`, schema VTX-115) e o metadado temporal pelo contrato em `docs/contrato-temporal-vtx-117.md`; campo livre, enum fora do contrato ou check de conexão não declarada recusa a geração sem ecoar o valor.
 
 ## Testes
 

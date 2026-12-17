@@ -5,8 +5,19 @@ ou payload operacional é aceito ou emitido por este módulo.
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta, timezone
 from typing import Any
+
+# Mesmo formato de id do schema VTX-115 (projects/CONEXOES.schema.json).
+ID = re.compile(r"^[a-z0-9][a-z0-9-]{1,62}$")
+# source é identificador curto da origem: nunca URL, e-mail ou credencial.
+SOURCE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,79}$")
+# Timestamp canônico: sem espaço, sem formato básico e com fuso explícito.
+INSTANTE = re.compile(
+    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$"
+)
+MAX_CHECKS = 100  # 2 manifestos x 50 conexões do schema VTX-115
 
 STALE_AFTER = timedelta(hours=48)
 EXPIRY_WINDOW = timedelta(days=30)
@@ -17,32 +28,38 @@ class ErroTemporal(ValueError):
 
 
 def _instant(value: Any, field: str) -> datetime:
-    if not isinstance(value, str):
-        raise ErroTemporal(f"{field} deve ser timestamp ISO 8601")
+    if not isinstance(value, str) or not INSTANTE.fullmatch(value):
+        raise ErroTemporal(f"{field} deve ser timestamp ISO 8601 canônico com fuso")
     try:
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     except ValueError as exc:
         raise ErroTemporal(f"{field} inválido") from exc
-    if parsed.tzinfo is None or parsed.utcoffset() is None:
-        raise ErroTemporal(f"{field} precisa conter fuso explícito")
     return parsed.astimezone(timezone.utc)
 
 
 def validar_metadados(document: dict[str, Any] | None) -> dict[tuple[str, str], dict[str, Any]]:
     if document is None:
         return {}
-    if not isinstance(document, dict) or document.get("schema_version") != 1:
+    if (
+        not isinstance(document, dict)
+        or set(document) != {"schema_version", "checks"}
+        or type(document.get("schema_version")) is not int
+        or document.get("schema_version") != 1
+    ):
         raise ErroTemporal("contrato temporal incompatível (schema_version=1)")
     checks = document.get("checks")
-    if not isinstance(checks, list):
-        raise ErroTemporal("checks deve ser uma lista")
+    if not isinstance(checks, list) or len(checks) > MAX_CHECKS:
+        raise ErroTemporal("checks deve ser uma lista de até 100 itens")
     result: dict[tuple[str, str], dict[str, Any]] = {}
     for item in checks:
         if not isinstance(item, dict):
             raise ErroTemporal("check deve ser objeto")
         project, connection = item.get("project_id"), item.get("connection_id")
-        if not isinstance(project, str) or not project or not isinstance(connection, str) or not connection:
-            raise ErroTemporal("project_id/connection_id ausentes")
+        if (
+            not isinstance(project, str) or not ID.fullmatch(project)
+            or not isinstance(connection, str) or not ID.fullmatch(connection)
+        ):
+            raise ErroTemporal("project_id/connection_id fora do formato VTX-115")
         extra = set(item) - {"project_id", "connection_id", "checked_at", "expires_at", "source", "resultado"}
         if extra:
             raise ErroTemporal("propriedade não permitida no metadado temporal")
@@ -53,10 +70,14 @@ def validar_metadados(document: dict[str, Any] | None) -> dict[tuple[str, str], 
         expires_raw = item.get("expires_at")
         expires = _instant(expires_raw, "expires_at") if expires_raw is not None else None
         source = item.get("source")
-        if source is not None and (not isinstance(source, str) or len(source) > 80):
+        if source is not None and (
+            not isinstance(source, str) or not SOURCE.fullmatch(source)
+        ):
             raise ErroTemporal("source deve ser identificador curto")
         resultado = item.get("resultado")
-        if resultado is not None and resultado not in {"ok", "falha"}:
+        if resultado is not None and (
+            not isinstance(resultado, str) or resultado not in {"ok", "falha"}
+        ):
             raise ErroTemporal("resultado deve ser ok ou falha")
         result[key] = {
             "checked_at": checked, "expires_at": expires,

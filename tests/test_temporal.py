@@ -104,3 +104,48 @@ class TemporalContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EndurecimentoTemporalTests(unittest.TestCase):
+    """Regressões sintéticas do endurecimento VTX-117 (2026-12-17)."""
+
+    def _check(self, **extra):
+        item = {
+            "project_id": "vtx-core", "connection_id": "api-interna",
+            "checked_at": "2026-12-17T14:00:00Z",
+        }
+        item.update(extra)
+        return item
+
+    def test_schema_nao_inteiro_e_campo_extra_no_documento(self):
+        for doc in (
+            {"schema_version": True, "checks": []},
+            {"schema_version": 1.0, "checks": []},
+            {"schema_version": 1, "checks": [], "extra": 1},
+        ):
+            with self.assertRaises(ErroTemporal):
+                validar_metadados(doc)
+
+    def test_ids_source_e_timestamp_nao_canonicos_recusados(self):
+        casos = [
+            self._check(project_id="VTx Core"),
+            self._check(connection_id="a"),
+            self._check(source="Bearer " + "B" * 20),
+            self._check(source="https://exemplo.invalid"),
+            self._check(source="contato@exemplo.invalid"),
+            self._check(checked_at="2026-12-17 14:00:00+00:00"),
+            self._check(checked_at="20261217T140000+00:00"),
+            self._check(checked_at="2026-12-17T14:00+00:00"),
+            self._check(resultado=["ok"]),
+        ]
+        for item in casos:
+            with self.subTest(item=sorted(item)):
+                with self.assertRaises(ErroTemporal):
+                    validar_metadados(document([item]))
+
+    def test_teto_de_checks(self):
+        items = [
+            self._check(connection_id=f"conexao-{i}") for i in range(101)
+        ]
+        with self.assertRaises(ErroTemporal):
+            validar_metadados(document(items))
