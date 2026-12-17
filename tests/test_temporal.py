@@ -104,3 +104,90 @@ class TemporalContractTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EndurecimentoTemporalTests(unittest.TestCase):
+    """Regressões sintéticas do endurecimento VTX-117 (2026-12-17)."""
+
+    def _check(self, **extra):
+        item = {
+            "project_id": "vtx-core", "connection_id": "api-interna",
+            "checked_at": "2026-12-17T14:00:00Z",
+        }
+        item.update(extra)
+        return item
+
+    def test_schema_nao_inteiro_e_campo_extra_no_documento(self):
+        for doc in (
+            {"schema_version": True, "checks": []},
+            {"schema_version": 1.0, "checks": []},
+            {"schema_version": 1, "checks": [], "extra": 1},
+        ):
+            with self.assertRaises(ErroTemporal):
+                validar_metadados(doc)
+
+    def test_ids_source_e_timestamp_nao_canonicos_recusados(self):
+        casos = [
+            self._check(project_id="VTx Core"),
+            self._check(connection_id="a"),
+            self._check(source="Bearer " + "B" * 20),
+            self._check(source="https://exemplo.invalid"),
+            self._check(source="contato@exemplo.invalid"),
+            self._check(checked_at="2026-12-17 14:00:00+00:00"),
+            self._check(checked_at="20261217T140000+00:00"),
+            self._check(checked_at="2026-12-17T14:00+00:00"),
+            self._check(resultado=["ok"]),
+        ]
+        for item in casos:
+            with self.subTest(item=sorted(item)):
+                with self.assertRaises(ErroTemporal):
+                    validar_metadados(document([item]))
+
+    def test_teto_de_checks(self):
+        items = [
+            self._check(connection_id=f"conexao-{i}") for i in range(101)
+        ]
+        with self.assertRaises(ErroTemporal):
+            validar_metadados(document(items))
+
+
+class VariantesRevisorTemporalTests(unittest.TestCase):
+    """Variantes do mesmo mecanismo fechadas pelo revisor (só sintético)."""
+
+    def _check(self, **extra):
+        item = {
+            "project_id": "vtx-core", "connection_id": "api-interna",
+            "checked_at": "2026-12-17T14:00:00Z",
+        }
+        item.update(extra)
+        return item
+
+    def test_source_e_id_com_padrao_de_credencial_ou_documento(self):
+        casos = [
+            self._check(source="ghp_" + "a" * 36),
+            self._check(source="123.456.789-09"),
+            self._check(source="sk-" + "a1" * 12),
+            self._check(connection_id="sk-" + "a1" * 12),
+            self._check(connection_id="xoxb-" + "1" * 12),
+        ]
+        for item in casos:
+            with self.subTest(item=sorted(item)):
+                with self.assertRaises(ErroTemporal):
+                    validar_metadados(document([item]))
+
+    def test_deslocamento_implausivel_ou_desconhecido(self):
+        for instante in (
+            "2026-12-17T14:00:00-00:00",
+            "2026-12-17T14:00:00.123-00:00",
+            "2026-12-17T14:00:00+15:00",
+            "2026-12-17T14:00:00+23:59",
+        ):
+            with self.subTest(instante=instante):
+                with self.assertRaises(ErroTemporal):
+                    validar_metadados(document([
+                        self._check(checked_at=instante)
+                    ]))
+        # Deslocamento real extremo continua aceito.
+        validar_metadados(document([
+            self._check(checked_at="2026-12-17T14:00:00+14:00")
+        ]))

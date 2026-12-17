@@ -13,12 +13,13 @@ from typing import Any
 import yaml
 
 try:
+    from gerador.conexoes import ErroConexoes, carregar_manifesto
     from gerador.temporal import ErroTemporal, alertas_temporais, validar_metadados
 except ModuleNotFoundError:  # execução direta: python3 gerador/painel.py
+    from conexoes import ErroConexoes, carregar_manifesto
     from temporal import ErroTemporal, alertas_temporais, validar_metadados
 
 MANIFESTOS = ("vtx-core/conexoes.yaml", "plataforma-projetos/conexoes.yaml")
-CAMPOS = ("id", "ferramenta_id", "tipo", "ambiente", "status")
 STATUS = {"a fazer", "em andamento", "concluído", "aguardando", "cancelado"}
 
 
@@ -27,7 +28,12 @@ class ErroPainel(ValueError):
 
 
 def validar_documento(doc: dict[str, Any]):
-    if doc.get("schema_version") != 1 or not isinstance(doc.get("projeto"), dict):
+    if (
+        not isinstance(doc, dict)
+        or type(doc.get("schema_version")) is not int
+        or doc.get("schema_version") != 1
+        or not isinstance(doc.get("projeto"), dict)
+    ):
         raise ErroPainel("JSON incompatível com VTX-089 v1")
     fases, tarefas = doc["projeto"].get("fases"), doc["projeto"].get("tarefas")
     if not isinstance(fases, list) or not isinstance(tarefas, list):
@@ -117,24 +123,36 @@ def phases(doc: dict[str, Any]) -> str:
 
 
 def read_manifests(projects_dir: Path):
+    """Lê os manifestos pela validação fail-closed da VTX-118.
+
+    Reusa ``gerador/conexoes.py`` (schema VTX-115: campos exatos, enums,
+    ids, teto de 50, chave YAML duplicada, leitura limitada e
+    ``segredo_ref`` validado e descartado) em vez da conferência frouxa
+    anterior, que emitia campo livre — inclusive segredo, e-mail e
+    quebra de linha/Markdown — no relatório privado. O ``projeto_id``
+    precisa ser o do diretório declarado: manifesto trocado não
+    reatribui conexões a outro projeto.
+    """
     result = []
     for relative in MANIFESTOS:
-        path = projects_dir / relative
-        if not path.is_file():
-            raise ErroPainel("manifesto ausente: " + relative)
+        esperado = relative.split("/")[0]
         try:
-            data = yaml.safe_load(path.read_text(encoding="utf-8"))
-        except (OSError, yaml.YAMLError) as exc:
-            raise ErroPainel("manifesto inválido: " + relative) from exc
-        if not isinstance(data, dict) or data.get("schema_version") != 1:
-            raise ErroPainel("contrato inválido: " + relative)
-        project, items = data.get("projeto_id"), data.get("conexoes")
-        if not isinstance(project, str) or not isinstance(items, list):
-            raise ErroPainel("estrutura inválida: " + relative)
-        for item in items:
-            if not isinstance(item, dict) or any(not isinstance(item.get(k), str) for k in CAMPOS):
-                raise ErroPainel("item de conexão inválido: " + relative)
-        result.append((project, items))
+            projeto = carregar_manifesto(projects_dir / relative)
+        except ErroConexoes as exc:
+            raise ErroPainel(f"manifesto inválido: {relative} ({exc})") from exc
+        if projeto["id"] != esperado:
+            raise ErroPainel("projeto_id divergente do manifesto: " + relative)
+        items = [
+            {
+                "id": item["id"],
+                "ferramenta_id": item["tool_id"],
+                "tipo": item["type"],
+                "ambiente": item["environment"],
+                "status": item["status"],
+            }
+            for item in projeto["connections"]
+        ]
+        result.append((projeto["id"], items))
     return result
 
 
@@ -148,6 +166,13 @@ def connections(
         temporal = validar_metadados(temporal_document)
     except ErroTemporal as exc:
         raise ErroPainel(str(exc)) from exc
+    declaradas = {
+        (project, item["id"]) for project, items in manifests for item in items
+    }
+    if set(temporal) - declaradas:
+        # Check de conexão não declarada (inclusive resultado falha)
+        # não some em silêncio: a fonte inteira é recusada.
+        raise ErroPainel("metadado temporal de conexão não declarada")
     current = now or datetime.now(timezone.utc)
     if current.tzinfo is None or current.utcoffset() is None:
         raise ErroPainel("relógio de referência precisa conter fuso explícito")
@@ -166,7 +191,8 @@ def connections(
                 temporal_item = temporal.get((project, item["id"]))
                 checked = temporal_item["checked_at"].isoformat() if temporal_item else "desconhecido"
                 expires = temporal_item["expires_at"].isoformat() if temporal_item and temporal_item["expires_at"] else "não informado"
-                values = [project] + [str(item[k]).replace("|", "\\|") for k in CAMPOS]
+                values = [project] + [str(item[k]).replace("|", "\\|") for k in
+                                 ("id", "ferramenta_id", "tipo", "ambiente", "status")]
                 lines.append("| " + " | ".join(values + [checked, expires]) + " |")
                 for alert in alertas_temporais(project, item["id"], temporal, current):
                     alerts.append(f"- **{project}/{item['id']}**: {alert}.")
@@ -218,6 +244,39 @@ def generate(doc: dict[str, Any], projects_dir: Path, output_dir: Path, repo_roo
     return paths
 
 
+def _objeto_json_sem_duplicadas(pares):
+    objeto = {}
+    for chave, valor in pares:
+        if chave in objeto:
+            raise ErroPainel("chave JSON duplicada na entrada")
+        objeto[chave] = valor
+    return objeto
+
+
+def _constante_json_recusada(_constante):
+    raise ErroPainel("constante JSON inválida na entrada")
+
+
+MAX_JSON_BYTES = 16 * 1024 * 1024
+
+
+def _ler_json(caminho: Path):
+    try:
+        with caminho.open("rb") as arquivo:
+            bruto = arquivo.read(MAX_JSON_BYTES + 1)
+        if len(bruto) > MAX_JSON_BYTES:
+            raise ErroPainel("JSON de entrada excede o tamanho máximo")
+        return json.loads(
+            bruto.decode("utf-8"),
+            object_pairs_hook=_objeto_json_sem_duplicadas,
+            parse_constant=_constante_json_recusada,
+        )
+    except ErroPainel:
+        raise
+    except (OSError, ValueError, RecursionError) as exc:
+        raise ErroPainel("JSON de entrada inválido ou ilegível") from exc
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", dest="json_path", type=Path, required=True)
@@ -226,10 +285,10 @@ def main(argv=None):
     parser.add_argument("--temporal-json", type=Path, help="metadados temporais locais privados; nunca versionar/publicar")
     args = parser.parse_args(argv)
     try:
-        doc = json.loads(args.json_path.read_text(encoding="utf-8"))
-        temporal = json.loads(args.temporal_json.read_text(encoding="utf-8")) if args.temporal_json else None
+        doc = _ler_json(args.json_path)
+        temporal = _ler_json(args.temporal_json) if args.temporal_json else None
         paths = generate(doc, args.projects_dir, args.output_dir, Path(__file__).resolve().parents[1], temporal)
-    except (OSError, json.JSONDecodeError, ErroPainel) as exc:
+    except (OSError, ErroPainel) as exc:
         parser.exit(2, f"erro: {exc}\n")
     print("Painéis privados gerados: " + ", ".join(str(p) for p in paths))
     return 0
