@@ -111,10 +111,23 @@ export function validateDecisionRecord(input, pedido, today = new Date().toISOSt
   }
   if (!ID_PATTERN.test(input.id || "")) errors.push("id inválido");
   if (!pedido || typeof pedido !== "object" || Array.isArray(pedido)) return [...errors, "pedido correspondente inexistente"];
-  if (pedido.id !== input.id) errors.push("id diverge do pedido");
+  if (pedido.id !== input.id || !ID_PATTERN.test(pedido.id || "")) errors.push("id diverge ou é inválido no pedido");
+  if (typeof pedido.tarefa_id !== "string" || !/^VTX-\\d{3}$/.test(pedido.tarefa_id)) errors.push("tarefa_id inválida no pedido");
+  if (typeof pedido.pergunta !== "string" || !pedido.pergunta.trim()) errors.push("pergunta ausente no pedido");
+  if (typeof pedido.limites !== "string" || !pedido.limites.trim()) errors.push("limites ausentes no pedido");
   if (pedido.status === "retirada") errors.push("pedido retirado não aceita decisão");
   if (pedido.status !== "pendente" && pedido.status !== "respondida") errors.push("status do pedido inválido");
-  const optionIds = Array.isArray(pedido.opcoes) ? pedido.opcoes.map((option) => option?.id) : [];
+  const options = Array.isArray(pedido.opcoes) ? pedido.opcoes : [];
+  const optionIds = options.map((option) => option?.id);
+  if (options.length < 2 || options.length > 4 || options.some((option) =>
+    !option || typeof option !== "object" || Object.keys(option).sort().join(",") !== "id,rotulo" ||
+    typeof option.id !== "string" || !option.id.trim() || typeof option.rotulo !== "string" || !option.rotulo.trim()
+  )) errors.push("opcoes inválidas no pedido");
+  if (new Set(optionIds).size !== optionIds.length) errors.push("opções duplicadas no pedido");
+  if (!optionIds.includes(pedido.recomendacao)) errors.push("recomendacao inválida no pedido");
+  if (!validIsoDate(pedido.pedido_em) || !validIsoDate(pedido.valido_ate) || pedido.valido_ate < pedido.pedido_em) {
+    errors.push("janela de validade inválida no pedido");
+  }
   if (!optionIds.includes(input.opcao_escolhida)) errors.push("opcao_escolhida fora das opções oferecidas");
   if (!validIsoDate(input.decidido_em)) errors.push("decidido_em deve ser AAAA-MM-DD");
   else {
