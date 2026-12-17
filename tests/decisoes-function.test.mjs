@@ -112,3 +112,26 @@ test("calcula hash canônico compatível com o contrato VTX-304", async () => {
   assert.equal(hash, "c4aa0e29c15564ce99971d08bb37a43884587cdd4022d0521958818e44d978cf");
   assert.equal(hash, await calculateContextHash({ ...pedido, opcoes: [...pedido.opcoes] }));
 });
+
+test("aceita registro válido contra pedido íntegro e não expirado", async () => {
+  const pedido = {
+    versao: 1,
+    id: "DEC-2026-002",
+    tarefa_id: "VTX-305",
+    pergunta: "Pergunta sintética",
+    opcoes: [{ id: "sim", rotulo: "Sim" }, { id: "nao", rotulo: "Não" }],
+    recomendacao: "sim",
+    limites: "Somente ensaio",
+    pedido_em: "2026-12-17",
+    valido_ate: "2026-12-20",
+    status: "pendente",
+  };
+  pedido.contexto_hash = await calculateContextHash(pedido);
+  const registro = {
+    id: pedido.id,
+    opcao_escolhida: "sim",
+    decidido_em: "2026-12-18",
+    contexto_hash: pedido.contexto_hash,
+  };
+  assert.deepEqual(validateDecisionRecord(registro, pedido, "2026-12-18"), []);
+});
