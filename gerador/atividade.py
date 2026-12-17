@@ -46,34 +46,49 @@ ID_REGISTRO = re.compile(r"^[a-z0-9]+(?:[-_][a-z0-9]+)*$")
 # contagem ou nome de recurso (``token_count``, ``secret_scanning``).
 PADROES_SEGREDO = (
     re.compile(r"(?i)\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
-    re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
+    re.compile(r"(?i)\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
     re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
     re.compile(r"\bsk-(?:proj-|ant-|live-)?[A-Za-z0-9_-]{20,}\b"),
     re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
     re.compile(
-        r"(?i)\b(?:Bearer|Basic|Token)\s+"
+        r"(?i)(?:\b(?:Bearer|Basic)\s+|\bAuthorization\s*:\s*Token\s+)"
+        r"[A-Za-z0-9._~+/=-]{12,}"
+    ),
+    re.compile(
+        r"(?i)\bToken\s+"
         r"(?=[A-Za-z0-9._~+/=-]*\d)[A-Za-z0-9._~+/=-]{12,}"
     ),
     re.compile(r"\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b"),
-    re.compile(r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----"),
+    re.compile(r"(?i)-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----"),
     re.compile(r"(?i)://[^\s/:@]+:[^\s/@]{4,}@"),
     re.compile(
         r"(?i)[\"']?\b(?:senha|password|passwd|secret|token|credencial|"
+        r"chave(?:[_-]?(?:api|secreta|privada|de[_-]?acesso))?|"
         r"(?:client|access|api|private|auth)[_-]?(?:secret|token|key))"
+        r"(?:[_-]?(?:key|value|valor|hash))?"
         r"[\"']?\s*[:=]\s*"
-        r"(?!(?:<|\[|\*|x{3,}|exemplo|pendente|removido|nao\b|não\b))\S{6,}"
+        r"(?:[\"'](?!(?:<|\[|\*|x{3,}|exemplo|pendente|removido|nao\b|não\b))"
+        r"[^\"\'\n]{6,}[\"']"
+        r"|(?!(?:[\"']?(?:<|\[|\*|x{3,}|exemplo|pendente|removido|nao\b|não\b)))"
+        r"\S{6,})"
     ),
 )
 PADROES_PESSOAIS = (
     re.compile(r"\b\d{3}\.\d{3}\.\d{3}-\d{2}\b"),
     re.compile(r"\b\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}\b"),
     re.compile(r"(?i)\b[A-Z0-9._%+-]+\s*@\s*[A-Z0-9.-]+\.[A-Z]{2,}\b"),
+    re.compile(
+        r"(?i)\b[A-Z0-9._%+-]+\s*(?:\[at\]|\(at\)|\barroba\b)\s*"
+        r"[A-Z0-9.-]+\.[A-Z]{2,}\b"
+    ),
 )
-# CPF/CNPJ sem formatação só redige com dígito verificador válido:
-# número longo comum (id de execução, por exemplo) não é dado pessoal.
-NUMERO_LONGO = re.compile(r"\b\d{11}\b|\b\d{14}\b")
+# CPF/CNPJ sem formatação (ou agrupado por espaço/ponto/hífen/barra) só
+# redige com dígito verificador válido: número longo comum (id de
+# execução, por exemplo) não é dado pessoal.
+DOCUMENTO_AGRUPADO = re.compile(
+    r"\b\d(?:[ .\-/]?\d){13}\b|\b\d(?:[ .\-/]?\d){10}\b"
+)
 DATA_CANONICA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-INVISIVEIS = dict.fromkeys(map(ord, "\u200b\u200c\u200d\ufeff\u00ad"), None)
 REDACAO = "[removido]"
 TAMANHO_MAXIMO_ARQUIVO = 5 * 1024 * 1024
 CHAVES_PAYLOAD = {
@@ -88,7 +103,20 @@ class ErroAtividade(ValueError):
 
 
 def _normalizar(texto: str) -> str:
-    return unicodedata.normalize("NFKC", texto).translate(INVISIVEIS)
+    # Remove todo caractere de formatação (categoria Cf: zero-width,
+    # word joiner, marcas direcionais, soft hyphen), o combining
+    # grapheme joiner e seletores de variação: padrão partido por
+    # qualquer invisível não escapa. NFC recompõe acentos decompostos.
+    normalizado = unicodedata.normalize("NFKC", texto)
+    limpo = "".join(
+        caractere
+        for caractere in normalizado
+        if unicodedata.category(caractere) != "Cf"
+        and caractere != "\u034f"
+        and not "\ufe00" <= caractere <= "\ufe0f"
+        and not "\U000e0100" <= caractere <= "\U000e01ef"
+    )
+    return unicodedata.normalize("NFC", limpo)
 
 
 def _digito_verificador(digitos: str, pesos: Any) -> int:
@@ -112,6 +140,11 @@ def _documento_valido(numero: str) -> bool:
     return _digito_verificador(numero[:13], [6, *pesos]) == int(numero[13])
 
 
+def _redigir_documento(correspondencia: re.Match[str]) -> str:
+    digitos = re.sub(r"\D", "", correspondencia.group())
+    return REDACAO if _documento_valido(digitos) else correspondencia.group()
+
+
 def _texto(valor: Any, campo: str, limite: int = 500) -> str:
     if not isinstance(valor, str) or not valor.strip():
         raise ErroAtividade(f"{campo} deve ser texto não vazio")
@@ -125,10 +158,7 @@ def _texto(valor: Any, campo: str, limite: int = 500) -> str:
             raise ErroAtividade(f"conteúdo sensível bloqueado em {campo}")
     for padrao in PADROES_PESSOAIS:
         texto = padrao.sub(REDACAO, texto)
-    return NUMERO_LONGO.sub(
-        lambda m: REDACAO if _documento_valido(m.group()) else m.group(),
-        texto,
-    )
+    return DOCUMENTO_AGRUPADO.sub(_redigir_documento, texto)
 
 
 def _texto_opcional(valor: Any, campo: str, limite: int = 200) -> str | None:
@@ -346,7 +376,7 @@ def carregar_handoffs_json(caminho: Path) -> list[dict[str, Any]]:
         )
     except ErroAtividade:
         raise
-    except (UnicodeDecodeError, json.JSONDecodeError) as erro:
+    except (UnicodeDecodeError, ValueError, RecursionError) as erro:
         raise ErroAtividade("arquivo de handoffs não é JSON válido") from erro
     if (
         not isinstance(documento, dict)

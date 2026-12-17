@@ -289,6 +289,49 @@ class EndurecimentoFailClosedTests(unittest.TestCase):
                 carregar_handoffs_json(caminho)
 
 
+    def test_variantes_do_mesmo_mecanismo_bloqueiam_ou_redigem(self):
+        # Revisão independente: invisível fora da lista original (word
+        # joiner, marca direcional, grapheme joiner, seletor de
+        # variação), esquema de autorização só com letras, chave
+        # privada em minúsculas e atribuição em outra grafia.
+        titulos = (
+            "ghp_" + "A" * 12 + "\u2060" + "A" * 12,
+            "ghp_" + "A" * 12 + "\u034f" + "A" * 12,
+            "senha\u200e=" + "abc123456",
+            "Authorization: Bearer " + "abcdefghijklmnop",
+            "Authorization: Token " + "abcdefghijklmnop",
+            "-----begin private key-----",
+            "secretKey: " + "abc123456",
+            "chave_api: " + "abc123456",
+            'senha: "ab cd ef gh"',
+        )
+        for titulo in titulos:
+            with self.subTest(titulo=titulo[:16]), self.assertRaises(ErroAtividade):
+                eventos_dos_diarios(self._dias_com_titulo(titulo))
+        cpf = _documento_sintetico("123456789", range(10, 1, -1), range(11, 1, -1))
+        agrupado = f"{cpf[:3]} {cpf[3:6]} {cpf[6:9]} {cpf[9:]}"
+        for titulo in (
+            f"documento {agrupado}",
+            "contato pessoa [at] exemplo.invalid",
+            "contato pessoa\u2060@exemplo.invalid",
+        ):
+            with self.subTest(titulo=titulo[:16]):
+                eventos, _ = eventos_dos_diarios(self._dias_com_titulo(titulo))
+                self.assertIn("[removido]", eventos[0]["titulo"])
+                self.assertNotIn("pessoa", eventos[0]["titulo"])
+        # Placeholder entre aspas e prosa comum não bloqueiam.
+        for titulo in ('senha: "pendente de definição"',
+                       "chave de leitura do cofre pendente"):
+            with self.subTest(titulo=titulo):
+                eventos, _ = eventos_dos_diarios(self._dias_com_titulo(titulo))
+                self.assertEqual(eventos[0]["titulo"], titulo)
+        with tempfile.TemporaryDirectory() as pasta:
+            caminho = Path(pasta) / "handoffs.json"
+            caminho.write_text("[" * 20000 + "]" * 20000, encoding="utf-8")
+            with self.assertRaises(ErroAtividade):
+                carregar_handoffs_json(caminho)
+
+
 class ConstruirAtividadeTests(unittest.TestCase):
     def test_sem_payload_declarado_nao_vira_zero_handoffs(self):
         atividade = construir_atividade(DIAS, projeto="VTX")

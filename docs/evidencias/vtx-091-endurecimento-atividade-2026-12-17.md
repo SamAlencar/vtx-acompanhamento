@@ -99,3 +99,24 @@ pelo gerador.
 
 Sem A2 executada, custo, publicação, segredo, dado real/pessoal ou
 mudança administrativa. Produtor não mescla nem revisa o próprio PR.
+
+## Correção da revisão independente
+
+Sondagem sintética do revisor reproduziu variantes do mesmo mecanismo
+ainda passando na HEAD despachada: invisível fora da lista original
+(word joiner, marca direcional, grapheme joiner, seletor de variação)
+partindo token/e-mail, `Bearer`/`Basic`/`Token` só com letras, chave
+privada em minúsculas, atribuição em outra grafia (`secretKey`,
+`chave_api`, senha entre aspas com espaços), CPF agrupado com espaços,
+e-mail na forma `[at]` e JSON aninhado fundo demais escapando como
+`RecursionError`. Correção no mesmo módulo, sem ampliar escopo:
+normalização remove todo caractere de formatação (categoria Cf),
+grapheme joiner e seletores de variação (NFC recompõe acentos);
+esquemas de autorização e chave privada sem exigir dígito/caixa;
+atribuição cobre sufixos e valor entre aspas, sem disparar em
+placeholder, `token_count` ou `secret_scanning`; documento agrupado
+redige com dígito verificador válido e e-mail `[at]`/`arroba` redige;
+JSON profundo demais recusa como fonte inválida. Regressão sintética
+nova em `tests/test_atividade.py`; localmente 16 testes verdes e 1
+pulado (integração com `backlog_lib`, verde no CI), ruff indisponível
+local declarado. Parcial nomeada inalterada, dono Samuel.

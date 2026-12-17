@@ -69,16 +69,18 @@ exclusivamente sintético: `gerador/handoffs.synthetic.json`.
 Campo desconhecido, enum fora do contrato, data inválida, id duplicado
 ou padrão conhecido de segredo recusam a fonte inteira — nada é
 exportado pela metade. O texto é normalizado (NFKC, sem caracteres
-invisíveis) antes das conferências, para padrão partido por zero-width
-não escapar; segredo cobre também chave de nuvem temporária, chave de
+invisíveis) antes das conferências, para padrão partido por qualquer
+caractere invisível não escapar; segredo cobre também chave de nuvem
+temporária, chave de
 API, JWT, `Basic`/`Token`, atribuição de senha/token e chave privada
 em qualquer grafia, sem disparar em contagem ou nome de recurso
 (`token_count`, `secret_scanning`). O campo `projeto` do evento passa
 pela mesma validação dos demais textos. Data só na forma canônica
 `AAAA-MM-DD`. O arquivo de handoffs é JSON estrito: chave duplicada
 (um `estado` escondendo outro) e constante não JSON recusam a fonte.
-Dado pessoal conhecido (e-mail/CPF/CNPJ, inclusive CPF/CNPJ sem
-formatação com dígito verificador válido) em texto livre é redigido,
+Dado pessoal conhecido (e-mail, inclusive na forma `[at]`/`arroba`, e
+CPF/CNPJ sem formatação ou agrupado com dígito verificador válido) em
+texto livre é redigido,
 como nas notas do backlog. O JSON privado continua fora da árvore Git
 e com permissão restrita (`gerador/README.md`).
 
