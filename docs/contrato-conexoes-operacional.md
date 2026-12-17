@@ -40,8 +40,16 @@ Exemplo sintético do payload de catálogo:
   da ficha precisa apontar para `knowledge/ferramentas/` do `vtx-core`.
 - Escopos no formato `recurso:ação`, sem duplicidade; enums de tipo,
   ambiente e estado idênticos ao contrato VTX-115.
-- Chaves YAML duplicadas, projeto duplicado entre manifestos e id de
-  conexão duplicado no projeto são recusados (fail-closed).
+- Chaves YAML duplicadas no manifesto e chaves JSON duplicadas no
+  catálogo (em qualquer nível, inclusive na forma escapada — sem isto
+  o primeiro valor ficaria escondido atrás do segundo), projeto
+  duplicado entre manifestos e id de conexão duplicado no projeto são
+  recusados (fail-closed), sem ecoar a chave ou o valor recusado.
+  Constantes não-JSON (`NaN`/`Infinity`), aninhamento excessivo,
+  inteiro acima do limite de dígitos e texto com surrogate não
+  pareado no catálogo também são erro nomeado, nunca traceback nem
+  saída inválida; aninhamento excessivo e inteiro acima do limite
+  no manifesto YAML idem.
 - Manifesto vazio é verdade declarada: o projeto aparece com zero
   conexões. Sem manifesto declarado não há fonte — a CLI exige ao
   menos um e não inventa projetos.

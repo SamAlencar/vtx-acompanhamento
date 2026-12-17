@@ -134,6 +134,66 @@ class ConexoesGeradorTest(unittest.TestCase):
         with self.assertRaises(ErroConexoes):
             carregar_catalogo(caminho)
 
+    def test_recusa_chave_json_duplicada_no_catalogo(self) -> None:
+        url = CATALOGO["catalog"][0]["url"]
+        casos = (
+            # Primeiro catalog inválido escondido atrás do segundo válido.
+            '{"catalog":[{"id":"x","name":"X",'
+            '"url":"https://evil.example/x.md"}],'
+            f'"catalog":[{{"id":"ferramenta-demo","name":"Demo","url":"{url}"}}]}}',
+            # url externa escondida atrás da url válida na mesma ferramenta.
+            '{"catalog":[{"id":"ferramenta-demo","name":"Demo",'
+            '"url":"https://evil.example/x.md",'
+            f'"url":"{url}"}}]}}',
+            # Chave duplicada na forma escapada também é duplicada.
+            f'{{"catalog":[{{"id":"ferramenta-demo","name":"Demo","url":"{url}"}}],'
+            f'"\\u0063atalog":[{{"id":"ferramenta-demo","name":"Demo","url":"{url}"}}]}}',
+            # id duplicado não troca a identidade da ferramenta.
+            '{"catalog":[{"id":"outra","id":"ferramenta-demo",'
+            f'"name":"Demo","url":"{url}"}}]}}',
+        )
+        for indice, texto in enumerate(casos):
+            caminho = self.escrever(f"duplicado{indice}.json", texto)
+            with self.assertRaises(ErroConexoes) as contexto:
+                carregar_catalogo(caminho)
+            self.assertIn("duplicada", str(contexto.exception))
+            self.assertNotIn("evil.example", str(contexto.exception))
+
+    def test_recusa_constante_profundo_e_surrogate_no_catalogo(self) -> None:
+        url = CATALOGO["catalog"][0]["url"]
+        casos = (
+            f'{{"catalog":[{{"id":"ferramenta-demo","name":NaN,"url":"{url}"}}]}}',
+            f'{{"catalog":[{{"id":"ferramenta-demo","name":Infinity,"url":"{url}"}}]}}',
+            f'{{"catalog":[{{"id":"ferramenta-demo","name":-Infinity,"url":"{url}"}}]}}',
+            # Inteiro acima do limite de dígitos do Python: erro
+            # nomeado, nunca ValueError/traceback escapando do loader.
+            '{"catalog":[{"id":"ferramenta-demo","name":'
+            + "1" * 5000
+            + f',"url":"{url}"}}]}}',
+            '{"catalog":' + "[" * 50000 + "]" * 50000 + "}",
+            '{"catalog":[{"id":"ferramenta-demo","name":"\\ud800",'
+            f'"url":"{url}"}}]}}',
+        )
+        for indice, texto in enumerate(casos):
+            caminho = self.escrever(f"invalido{indice}.json", texto)
+            with self.assertRaises(ErroConexoes):
+                carregar_catalogo(caminho)
+
+    def test_recusa_manifesto_profundo_e_inteiro_gigante(self) -> None:
+        # Mesmo escape do catálogo, no manifesto do mesmo módulo:
+        # aninhamento excessivo e inteiro acima do limite de dígitos
+        # são erro nomeado, nunca RecursionError/ValueError escapando.
+        casos = (
+            "schema_version: " + "1" * 5000
+            + "\nprojeto_id: projeto-demo\nconexoes: []\n",
+            "schema_version: 1\nprojeto_id: projeto-demo\nconexoes: "
+            + "[" * 20000 + "]" * 20000 + "\n",
+        )
+        for indice, texto in enumerate(casos):
+            caminho = self.escrever(f"manifesto{indice}.yaml", texto)
+            with self.assertRaises(ErroConexoes):
+                carregar_manifesto(caminho)
+
     def test_cli_grava_privado_fora_do_repositorio(self) -> None:
         manifesto = self.escrever("conexoes.yaml", MANIFESTO)
         catalogo = self.escrever("catalogo.json", json.dumps(CATALOGO))
