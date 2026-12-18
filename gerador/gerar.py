@@ -1081,6 +1081,52 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "benchmarkemail", "mailerlite", "sendfox", "flodesk",
     "convertflow", "optinmonster", "leadpages", "unbounce",
     "instapage", "clickfunnels",
+    # Analítica/feature-flag, RH, financeiro/ERP, formulário e
+    # pagamento restantes também só recusam na forma de esquema
+    # ("clarity:exemplo", "justworks:exemplo",
+    # "xero:exemplo", "qualtrics:exemplo", "stone:exemplo");
+    # rótulo com espaço ("Clarity: Sul", "Xero: Sul",
+    # "Stone: Sul") e nome sozinho seguem legítimos.
+    "clarity", "matomo", "plausible", "statsig",
+    "splitio", "vwo", "abtasty", "convert",
+    "kameleoon", "growthbook", "flagsmith", "unleash",
+    "configcat", "devcycle", "eppo", "gainsight",
+    "userpilot", "justworks", "zenefits", "namely",
+    "sesamehr", "kenjo", "kiwihr", "sagehr",
+    "xero", "quickbooks", "freshbooks", "waveapps",
+    "erpnext", "sage", "intacct", "billdotcom",
+    "relay", "novo", "bluevine", "qualtrics",
+    "xendit", "razorpay", "lemonway", "checkout",
+    "stone", "cielo", "rede", "getnet",
+    "safrapay", "vindi", "iugu", "asaas",
+    "celcoin", "fitbank",
+    # Atendimento/telefonia/mensagem, suporte/produto,
+    # assinatura, RH/folha e ERP restantes também só recusam
+    # na forma de esquema ("liveperson:exemplo",
+    # "genesys:exemplo", "docusign:exemplo",
+    # "paychex:exemplo", "dynamics365:exemplo"); rótulo com
+    # espaço ("Liveperson: Sul", "Docusign: Sul",
+    # "Paychex: Sul") e nome sozinho seguem legítimos.
+    "liveperson", "genesys", "five9", "talkdesk",
+    "nextiva", "sinch", "infobip", "kaleyra",
+    "gupshup", "openphone", "justcall", "cloudtalk",
+    "sakari", "textmagic", "eztexting", "simpletexting",
+    "groove", "liveagent", "reamaze", "userlike",
+    "helpshift", "uservoice", "canny", "prodpad",
+    "airfocus", "forethought", "docusign", "hellosign",
+    "pandadoc", "signnow", "adobesign", "dropboxsign",
+    "ironclad", "contractbook", "adp", "ukg",
+    "paychex", "paylocity", "ceridian", "dayforce",
+    "dynamics365", "dolibarr", "tryton", "acumatica",
+    "epicor",
+    # CMS headless e agendamento/produtividade restantes também
+    # só recusam na forma de esquema ("hygraph:exemplo",
+    # "datocms:exemplo", "cal:exemplo", "motion:exemplo");
+    # rótulo com espaço ("Hygraph: Sul", "Cal: Sul",
+    # "Motion: Sul") e nome sozinho seguem legítimos.
+    "hygraph", "datocms", "buttercms", "cal",
+    "acuityscheduling", "chilipiper", "reclaim", "motion",
+    "sunsama", "akiflow",
 )
 
 
@@ -1786,6 +1832,44 @@ _ENTIDADES_SEPARADOR = {
     "DifferentialD": "·", "digamma": "·", "disin": "·", "div": "·",
     "divideontimes": "·", "divonx": "·", "DJcy": "·", "djcy": "·",
     "dlcorn": "·", "dlcrop": "·", "DotDot": "·", "doteq": "·",
+    # Entidade restante cirílica, matemática ou de relação
+    # ("https&Ecy;exemplo", "https&EE;exemplo",
+    # "https&eqsim;exemplo", "https&erarr;exemplo") decodifica
+    # como separador na cópia de detecção; espaçada dos dois
+    # lados ("Nota &Ecy; Sul") e pontuação de rótulo colada em
+    # palavra comum ("Feed&Ecy;Sul") seguem legítimas.
+    "Ecy": "·", "ecy": "·", "EE": "·", "ee": "·",
+    "egr": "·", "ebreve": "·", "edotseq": "·", "efDot": "·",
+    "eg": "·", "egv": "·", "egs": "·", "egsdot": "·",
+    "elinters": "·", "els": "·", "elsdot": "·", "emptyv": "·",
+    "epar": "·", "eparsl": "·", "eplus": "·", "epsiv": "·",
+    "eqcirc": "·", "eqcolon": "·", "eqsim": "·", "eqslantgtr": "·",
+    "eqslantless": "·", "erarr": "·", "erDot": "·", "esdot": "·",
+    "esim": "·", "esime": "·", "esiml": "·", "etha": "·",
+    # Entidade restante cirílica, de forma, matemática ou de
+    # relação ("https&Fcy;exemplo",
+    # "https&FilledSmallSquare;exemplo",
+    # "https&fork;exemplo", "https&frown;exemplo") decodifica
+    # como separador na cópia de detecção; espaçada dos dois
+    # lados ("Nota &Fcy; Sul") e pontuação de rótulo colada em
+    # palavra comum ("Feed&Fcy;Sul") seguem legítimas.
+    "Fcy": "·", "FilledSmallSquare": "·", "FilledVerySmallSquare": "·", "Fouriertrf": "·",
+    "fallingdotseq": "·", "fcy": "·", "fflig": "·", "fltns": "·",
+    "fork": "·", "forkv": "·", "fpartint": "·", "frown": "·",
+    # Entidade restante cirílica, grega, matemática ou de
+    # relação ("https&Gcy;exemplo", "https&gEl;exemplo",
+    # "https&gtrsim;exemplo", "https&harrw;exemplo") decodifica
+    # como separador na cópia de detecção; espaçada dos dois
+    # lados ("Nota &Gcy; Sul") e pontuação de rótulo colada em
+    # palavra comum ("Feed&Gcy;Sul") seguem legítimas.
+    "Gcy": "·", "gcy": "·", "gEl": "·", "gel": "·",
+    "ges": "·", "gtcc": "·", "gtcir": "·", "gtdot": "·",
+    "gtquest": "·", "gtrarr": "·", "gtrdot": "·", "gtreqless": "·",
+    "gtrless": "·", "gtrsim": "·", "gvnE": "·", "harrw": "·",
+    "hercon": "·", "hslash": "·", "hybull": "·", "Gammad": "·",
+    "gammad": "·", "gap": "·", "gescc": "·", "gesdot": "·",
+    "gesdoto": "·", "gesdotol": "·", "gesl": "·", "gesles": "·",
+    "gjcy": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.
