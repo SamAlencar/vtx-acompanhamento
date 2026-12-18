@@ -1285,6 +1285,84 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+    def test_followup5_rejeita_separador_repetido_e_confundivel(self):
+        # Variantes restantes do mesmo mecanismo sondadas só com
+        # sintético sobre a main pós-PR #32: qualquer pontuação ou
+        # símbolo repetido entre segmentos (dois-pontos, barra,
+        # cerquilha, pipe, til, moeda, coração, seta, colchete,
+        # aspa, forma pequena) é o mesmo domínio/contato ofuscado;
+        # letra de outro alfabeto com marca envolvente sem espaço é
+        # o mesmo contato decorado; homóglifo de alfabeto não mapeado
+        # duplicando o comum no mesmo tamanho não coexiste; e glifo
+        # sem atribuição ou de uso privado não é rótulo.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for sep in (
+            ":", ";", "?", "!", "/", "\\", "#", "%", "*", "|",
+            "~", "=", "$", "\u20ac", "\u2665", "\u2192",
+            "\u00a9", "\u00b0", "\ufe54", "\ufe55", "\ufe56",
+            "\ufe57", "\ufe5f", "\ufe61", "\ufe68", "\ufe6a",
+            "\u00ab", "\u201c",
+        ):
+            apelido = f"cliente{sep}exemplo{sep}com"
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for apelido in (
+            "contato(a)exemplo", "contato[a]exemplo",
+            "contato{a}exemplo", "contato<a>exemplo",
+            "cliente(exemplo)com", "cliente[exemplo]com",
+            "contato\u0250\u20ddexemplo",
+            "contato\u0531\u20ddexemplo",
+            "contato\u10d0\u20ddexemplo",
+            "contato\u140a\u20ddexemplo",
+            "contato\U00010400\u20ddexemplo",
+            "contatoe\u20ddexemplo",
+            "Aurora\ue000Sul", "Aurora\u0378Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for base, apelido in (
+            ("Aurora", "\u10d0urora"), ("Delta", "\u0394elta"),
+            ("Sul", "\u13daul"), ("Auroraa", "Aurora\u03b1"),
+            ("Aurora Sul", "Aurora \u13daul"),
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, b=base, a=apelido: (
+                    m["projetos"][0].update(apelido=b),
+                    m["projetos"][1].update(apelido=a),
+                )
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: conector de rótulo repetido ou espaçado,
+        # versão, hora, enumeração, símbolo espaçado, outro alfabeto
+        # sozinho e acento seguem legítimos.
+        for apelido in (
+            "Aurora&Sul&Norte", "Aurora+Sul+Norte",
+            "Jean-Luc Picard", "Aurora_Sul_Norte",
+            "Aurora\u2013Sul\u2013Norte", "Aurora / Sul / Norte",
+            "Aurora: Sul: Norte", "Hora 12:30:45",
+            "Vers\u00e3o 1.2.3", "Aurora \u2665 Sul \u2665 Norte",
+            "Projeto \U0001f600 Sul", "Aurora (Sul) (Norte)",
+            "O'Brien", "\u0394elta", "Aurora\u03b1",
+            "Projeto \u6771\u4eac", "Caf\u00e9",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 
 if __name__ == "__main__":
     unittest.main()

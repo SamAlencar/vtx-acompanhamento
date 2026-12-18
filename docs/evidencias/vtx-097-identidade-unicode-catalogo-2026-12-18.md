@@ -330,3 +330,47 @@ continuar/pivotar antes de cliente/repositório real. Sem A2
 executada, custo, publicação, segredo, dado real ou pessoal, ou
 mudança administrativa nem de configuração Cloudflare; só
 sintético.
+
+## Follow-up do produtor (rodada watchdog das 08:05)
+
+Sondagem só com sintético sobre a `main` pós-PR #32
+(`81b024446cbe793a5d417309a2d89e95ef56a2c1`, sem PR aberto no
+`vtx-acompanhamento` ao conferir) reproduziu variantes restantes do
+mesmo mecanismo: domínio/contato com qualquer pontuação ou símbolo
+repetido entre segmentos sem espaço ainda aceito (dois-pontos, ponto
+e vírgula, interrogação, exclamação, barra e contrabarra, cerquilha,
+por cento, asterisco, pipe, til, igual, moeda, coração, seta,
+copyright, grau, formas pequenas e aspas, além de `contato(a)exemplo`
+e afins entre colchetes/chaves), contato com letra de outro alfabeto
+e marca envolvente combinante sem espaço (alfa virado, armênio,
+georgiano, canadense e deseret) e apelido com homóglifo de alfabeto
+não mapeado duplicando o comum no mesmo tamanho (georgiano, delta
+grego e cherokee), além de glifo sem atribuição ou de uso privado
+como separador. Fechadas no mesmo gerador de forma robusta, sem
+enumerar glifo a glifo: pontuação ou símbolo (categorias P*/S*)
+repetido entre segmentos, com segmento final só de letras, vira
+domínio/contato ofuscado na cópia de detecção — conector de rótulo
+(hífen/travessão, sublinhado, apóstrofo, e-comercial e mais) e
+símbolo espaçado ou único seguem legítimos; qualquer letra com
+marca envolvente combinante sem espaço vira contato decorado,
+espaçado segue enumeração; glifo Cn/Co é recusado; e dois apelidos
+do mesmo tamanho que só diferem em posições de letra de outro
+alfabeto não coexistem, sem sobrebloquear outro alfabeto sozinho,
+acento, versão, hora, enumeração nem símbolo espaçado. Regressão
+sintética nova no mesmo arquivo de testes, regra espelhada em
+`gerador/README.md`; suíte `test_gerador_projetos` 35/35 local em
+árvore simulada com a biblioteca canônica disponível localmente,
+`py_compile` ok, ruff indisponível local declarado, CI é o gate
+integral na HEAD exata. Reuso: mesmo
+gerador, fixture sintética `demo-org/*`, biblioteca canônica
+`backlog_lib`, testes `unittest` e workflows existentes; nenhum
+serviço, dependência ou dado novo. Frequência de acesso: o registro
+canônico desta execução é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de reconciliação
+VTX-097); este repositório não mantém arquivo de frequência próprio,
+e nenhum registro foi fabricado aqui. Pendência nomeada inalterada,
+dono Samuel: VTX-094, semana de uso real e decisão continuar/pivotar
+antes de cliente/repositório real. Sem A2 executada, custo,
+publicação, segredo, dado real ou pessoal, ou mudança administrativa
+nem de configuração Cloudflare; só sintético. Produtor deste
+follow-up não revisa nem mescla o próprio PR.

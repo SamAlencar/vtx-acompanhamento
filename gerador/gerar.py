@@ -476,11 +476,12 @@ def _separador_dominio_outro_alfabeto(texto: str) -> str:
 
 
 def _contato_a_envolvente(texto: str) -> str:
-    # A/a em qualquer grafia (fullwidth, matemática, acentuada ou
-    # homóglifo) com qualquer marca envolvente combinante (categoria
-    # Me: círculo/quadrado/losango/barra/tela/keycap/triângulo,
-    # parênteses sobrepostos e sinais cirílicos de milhar) entre
-    # caracteres sem espaço é o mesmo contato decorado; espaçado
+    # Letra em qualquer grafia ou alfabeto (A/a fullwidth, matemática,
+    # acentuada, homóglifo ou letra de outro alfabeto) com qualquer
+    # marca envolvente combinante (categoria Me:
+    # círculo/quadrado/losango/barra/tela/keycap/triângulo, parênteses
+    # sobrepostos e sinais cirílicos de milhar) entre caracteres sem
+    # espaço é o mesmo contato decorado embutido na palavra; espaçado
     # segue enumeração legítima.
     base = unicodedata.normalize(
         "NFD", unicodedata.normalize("NFKC", texto)
@@ -489,7 +490,11 @@ def _contato_a_envolvente(texto: str) -> str:
     indice = 0
     while indice < len(base):
         caractere = base[indice]
-        if caractere in "Aa" and resultado and not resultado[-1].isspace():
+        if (
+            unicodedata.category(caractere).startswith("L")
+            and resultado
+            and not resultado[-1].isspace()
+        ):
             fim = indice + 1
             envolvente = False
             while fim < len(base) and unicodedata.category(base[fim]) in {
@@ -507,6 +512,58 @@ def _contato_a_envolvente(texto: str) -> str:
     return "".join(resultado)
 
 
+# Conector legítimo de rótulo não vira separador de domínio mesmo
+# repetido: hífen/travessão (Pd), sublinhado e afins (Pc), apóstrofo,
+# e-comercial e mais ligam palavras do rótulo ("Jean-Luc", "O'Brien",
+# "Aurora&Sul&Norte", "Aurora+Sul"). Qualquer outra pontuação ou
+# símbolo (categorias P*/S*: dois-pontos, ponto e vírgula, barra,
+# cerquilha, pipe, til, moeda, coração/seta/emoji, colchete, aspa,
+# forma pequena) repetido entre segmentos, com segmento final só de
+# letras, é o mesmo domínio/contato ofuscado com outro glifo
+# ("cliente:exemplo:com", "contato(a)exemplo"); espaçado ou único
+# segue separador legítimo de rótulo.
+_CONECTORES_ROTULO = set("'\u2019\u02bc&+")
+
+
+def _dominio_separador_repetido(texto: str) -> bool:
+    for token in texto.split():
+        segmentos: list[str] = []
+        separadores: list[str] = []
+        atual: list[str] = []
+        for caractere in token:
+            categoria = unicodedata.category(caractere)
+            if categoria[0] in "LNM" or caractere == "_":
+                atual.append(caractere)
+            elif categoria[0] in "PS":
+                segmentos.append("".join(atual))
+                separadores.append(caractere)
+                atual = []
+            else:
+                segmentos.append("".join(atual))
+                separadores.append(caractere)
+                atual = []
+        segmentos.append("".join(atual))
+        uteis = [
+            indice
+            for indice, separador in enumerate(separadores)
+            if segmentos[indice]
+            and segmentos[indice + 1]
+            and unicodedata.category(separador)[0] in "PS"
+            and unicodedata.category(separador) not in {"Pd", "Pc"}
+            and separador not in _CONECTORES_ROTULO
+        ]
+        if len(uteis) >= 2:
+            final = segmentos[uteis[-1] + 1]
+            letras = [
+                c for c in final if unicodedata.category(c).startswith("L")
+            ]
+            if len(letras) >= 2 and len(letras) == len(
+                [c for c in final if unicodedata.category(c)[0] in "LM"]
+            ):
+                return True
+    return False
+
+
 def _validar_apelido(apelido: Any) -> str:
     """Apelido é rótulo curto por código, nunca contato, URL ou documento.
 
@@ -520,6 +577,10 @@ def _validar_apelido(apelido: Any) -> str:
         or not apelido
         or len(apelido) > 60
         or _tem_caractere_oculto(apelido)
+        # Glifo sem atribuição ou de uso privado (Cn/Co) não tem
+        # identidade visual conhecida: não pode ser rótulo nem
+        # separador disfarçado.
+        or any(unicodedata.category(c) in {"Cn", "Co"} for c in apelido)
     ):
         raise ErroGeracao("apelido de projeto inválido")
     # Cópia de detecção: NFKC fecha fullwidth (＠, ．, ｗｗｗ) e o ponto
@@ -631,11 +692,15 @@ def _validar_apelido(apelido: Any) -> str:
     # do domínio sem tocar elipse espaçada de rótulo.
     deteccao = re.sub(r"(?<=[^\W_])\.{2,}(?=[^\W_])", ".", deteccao)
     sem_espaco_ponto = re.sub(r"\s*\.\s*", ".", deteccao)
-    if re.search(r"(?i)\bwww\s*\.", deteccao) or re.search(
+    if (
+        _dominio_separador_repetido(deteccao)
+        or re.search(r"(?i)\bwww\s*\.", deteccao)
+        or re.search(
         r"(?i)(?<![^\W_])[^\W_](?:[^\W_]|-(?=[^\W_]))*"
         r"(?:\.[^\W_](?:[^\W_]|-(?=[^\W_]))*)*"
         r"\.[^\W\d_]{2,}(?![^\W_])",
-        sem_espaco_ponto,
+            sem_espaco_ponto,
+        )
     ):
         raise ErroGeracao("apelido não pode ser contato nem URL")
     # Na cópia NFKC: dígito circulado/sobrescrito vira dígito comum,
@@ -756,6 +821,39 @@ def _chave_apelido(apelido: str) -> str:
     # NFKC: "Ａurora" fullwidth é o mesmo apelido que "Aurora".
     normalizado = unicodedata.normalize("NFKC", apelido)
     return " ".join(normalizado.translate(_HOMOGLIFOS).split()).casefold()
+
+
+def _letra_nao_latina(caractere: str) -> bool:
+    return unicodedata.category(caractere).startswith(
+        "L"
+    ) and "LATIN" not in unicodedata.name(caractere, "")
+
+
+def _apelidos_confundiveis(um: str, outro: str) -> bool:
+    # Homóglifo de alfabeto ainda não mapeado: dois apelidos do mesmo
+    # tamanho que só diferem em posições de letra de outro alfabeto
+    # (georgiano, delta grego, cherokee) são o mesmo rótulo visual e
+    # não coexistem, sem enumerar alfabeto a alfabeto. Sozinho, o
+    # apelido em outro alfabeto segue legítimo; diferença só entre
+    # letras latinas (acento, outra letra) não é confundível aqui.
+    chave_um = _chave_apelido(um)
+    chave_outro = _chave_apelido(outro)
+    if len(chave_um) != len(chave_outro) or chave_um == chave_outro:
+        return chave_um == chave_outro
+    diferentes = [
+        (a, b) for a, b in zip(chave_um, chave_outro) if a != b
+    ]
+    iguais = len(chave_um) - len(diferentes)
+    return (
+        iguais >= 1
+        and len(diferentes) <= iguais
+        and all(
+            unicodedata.category(a).startswith("L")
+            and unicodedata.category(b).startswith("L")
+            and (_letra_nao_latina(a) or _letra_nao_latina(b))
+            for a, b in diferentes
+        )
+    )
 
 
 def _validar_nome_repositorio(nome: Any) -> str:
@@ -972,6 +1070,7 @@ def agregar_repositorios(
         raise ErroGeracao("raiz de repositórios locais não existe")
     codigos: set[str] = set()
     apelidos: set[str] = set()
+    apelidos_vistos: list[str] = []
     nomes_repos: set[str] = set()
     caminhos: set[Path] = set()
     caminhos_chaves: set[str] = set()
@@ -991,7 +1090,10 @@ def agregar_repositorios(
             raise ErroGeracao("código de projeto duplicado: " + codigo)
         apelido = _validar_apelido(apelido)
         chave_apelido = _chave_apelido(apelido)
-        if chave_apelido in apelidos:
+        if chave_apelido in apelidos or any(
+            _apelidos_confundiveis(apelido, visto)
+            for visto in apelidos_vistos
+        ):
             raise ErroGeracao("apelido de projeto duplicado: " + apelido)
         if not isinstance(tipo, str) or tipo not in {"interno", "cliente"}:
             raise ErroGeracao("tipo de projeto deve ser interno ou cliente")
@@ -1000,6 +1102,7 @@ def agregar_repositorios(
             raise ErroGeracao("cada projeto deve declarar de 1 a 20 repositórios")
         codigos.add(codigo)
         apelidos.add(chave_apelido)
+        apelidos_vistos.append(apelido)
         _validar_texto({"codigo": codigo, "apelido": apelido}, "projeto")
 
         saida_repos: list[dict[str, Any]] = []
