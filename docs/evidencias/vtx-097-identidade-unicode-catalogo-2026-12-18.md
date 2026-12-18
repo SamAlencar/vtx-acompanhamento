@@ -1520,3 +1520,46 @@ de uso real e decisão continuar/pivotar antes de
 cliente/repositório real. Sem A2 executada, custo,
 publicação, segredo, dado real ou pessoal, ou mudança
 administrativa nem de configuração Cloudflare; só sintético.
+
+Follow-up do produtor VTX-097, rodada watchdog das 12:35,
+só com sintético: variantes restantes do mesmo mecanismo
+reproduzidas e fechadas no mesmo gerador — esquema de
+analítica/feature-flag, RH, financeiro/ERP, formulário e
+pagamento restante na forma de esquema (`clarity:exemplo`,
+`justworks:exemplo`, `xero:exemplo`, `qualtrics:exemplo`,
+`stone:exemplo` e afins, na lista de palavra comum) e
+entidade restante cirílica, matemática ou de relação
+(`https&Ecy;exemplo`, `https&EE;exemplo`,
+`https&eqsim;exemplo`, `https&erarr;exemplo`), sem
+sobrebloquear rótulo com espaço depois dos dois-pontos
+(`Clarity: Sul`, `Xero: Sul`, `Stone: Sul`), nome sozinho,
+entidade espaçada ou de rótulo (`Nota &Ecy; Sul`,
+`Feed&Ecy;Sul`), versão inclusive com ponto misto e ponto
+final, hora inclusive espaçada, ano, enumeração curta,
+placar, soma de duas partes, atribuição, codificação
+espaçada dos dois lados, espaço codificado virando rótulo
+com espaço nem pontuação de rótulo (regressão sintética
+nova
+`test_followup25_rejeita_esquema_e_entidade_restantes`,
+82 recusadas e 36 legítimas, regra
+espelhada em `gerador/README.md`; suíte
+`test_gerador_projetos` 59/59 local em árvore simulada com
+a biblioteca canônica `backlog_lib` da main do `vtx-core`,
+`py_compile` ok, ruff indisponível local declarado, CI é o
+gate integral na HEAD final exata). Reuso: mesmo gerador,
+fixture sintética `demo-org/*`, biblioteca canônica
+`backlog_lib`, testes `unittest` e workflows existentes;
+nenhuma skill, knowledge, script ou template adicional foi
+necessário e nenhum serviço, dependência ou dado novo
+entrou. Frequência de acesso: o registro canônico é o do
+`vtx-core` (`registro/frequencia-acesso/2026-12.jsonl`, no
+PR de reconciliação VTX-097); este repositório não mantém
+arquivo de frequência próprio, e nenhum registro foi
+fabricado aqui. VTX-097 segue parcial nomeada, não
+concluída, com `em andamento` preservado na reconciliação
+do core. Pendência nomeada inalterada, dono Samuel:
+VTX-094, semana de uso real e decisão continuar/pivotar
+antes de cliente/repositório real. Sem A2, custo,
+publicação, segredo, dado real ou pessoal, ou mudança
+administrativa nem de configuração Cloudflare; só
+sintético.

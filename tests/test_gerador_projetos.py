@@ -3279,5 +3279,66 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+
+    def test_followup25_rejeita_esquema_e_entidade_restantes(self):
+        # Produtor VTX-097, só com sintético: esquema de
+        # analítica/feature-flag, RH, financeiro/ERP, formulário
+        # e pagamento restante e entidade restante cirílica,
+        # matemática ou de relação são a mesma URL/contato
+        # ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "clarity:exemplo", "matomo:exemplo", "plausible:exemplo", "statsig:exemplo",
+            "splitio:exemplo", "vwo:exemplo", "abtasty:exemplo", "convert:exemplo",
+            "kameleoon:exemplo", "growthbook:exemplo", "flagsmith:exemplo", "unleash:exemplo",
+            "configcat:exemplo", "devcycle:exemplo", "eppo:exemplo", "gainsight:exemplo",
+            "userpilot:exemplo", "justworks:exemplo", "zenefits:exemplo", "namely:exemplo",
+            "sesamehr:exemplo", "kenjo:exemplo", "kiwihr:exemplo", "sagehr:exemplo",
+            "xero:exemplo", "quickbooks:exemplo", "freshbooks:exemplo", "waveapps:exemplo",
+            "erpnext:exemplo", "sage:exemplo", "intacct:exemplo", "billdotcom:exemplo",
+            "relay:exemplo", "novo:exemplo", "bluevine:exemplo", "qualtrics:exemplo",
+            "xendit:exemplo", "razorpay:exemplo", "lemonway:exemplo", "checkout:exemplo",
+            "stone:exemplo", "cielo:exemplo", "rede:exemplo", "getnet:exemplo",
+            "safrapay:exemplo", "vindi:exemplo", "iugu:exemplo", "asaas:exemplo",
+            "celcoin:exemplo", "fitbank:exemplo", "https&Ecy;exemplo", "https&ecy;exemplo",
+            "https&EE;exemplo", "https&ee;exemplo", "https&egr;exemplo", "https&ebreve;exemplo",
+            "https&edotseq;exemplo", "https&efDot;exemplo", "https&eg;exemplo", "https&egv;exemplo",
+            "https&egs;exemplo", "https&egsdot;exemplo", "https&elinters;exemplo", "https&els;exemplo",
+            "https&elsdot;exemplo", "https&emptyv;exemplo", "https&epar;exemplo", "https&eparsl;exemplo",
+            "https&eplus;exemplo", "https&epsiv;exemplo", "https&eqcirc;exemplo", "https&eqcolon;exemplo",
+            "https&eqsim;exemplo", "https&eqslantgtr;exemplo", "https&eqslantless;exemplo", "https&erarr;exemplo",
+            "https&erDot;exemplo", "https&esdot;exemplo", "https&esim;exemplo", "https&esime;exemplo",
+            "https&esiml;exemplo", "https&etha;exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, nome sozinho,
+        # entidade espaçada ou de rótulo, versão, hora, ano,
+        # enumeração curta, placar, soma, atribuição,
+        # codificação espaçada, espaço codificado e pontuação
+        # de rótulo seguem legítimos.
+        for apelido in (
+            "Clarity: Sul", "Matomo: Sul", "Justworks: Sul", "Xero: Sul",
+            "Stone: Sul", "Qualtrics: Sul", "Novo: Sul", "Relay: Sul",
+            "Clarity Sul", "Xero Sul", "Nota &Ecy; Sul", "Feed&Ecy;Sul",
+            "Nota &EE; Sul", "Feed&EE;Sul", "Nota &eqsim; Sul", "Feed&eqsim;Sul",
+            "Versão 10 ., 0 ., 0 ., 1", "Versão 10.0.1.", "Hora 12:30:45", "Hora 12 : 30 : 45",
+            "Localhost - - 2026", "Localhost 2026", "Localhost: 2026", "Localhost 12",
+            "Fases 1 2 3 4", "Fase aa ., bb ., cc", "Placar 10-1", "Soma 127 + 1",
+            "Data=2026", "Projeto %40 Sul", "Nota &alpha; Sul", "Cursor&ensp;Sul",
+            "Feed&alpha;Sul", "Feed!Sul", "Arquivo/Sul", "Git+SSH Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 if __name__ == "__main__":
     unittest.main()

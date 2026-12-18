@@ -529,3 +529,25 @@ pontuação de rótulo; a regressão
 `test_followup24_rejeita_esquema_e_entidade_restantes`
 (82 recusadas e 36 legítimas) é
 exclusivamente sintética.
+
+Follow-up do produtor VTX-097 (rodada watchdog das 12:35), só
+com sintético, fechou no mesmo gerador variantes restantes
+do mesmo mecanismo: esquema de analítica/feature-flag, RH,
+financeiro/ERP, formulário e pagamento restante na forma de
+esquema (`clarity:exemplo`, `justworks:exemplo`,
+`xero:exemplo`, `qualtrics:exemplo`, `stone:exemplo` e
+afins, na lista de palavra comum) e entidade restante
+cirílica, matemática ou de relação (`https&Ecy;exemplo`,
+`https&EE;exemplo`, `https&eqsim;exemplo`,
+`https&erarr;exemplo`), sem sobrebloquear rótulo com espaço
+depois dos dois-pontos (`Clarity: Sul`, `Xero: Sul`,
+`Stone: Sul`), nome sozinho, entidade espaçada ou de rótulo
+(`Nota &Ecy; Sul`, `Feed&Ecy;Sul`), versão inclusive com
+ponto misto e ponto final, hora inclusive espaçada, ano,
+enumeração curta, placar, soma de duas partes, atribuição,
+codificação espaçada dos dois lados, espaço codificado
+virando rótulo com espaço nem pontuação de rótulo; a
+regressão
+`test_followup25_rejeita_esquema_e_entidade_restantes`
+(82 recusadas e 36 legítimas) é
+exclusivamente sintética.

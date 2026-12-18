@@ -1081,6 +1081,25 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "benchmarkemail", "mailerlite", "sendfox", "flodesk",
     "convertflow", "optinmonster", "leadpages", "unbounce",
     "instapage", "clickfunnels",
+    # Analítica/feature-flag, RH, financeiro/ERP, formulário e
+    # pagamento restantes também só recusam na forma de esquema
+    # ("clarity:exemplo", "justworks:exemplo",
+    # "xero:exemplo", "qualtrics:exemplo", "stone:exemplo");
+    # rótulo com espaço ("Clarity: Sul", "Xero: Sul",
+    # "Stone: Sul") e nome sozinho seguem legítimos.
+    "clarity", "matomo", "plausible", "statsig",
+    "splitio", "vwo", "abtasty", "convert",
+    "kameleoon", "growthbook", "flagsmith", "unleash",
+    "configcat", "devcycle", "eppo", "gainsight",
+    "userpilot", "justworks", "zenefits", "namely",
+    "sesamehr", "kenjo", "kiwihr", "sagehr",
+    "xero", "quickbooks", "freshbooks", "waveapps",
+    "erpnext", "sage", "intacct", "billdotcom",
+    "relay", "novo", "bluevine", "qualtrics",
+    "xendit", "razorpay", "lemonway", "checkout",
+    "stone", "cielo", "rede", "getnet",
+    "safrapay", "vindi", "iugu", "asaas",
+    "celcoin", "fitbank",
 )
 
 
@@ -1786,6 +1805,20 @@ _ENTIDADES_SEPARADOR = {
     "DifferentialD": "·", "digamma": "·", "disin": "·", "div": "·",
     "divideontimes": "·", "divonx": "·", "DJcy": "·", "djcy": "·",
     "dlcorn": "·", "dlcrop": "·", "DotDot": "·", "doteq": "·",
+    # Entidade restante cirílica, matemática ou de relação
+    # ("https&Ecy;exemplo", "https&EE;exemplo",
+    # "https&eqsim;exemplo", "https&erarr;exemplo") decodifica
+    # como separador na cópia de detecção; espaçada dos dois
+    # lados ("Nota &Ecy; Sul") e pontuação de rótulo colada em
+    # palavra comum ("Feed&Ecy;Sul") seguem legítimas.
+    "Ecy": "·", "ecy": "·", "EE": "·", "ee": "·",
+    "egr": "·", "ebreve": "·", "edotseq": "·", "efDot": "·",
+    "eg": "·", "egv": "·", "egs": "·", "egsdot": "·",
+    "elinters": "·", "els": "·", "elsdot": "·", "emptyv": "·",
+    "epar": "·", "eparsl": "·", "eplus": "·", "epsiv": "·",
+    "eqcirc": "·", "eqcolon": "·", "eqsim": "·", "eqslantgtr": "·",
+    "eqslantless": "·", "erarr": "·", "erDot": "·", "esdot": "·",
+    "esim": "·", "esime": "·", "esiml": "·", "etha": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.
