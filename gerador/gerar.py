@@ -432,18 +432,19 @@ def _validar_apelido(apelido: Any) -> str:
     # ideográfico/meio-largo (U+3002/U+FF61), que o NFKC não converte,
     # vira ponto comum — "cliente。exemplo。com" é o mesmo domínio.
     deteccao = (
-        unicodedata.normalize("NFKC", apelido.replace("\u2100", "@"))
+        unicodedata.normalize("NFKC", apelido.replace("\u2100", "@").replace("\u2101", "@").replace("\u02d9", "."))
         .replace("\u3002", ".")
         .replace("\uff61", ".")
     )
     # Ponto médio/grego/katakana/rúnico/bullet/operador, vírgula
-    # ideográfica/fullwidth (NFKC) e elipse entre letras são o mesmo
+    # ideográfica/fullwidth/árabe/baixa/armênia/invertida, ponto
+    # acima e elipse entre letras são o mesmo
     # separador de domínio ("cliente·exemplo·com"); espaçado
     # ("Aurora · Sul") segue separador legítimo de rótulo. Barras de
     # fração/divisão e contrabarra de operador são a mesma barra.
     deteccao = re.sub(
         r"(?<=[^\W_])[\u00b7\u0387\u2027\u22c5\u30fb\u16eb\u2022"
-        r"\u2219\u3001\u2026\u2025,]"
+        r"\u2219\u3001\u2026\u2025\u060c\u201a\u055d\u2e41\u2e32,]"
         r"(?=[^\W_])",
         ".",
         deteccao,
@@ -461,8 +462,11 @@ def _validar_apelido(apelido: Any) -> str:
         or re.search(r"(?i)\b[a-z][a-z0-9+.-]*\s*:\s*[/\\]", deteccao)
         or deteccao.startswith(("//", "\\\\"))
         or re.search(
-            r"(?i)\S\s*(?:[\[\(\{<]\s*a\s*t\s*[\]\)\}>]"
-            r"|[\[\(\{<]\s*arroba\s*[\]\)\}>]|\barroba\b|\u2100)\s*\S",
+            r"(?i)\S\s*(?:[\[\(\{<\u3010\u27e6\u00ab\u2039]\s*a\s*t"
+            r"\s*[\]\)\}>\u3011\u27e7\u00bb\u203a]"
+            r"|[\[\(\{<\u3010\u27e6\u00ab\u2039]\s*arroba"
+            r"\s*[\]\)\}>\u3011\u27e7\u00bb\u203a]"
+            r"|\barroba\b|\bat\b|\ba\s+t\b|[-_]at[-_]|\u2100)\s*\S",
             deteccao,
         )
     ):
@@ -513,7 +517,7 @@ _HOMOGLIFOS = str.maketrans(
         "\u1d0d": "M", "\u0274": "N", "\u1d0f": "O", "\u1d18": "P",
         "\ua7af": "Q", "\u0280": "R", "\ua731": "S", "\u1d1b": "T",
         "\u1d1c": "U", "\u1d20": "V", "\u1d21": "W", "\u028f": "Y",
-        "\u1d22": "Z",
+        "\u1d22": "Z", "\uab53": "X",
     }
 )
 

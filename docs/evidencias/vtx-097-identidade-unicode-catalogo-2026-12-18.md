@@ -114,3 +114,23 @@ decisão continuar/pivotar antes de cliente/repositório real. Sem A2
 executada, custo, publicação, segredo, dado real ou pessoal, ou
 mudança administrativa; só sintético. Produtor do follow-up não
 revisa nem mescla o próprio PR.
+
+## Correção do revisor corretor independente do PR #29
+
+Sondagem só com sintético na HEAD despachada
+`71ce162c28f00c79d9e8ef0f47b74837de09cbe6` (CI 2/2 verde, 0
+comentários e 0 reviews) reproduziu variantes do mesmo mecanismo:
+domínio com vírgula árabe (U+060C)/baixa (U+201A)/armênia
+(U+055D)/invertida (U+2E41/U+2E32) e ponto acima (U+02D9) entre
+letras, contato ofuscado `at`/`a t`/`-at-`/`_at_`/`℁` (U+2101) e
+`[at]` em colchetes `【】`/`⟦⟧`/`«»`/`‹›` de rótulo único e
+apelido em small caps X (U+AB53) duplicando o comum. Fechadas no
+mesmo gerador pelo revisor, sem sobrebloquear vírgula espaçada
+(`Aurora, Sul`), apelido com versão nem `Projeto Arroba`; regressão
+sintética nova e regra no `gerador/README.md`. Reuso: mesmo gerador,
+fixture sintética, biblioteca canônica `backlog_lib` e workflows
+existentes; nenhum serviço, dependência ou dado novo. Pendência
+nomeada inalterada, dono Samuel: VTX-094, semana de uso real e
+decisão continuar/pivotar antes de cliente/repositório real. Sem A2
+executada, custo, publicação, segredo, dado real ou pessoal, ou
+mudança administrativa; só sintético.
