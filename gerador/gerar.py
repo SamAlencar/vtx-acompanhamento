@@ -262,7 +262,11 @@ def _sanitizar_tarefa(tarefa: Any) -> dict[str, Any]:
     if "depende_de" in resultado:
         dependencias = resultado["depende_de"]
         if not isinstance(dependencias, list) or any(
-            not isinstance(item, str) or not item.strip() for item in dependencias
+            not isinstance(item, str)
+            or not item.strip()
+            or any(c.isspace() for c in item)
+            or _tem_caractere_oculto(item)
+            for item in dependencias
         ):
             raise ErroGeracao(f"depende_de inválido na tarefa {identificador}")
         chaves = [item.casefold() for item in dependencias]
@@ -425,12 +429,16 @@ def _validar_apelido(apelido: Any) -> str:
     minusculo = apelido.casefold()
     if "@" in apelido or "://" in apelido or minusculo.startswith("www."):
         raise ErroGeracao("apelido não pode ser contato nem URL")
-    # Domínio nu ou www espaçado também é contato/URL, não rótulo:
-    # "cliente.exemplo.com" e "www . exemplo . com" não passam.
+    # Domínio nu ou espaçado também é contato/URL, não rótulo:
+    # "cliente.exemplo.com", "cliente . exemplo . com",
+    # "cliente_exemplo.com" e domínio unicode não passam. A cópia
+    # normalizada fecha o espaço ao redor do ponto antes da busca.
+    sem_espaco_ponto = re.sub(r"\s*\.\s*", ".", apelido)
     if re.search(r"(?i)\bwww\s*\.", apelido) or re.search(
-        r"(?i)\b[a-z0-9](?:[a-z0-9-]*[a-z0-9])?"
-        r"(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}\b",
-        apelido,
+        r"(?i)(?<![^\W_])[^\W_](?:[^\W_]|-(?=[^\W_]))*"
+        r"(?:\.[^\W_](?:[^\W_]|-(?=[^\W_]))*)*"
+        r"\.[^\W\d_]{2,}(?![^\W_])",
+        sem_espaco_ponto,
     ):
         raise ErroGeracao("apelido não pode ser contato nem URL")
     for sequencia in re.findall(r"\d[\d\s().-]*\d|\d", apelido):

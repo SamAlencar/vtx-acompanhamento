@@ -42,7 +42,7 @@ do arquivo (data de calendário válida), status válido obrigatório em
 cada entrada e sem id duplicado no dia sem distinguir caixa; link
 simbólico em qualquer componente do caminho, em `backlog/` ou nos
 YAML lidos é recusado mesmo apontando para dentro da raiz/snapshot;
-apelido recusa domínio nu e `www` espaçado; campo curto de
+apelido recusa domínio nu ou espaçado (inclusive com underscore e unicode); campo curto de
 tarefa/fase recusa controle, quebra de linha e invisível (notas
 livres seguem multilinha); duplicidade de id de tarefa/fase e de
 dependência é conferida sem caixa e tarefa não depende de si mesma.
@@ -75,3 +75,17 @@ produtor é registrada no PR de reconciliação do `vtx-core`.
 Dono: Samuel. Sem A2 executada, custo, publicação, segredo, dado
 real ou pessoal de cliente, ou mudança administrativa; só sintético.
 Produtor não revisa nem mescla o próprio PR.
+
+## Correção do revisor independente
+
+Variantes do mesmo mecanismo reproduzidas só com sintético na HEAD do
+produtor e fechadas no mesmo contrato: `depende_de` com espaço ao
+redor ou invisível escapava da auto-dependência e da duplicidade sem
+caixa (o invisível ainda sumia na redação, exportando o duplicado) —
+dependência agora é id sem espaço nem invisível, como os demais ids;
+apelido com domínio espaçado sem `www` (`cliente . exemplo . com`),
+com underscore (`cliente_exemplo.com`) ou unicode passava — a busca
+roda sobre cópia com espaço ao redor do ponto fechado e rótulos
+unicode, sem bloquear apelido legítimo nem versão (`Aurora 2.0`).
+Regressões sintéticas nos mesmos testes; CI integral na HEAD final
+exata é a evidência, com veredito do revisor citando essa HEAD.

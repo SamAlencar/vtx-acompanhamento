@@ -537,7 +537,14 @@ tarefas:
 
     def test_rejeita_apelido_dominio_nu_e_www_espacado(self):
         original = self.manifesto.read_text(encoding="utf-8")
-        for apelido in ("cliente.exemplo.com", "www . exemplo . com"):
+        for apelido in (
+            "cliente.exemplo.com",
+            "www . exemplo . com",
+            "cliente . exemplo . com",
+            "www exemplo . com",
+            "cliente_exemplo.com",
+            "cliente.ex\u00e9mplo.com",
+        ):
             self.manifesto.write_text(original, encoding="utf-8")
             self._mutar_manifesto(
                 lambda m, a=apelido: m["projetos"][0].update(apelido=a)
@@ -572,6 +579,16 @@ tarefas:
             (
                 'projeto: x\nfases: [{id: F1, nome: "Sint\u200betica"}]\n'
                 "tarefas: []\n"
+            ),
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                '  - {id: APP-1, titulo: ok, status: a fazer, '
+                'depende_de: [" app-1 "]}\n'
+            ),
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                "  - {id: APP-1, titulo: ok, status: a fazer, "
+                'depende_de: ["APP-2", "app-2\u200b"]}\n'
             ),
         ):
             projeto.write_text(texto, encoding="utf-8")
