@@ -534,10 +534,12 @@ def _dominio_separador_repetido(texto: str) -> bool:
             categoria = unicodedata.category(caractere)
             if categoria[0] in "LNM" or caractere == "_":
                 atual.append(caractere)
-            elif categoria[0] in "PS":
-                segmentos.append("".join(atual))
-                separadores.append(caractere)
-                atual = []
+            elif separadores and not atual:
+                # Corrida de separadores ("::", "//", "##", "((",
+                # "-:") é um separador só entre os segmentos: sem
+                # colapsar, o segmento vazio entre os glifos
+                # escondia o domínio/contato repetido.
+                separadores[-1] += caractere
             else:
                 segmentos.append("".join(atual))
                 separadores.append(caractere)
@@ -548,9 +550,12 @@ def _dominio_separador_repetido(texto: str) -> bool:
             for indice, separador in enumerate(separadores)
             if segmentos[indice]
             and segmentos[indice + 1]
-            and unicodedata.category(separador)[0] in "PS"
-            and unicodedata.category(separador) not in {"Pd", "Pc"}
-            and separador not in _CONECTORES_ROTULO
+            and any(
+                unicodedata.category(glifo)[0] in "PS"
+                and unicodedata.category(glifo) not in {"Pd", "Pc"}
+                and glifo not in _CONECTORES_ROTULO
+                for glifo in separador
+            )
         ]
         if len(uteis) >= 2:
             final = segmentos[uteis[-1] + 1]
@@ -848,9 +853,20 @@ def _apelidos_confundiveis(um: str, outro: str) -> bool:
         iguais >= 1
         and len(diferentes) <= iguais
         and all(
-            unicodedata.category(a).startswith("L")
-            and unicodedata.category(b).startswith("L")
-            and (_letra_nao_latina(a) or _letra_nao_latina(b))
+            (
+                unicodedata.category(a).startswith("L")
+                and unicodedata.category(b).startswith("L")
+                and (_letra_nao_latina(a) or _letra_nao_latina(b))
+            )
+            # Dígito de outro alfabeto na posição do dígito comum
+            # ("Projeto1" com dígito bengali/árabe) é o mesmo
+            # homóglifo não mapeado; dígito comum diferente
+            # ("Projeto1"/"Projeto2") segue distinto.
+            or (
+                unicodedata.category(a).startswith("N")
+                and unicodedata.category(b).startswith("N")
+                and (not a.isascii() or not b.isascii())
+            )
             for a, b in diferentes
         )
     )

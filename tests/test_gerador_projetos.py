@@ -1363,6 +1363,64 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+    def test_revisor33_rejeita_corrida_de_separador_e_digito_homoglifo(self):
+        # Sondagem limitada do revisor corretor só com sintético:
+        # corrida de separadores ("::", "//", "##", "((", "-:")
+        # escondia o domínio/contato repetido pelo segmento vazio
+        # entre os glifos, e dígito de outro alfabeto duplicava o
+        # apelido comum no mesmo tamanho.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "cliente::exemplo::com", "cliente//exemplo//com",
+            "cliente##exemplo##com", "cliente((exemplo))com",
+            "cliente[[exemplo]]com", "cliente-:exemplo-:com",
+            "cliente:-exemplo:-com",
+            "cliente\u00b7\u00b7exemplo\u00b7\u00b7com",
+            "cliente::exemplo:com", "cliente:exemplo::com",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for base, apelido in (
+            ("Projeto1", "Projeto\u09e7"),
+            ("Projeto1", "Projeto\u0661"),
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, b=base, a=apelido: (
+                    m["projetos"][0].update(apelido=b),
+                    m["projetos"][1].update(apelido=a),
+                )
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: corrida única ou de conector, hora,
+        # símbolo espaçado e dígito comum diferente seguem legítimos.
+        for apelido in (
+            "Aurora::Sul", "C++ Sul", "Aurora ## Sul",
+            "Projeto #1 #2", "Aurora--Sul--Norte",
+            "Aurora__Sul__Norte", "Aurora++Sul++Norte",
+            "Hora 12:30:45", "Aurora (Sul) (Norte)",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._mutar_manifesto(
+            lambda m: (
+                m["projetos"][0].update(apelido="Projeto1"),
+                m["projetos"][1].update(apelido="Projeto2"),
+            )
+        )
+        self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -374,3 +374,32 @@ antes de cliente/repositório real. Sem A2 executada, custo,
 publicação, segredo, dado real ou pessoal, ou mudança administrativa
 nem de configuração Cloudflare; só sintético. Produtor deste
 follow-up não revisa nem mescla o próprio PR.
+
+## Correção do revisor corretor independente (rodada watchdog das 08:05)
+
+Sondagem limitada de variantes do mesmo mecanismo só com sintético
+sobre a HEAD despachada reproduziu escapes e fechou no mesmo gerador:
+corrida de separadores entre segmentos (`cliente::exemplo::com`,
+`//`, `##`, `((`, `[[`, `-:`, `:-` e ponto médio dobrado) escondia o
+domínio/contato repetido pelo segmento vazio entre os glifos — a
+corrida passa a contar como um separador só — e dígito de outro
+alfabeto na posição do dígito comum (`Projeto1` com dígito bengali
+ou árabe-índico) duplicava o apelido comum no mesmo tamanho. Sem
+sobrebloquear corrida única ou de conector (`Aurora::Sul`,
+`Aurora--Sul--Norte`, `Aurora++Sul++Norte`), hora, símbolo espaçado,
+enumeração nem dígito comum diferente (`Projeto1`/`Projeto2`).
+Regressão sintética nova no mesmo arquivo de testes, regra espelhada
+em `gerador/README.md`; sondagem local sintética 10/10 corridas
+recusadas e controles legítimos aceitos, `py_compile` ok, ruff
+indisponível local declarado, CI é o gate integral na HEAD final
+exata. Reuso: mesmo gerador, fixture sintética `demo-org/*`,
+biblioteca canônica `backlog_lib`, testes `unittest` e workflows
+existentes; nenhum serviço, dependência ou dado novo. Frequência de
+acesso: o registro canônico desta execução é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de reconciliação
+VTX-097); este repositório não mantém arquivo de frequência próprio,
+e nenhum registro foi fabricado aqui. Pendência nomeada inalterada,
+dono Samuel: VTX-094, semana de uso real e decisão continuar/pivotar
+antes de cliente/repositório real. Sem A2 executada, custo,
+publicação, segredo, dado real ou pessoal, ou mudança administrativa
+nem de configuração Cloudflare; só sintético.
