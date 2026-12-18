@@ -551,3 +551,26 @@ regressão
 `test_followup25_rejeita_esquema_e_entidade_restantes`
 (82 recusadas e 36 legítimas) é
 exclusivamente sintética.
+
+Correção do revisor VTX-097 (rodada watchdog das 13:05), só
+com sintético, fechou no mesmo gerador variantes restantes
+do mesmo mecanismo: esquema de atendimento/telefonia/
+mensagem, suporte/produto, assinatura, RH/folha e ERP
+restante na forma de esquema (`liveperson:exemplo`,
+`genesys:exemplo`, `docusign:exemplo`, `paychex:exemplo`,
+`dynamics365:exemplo` e afins, na lista de palavra comum) e
+entidade restante cirílica, de forma, matemática ou de
+relação (`https&Fcy;exemplo`,
+`https&FilledSmallSquare;exemplo`, `https&fork;exemplo`,
+`https&frown;exemplo`), sem sobrebloquear rótulo com espaço
+depois dos dois-pontos (`Liveperson: Sul`, `Docusign: Sul`,
+`Paychex: Sul`), nome sozinho, entidade espaçada ou de
+rótulo (`Nota &Fcy; Sul`, `Feed&Fcy;Sul`), versão inclusive
+com ponto misto e ponto final, hora inclusive espaçada,
+ano, enumeração curta, placar, soma de duas partes,
+atribuição, codificação espaçada dos dois lados, espaço
+codificado virando rótulo com espaço nem pontuação de
+rótulo; a regressão
+`test_followup26_rejeita_esquema_e_entidade_restantes`
+(57 recusadas e 36 legítimas) é
+exclusivamente sintética.

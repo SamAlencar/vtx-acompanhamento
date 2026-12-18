@@ -3340,5 +3340,59 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+    def test_followup26_rejeita_esquema_e_entidade_restantes(self):
+        # Revisor VTX-097, só com sintético: esquema de
+        # atendimento/telefonia/mensagem, suporte/produto,
+        # assinatura, RH/folha e ERP restante e entidade
+        # restante cirílica, de forma, matemática ou de
+        # relação são a mesma URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "liveperson:exemplo", "genesys:exemplo", "five9:exemplo", "talkdesk:exemplo",
+            "nextiva:exemplo", "sinch:exemplo", "infobip:exemplo", "kaleyra:exemplo",
+            "gupshup:exemplo", "openphone:exemplo", "justcall:exemplo", "cloudtalk:exemplo",
+            "sakari:exemplo", "textmagic:exemplo", "eztexting:exemplo", "simpletexting:exemplo",
+            "groove:exemplo", "liveagent:exemplo", "reamaze:exemplo", "userlike:exemplo",
+            "helpshift:exemplo", "uservoice:exemplo", "canny:exemplo", "prodpad:exemplo",
+            "airfocus:exemplo", "forethought:exemplo", "docusign:exemplo", "hellosign:exemplo",
+            "pandadoc:exemplo", "signnow:exemplo", "adobesign:exemplo", "dropboxsign:exemplo",
+            "ironclad:exemplo", "contractbook:exemplo", "adp:exemplo", "ukg:exemplo",
+            "paychex:exemplo", "paylocity:exemplo", "ceridian:exemplo", "dayforce:exemplo",
+            "dynamics365:exemplo", "dolibarr:exemplo", "tryton:exemplo", "acumatica:exemplo",
+            "epicor:exemplo", "https&Fcy;exemplo", "https&FilledSmallSquare;exemplo", "https&FilledVerySmallSquare;exemplo",
+            "https&Fouriertrf;exemplo", "https&fallingdotseq;exemplo", "https&fcy;exemplo", "https&fflig;exemplo",
+            "https&fltns;exemplo", "https&fork;exemplo", "https&forkv;exemplo", "https&fpartint;exemplo",
+            "https&frown;exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, nome sozinho,
+        # entidade espaçada ou de rótulo, versão, hora, ano,
+        # enumeração curta, placar, soma, atribuição,
+        # codificação espaçada, espaço codificado e pontuação
+        # de rótulo seguem legítimos.
+        for apelido in (
+            "Liveperson: Sul", "Genesys: Sul", "Talkdesk: Sul", "Sinch: Sul",
+            "Docusign: Sul", "Paychex: Sul", "Dynamics365: Sul", "Groove: Sul",
+            "Liveperson Sul", "Docusign Sul", "Nota &Fcy; Sul", "Feed&Fcy;Sul",
+            "Nota &frown; Sul", "Feed&frown;Sul", "Nota &fork; Sul", "Feed&fork;Sul",
+            "Versão 10 ., 0 ., 0 ., 1", "Versão 10.0.1.", "Hora 12:30:45", "Hora 12 : 30 : 45",
+            "Localhost - - 2026", "Localhost 2026", "Localhost: 2026", "Localhost 12",
+            "Fases 1 2 3 4", "Fase aa ., bb ., cc", "Placar 10-1", "Soma 127 + 1",
+            "Data=2026", "Projeto %40 Sul", "Nota &alpha; Sul", "Cursor&ensp;Sul",
+            "Feed&alpha;Sul", "Feed!Sul", "Arquivo/Sul", "Git+SSH Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 if __name__ == "__main__":
     unittest.main()

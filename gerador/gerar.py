@@ -1100,6 +1100,25 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "stone", "cielo", "rede", "getnet",
     "safrapay", "vindi", "iugu", "asaas",
     "celcoin", "fitbank",
+    # Atendimento/telefonia/mensagem, suporte/produto,
+    # assinatura, RH/folha e ERP restantes também só recusam
+    # na forma de esquema ("liveperson:exemplo",
+    # "genesys:exemplo", "docusign:exemplo",
+    # "paychex:exemplo", "dynamics365:exemplo"); rótulo com
+    # espaço ("Liveperson: Sul", "Docusign: Sul",
+    # "Paychex: Sul") e nome sozinho seguem legítimos.
+    "liveperson", "genesys", "five9", "talkdesk",
+    "nextiva", "sinch", "infobip", "kaleyra",
+    "gupshup", "openphone", "justcall", "cloudtalk",
+    "sakari", "textmagic", "eztexting", "simpletexting",
+    "groove", "liveagent", "reamaze", "userlike",
+    "helpshift", "uservoice", "canny", "prodpad",
+    "airfocus", "forethought", "docusign", "hellosign",
+    "pandadoc", "signnow", "adobesign", "dropboxsign",
+    "ironclad", "contractbook", "adp", "ukg",
+    "paychex", "paylocity", "ceridian", "dayforce",
+    "dynamics365", "dolibarr", "tryton", "acumatica",
+    "epicor",
 )
 
 
@@ -1819,6 +1838,16 @@ _ENTIDADES_SEPARADOR = {
     "eqcirc": "·", "eqcolon": "·", "eqsim": "·", "eqslantgtr": "·",
     "eqslantless": "·", "erarr": "·", "erDot": "·", "esdot": "·",
     "esim": "·", "esime": "·", "esiml": "·", "etha": "·",
+    # Entidade restante cirílica, de forma, matemática ou de
+    # relação ("https&Fcy;exemplo",
+    # "https&FilledSmallSquare;exemplo",
+    # "https&fork;exemplo", "https&frown;exemplo") decodifica
+    # como separador na cópia de detecção; espaçada dos dois
+    # lados ("Nota &Fcy; Sul") e pontuação de rótulo colada em
+    # palavra comum ("Feed&Fcy;Sul") seguem legítimas.
+    "Fcy": "·", "FilledSmallSquare": "·", "FilledVerySmallSquare": "·", "Fouriertrf": "·",
+    "fallingdotseq": "·", "fcy": "·", "fflig": "·", "fltns": "·",
+    "fork": "·", "forkv": "·", "fpartint": "·", "frown": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.
