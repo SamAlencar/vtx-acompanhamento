@@ -957,11 +957,21 @@ tarefas:
                 self._agregar()
         for apelido in (
             "\u0251urora", "\ua4eeurora", "A\u057drora",
-            "Auror\u0251", "H\u0585rizonte", "Hor\u04c0zonte",
+            "Auror\u0251",
         ):
             self.manifesto.write_text(original, encoding="utf-8")
             self._mutar_manifesto(
                 lambda m, a=apelido: m["projetos"][1].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for apelido in ("H\u0585rizonte", "Hor\u04c0zonte"):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: (
+                    m["projetos"][0].update(apelido="Horizonte"),
+                    m["projetos"][1].update(apelido=a),
+                )
             )
             with self.assertRaises(ErroGeracao, msg=repr(apelido)):
                 self._agregar()
