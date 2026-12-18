@@ -1,0 +1,94 @@
+# VTX-097 — identidade unicode e referência exata no catálogo
+
+Data: 2026-12-18
+Base `vtx-core` ao despachar: `e7442da77c26510785c4f0ab4fa1aef4e4e47fc5`
+Base `vtx-acompanhamento`: `175ad37f6d18cc4893e0062f88ee41782bbcc2f5`
+
+## Reverificação
+
+Na `main` atual do `vtx-core`, a VTX-097 está `em andamento`,
+entregável `vtx-acompanhamento/gerador/`, depende da VTX-094, uma
+entrada no mestre, diário de 2026-12-17 com uma entrada
+`em andamento` e ROADMAP listando a tarefa entre as pendentes. Sem PR
+aberto da VTX-097 nos dois repositórios ao despachar. A inclusão
+operacional de projetos de clientes e repositórios reais segue
+bloqueada pela VTX-094 (semana de uso real e decisão
+continuar/pivotar, dono Samuel). VTX-097 segue parcial nomeada, não
+concluída.
+
+## Restante executável entregue
+
+Sondagem adversarial só com sintético reproduziu variantes do mesmo
+mecanismo de identidade fora da HEAD mesclada do PR #27: apelido
+aceitava domínio com ponto unicode ou fullwidth
+(`cliente。exemplo。com`, `cliente．exemplo．com`,
+`cliente․exemplo․com`, `www。exemplo。com`) e contato com arroba
+fullwidth de rótulo único (`contato＠exemplo`); apelido fullwidth
+(`Ａurora`) coexistia com o comum (`Aurora`) porque a chave de
+duplicidade era só NFC; id de tarefa/fase fullwidth ou com homóglifo
+cirílico (`ＡPP-1`, `АPP-1` com А cirílico) escapava da duplicidade
+sem caixa, da auto-dependência e do id duplicado do diário; entrada
+de diário com id em caixa divergente ou desconhecido era ignorada em
+silêncio pela consolidação canônica; status em NFD
+(`conclui\u0301do`) seria coagido para `a fazer` pela biblioteca
+canônica, mascarando `concluído`; e `depende_de` inexistente ou em
+caixa divergente passava como elo quebrado.
+
+Correção no mesmo `gerador/gerar.py`: apelido é conferido numa cópia
+de detecção NFKC com ponto ideográfico/meio-largo (U+3002/U+FF61)
+convertido em ponto comum; duplicidade de apelido em NFKC; id de
+tarefa, fase, dependência e diário é identificador canônico ASCII
+(`^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$`), como código, id local e
+`owner/name` já eram; status fora da grafia canônica é recusado;
+entrada de diário tem de citar id existente no mestre na grafia
+exata; `depende_de` tem de apontar para tarefa existente na grafia
+exata. Sem sobrebloquear apelido com versão (`Aurora 2.0`), apelido
+comum, dependência existente nem status canônico. Regra espelhada em
+`gerador/README.md`.
+
+## Testes
+
+- Uma regressão sintética nova em `tests/test_gerador_projetos.py`
+  cobrindo as recusas acima e os aceites legítimos.
+- Local: suíte `test_gerador_projetos` verde com a biblioteca
+  canônica do `vtx-core`; as tarefas e fases reais da `main` passam
+  na sanitização estrita e o snapshot parcial real (mestre e diários
+  de 2026-12-17/18) passa na validação nova, sem sobrebloqueio.
+- Ruff indisponível local (declarado); o CI do PR é a evidência
+  integral na HEAD exata.
+
+## Frequência de acesso e reuso
+
+Registro do produtor no PR de reconciliação do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`).
+**Reuso:** biblioteca canônica `backlog_lib.carregar()`/`ler_yaml()`,
+allowlist e sanitização existentes do gerador, fixture sintética
+`demo-org/*`, testes `unittest` e workflows existentes. Skills,
+bibliotecas, dependências e serviços novos: nenhum.
+
+## Parcial nomeada
+
+**VTX-094 — uso real por uma semana e decisão continuar/pivotar.**
+Dono: Samuel. Sem A2 executada, custo, publicação, segredo, dado
+real ou pessoal de cliente, ou mudança administrativa; só sintético.
+Produtor não revisa nem mescla o próprio PR.
+
+## Correção do revisor independente
+
+Sondagem do revisor só com sintético na HEAD do produtor reproduziu
+variantes do mesmo mecanismo: domínio com ponto
+médio/grego/katakana/bullet entre letras (`cliente·exemplo·com`),
+contato ofuscado de rótulo único (`contato [at] exemplo`,
+`contato(at)exemplo`, `contato arroba exemplo`), documento em dígito
+circulado/sobrescrito, esquema com uma barra/contrabarra ou
+protocol-relative, apelido com homóglifo cirílico duplicando o comum,
+`fase` de tarefa do snapshot fullwidth/caixa divergente/inexistente e
+arquivo de backlog em grafia divergente (`.yml`, caixa, dígitos
+fullwidth) ignorado em silêncio. Fechadas no mesmo gerador sem
+sobre-bloquear separador espaçado (`Aurora · Sul`), apelido com versão
+nem fase exata; regressão sintética nova do revisor, suíte local
+26/26 com a biblioteca canônica. Ruff indisponível local (declarado);
+o CI do PR é a evidência integral na HEAD final exata. Reuso: mesmo
+gerador, fixture sintética e biblioteca canônica; nenhum serviço,
+dependência ou dado novo. Pendência nomeada inalterada, dono Samuel:
+VTX-094, semana de uso real e decisão continuar/pivotar.

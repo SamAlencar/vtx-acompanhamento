@@ -36,6 +36,22 @@ CHAVES_TAREFA = (
     "tamanho", "depende_de", "responsavel", "notas",
 )
 STATUS_VALIDOS = {"a fazer", "em andamento", "concluído", "aguardando", "cancelado"}
+# Id de tarefa/fase é identificador de máquina (código, apelido, id
+# local e owner/name já são canônicos ASCII): grafia fullwidth ou
+# homóglifo de outro alfabeto (А cirílico por A) criava id visualmente
+# igual ao existente, escapando da duplicidade sem caixa, da
+# auto-dependência e do id duplicado do diário.
+ID_CANONICO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+
+
+def _status_canonico(valor: Any) -> str | None:
+    if not isinstance(valor, str):
+        return None
+    # Grafia exata: status em NFD (acento combinante) não casa com o
+    # conjunto da biblioteca canônica, que o coagiria para "a fazer"
+    # mascarando "concluído" — recusar é o fail-closed.
+    normalizado = valor.strip().lower()
+    return normalizado if normalizado in STATUS_VALIDOS else None
 # Segredo bloqueia, dado pessoal redige. Os padrões espelham os já
 # mesclados em ``gerador/atividade.py`` (VTX-091): cobrem chave de nuvem
 # temporária, chave de API, JWT, Basic/Token, atribuição de
@@ -226,15 +242,8 @@ def _sanitizar_tarefa(tarefa: Any) -> dict[str, Any]:
         raise ErroGeracao("tarefa do backlog deve ser um objeto")
     resultado = {chave: tarefa[chave] for chave in CHAVES_TAREFA if chave in tarefa}
     identificador = _texto_obrigatorio(resultado.get("id"), "tarefa.id")
-    if any(
-        caractere.isspace()
-        or unicodedata.category(caractere) in {"Cc", "Cf", "Cs"}
-        or caractere == "\u034f"
-        or "\ufe00" <= caractere <= "\ufe0f"
-        or "\U000e0100" <= caractere <= "\U000e01ef"
-        for caractere in identificador
-    ):
-        raise ErroGeracao("tarefa.id contém espaço ou caractere de controle")
+    if not ID_CANONICO.fullmatch(identificador):
+        raise ErroGeracao("tarefa.id deve ser identificador canônico")
     _texto_obrigatorio(resultado.get("titulo"), "tarefa.titulo")
     for campo in ("fase", "area", "tamanho", "responsavel", "notas"):
         if campo in resultado and not isinstance(resultado[campo], str):
@@ -252,20 +261,15 @@ def _sanitizar_tarefa(tarefa: Any) -> dict[str, Any]:
         raise ErroGeracao("tarefa.prioridade deve ser inteiro")
     if "status" not in resultado:
         resultado["status"] = "a fazer"
-    elif not isinstance(resultado["status"], str) or (
-        resultado["status"].strip().lower() not in STATUS_VALIDOS
-    ):
+    elif _status_canonico(resultado["status"]) is None:
         # Sem coerção silenciosa: status desconhecido não vira "a fazer".
         raise ErroGeracao(f"status inválido na tarefa {identificador}")
     else:
-        resultado["status"] = resultado["status"].strip().lower()
+        resultado["status"] = _status_canonico(resultado["status"])
     if "depende_de" in resultado:
         dependencias = resultado["depende_de"]
         if not isinstance(dependencias, list) or any(
-            not isinstance(item, str)
-            or not item.strip()
-            or any(c.isspace() for c in item)
-            or _tem_caractere_oculto(item)
+            not isinstance(item, str) or not ID_CANONICO.fullmatch(item)
             for item in dependencias
         ):
             raise ErroGeracao(f"depende_de inválido na tarefa {identificador}")
@@ -301,10 +305,8 @@ def _sanitizar_fases(fases: Any) -> list[dict[str, Any]]:
             raise ErroGeracao("fase do backlog deve ser um objeto")
         identificador = _texto_obrigatorio(fase.get("id"), "fase.id")
         _texto_obrigatorio(fase.get("nome"), "fase.nome")
-        if (
-            any(c.isspace() for c in identificador)
-            or _tem_caractere_oculto(identificador)
-            or _tem_caractere_oculto(fase["nome"])
+        if not ID_CANONICO.fullmatch(identificador) or _tem_caractere_oculto(
+            fase["nome"]
         ):
             raise ErroGeracao("fase contém espaço ou caractere de controle")
         if identificador.casefold() in ids:
@@ -426,31 +428,85 @@ def _validar_apelido(apelido: Any) -> str:
         or _tem_caractere_oculto(apelido)
     ):
         raise ErroGeracao("apelido de projeto inválido")
-    minusculo = apelido.casefold()
-    if "@" in apelido or "://" in apelido or minusculo.startswith("www."):
+    # Cópia de detecção: NFKC fecha fullwidth (＠, ．, ｗｗｗ) e o ponto
+    # ideográfico/meio-largo (U+3002/U+FF61), que o NFKC não converte,
+    # vira ponto comum — "cliente。exemplo。com" é o mesmo domínio.
+    deteccao = (
+        unicodedata.normalize("NFKC", apelido)
+        .replace("\u3002", ".")
+        .replace("\uff61", ".")
+    )
+    # Ponto médio/grego/katakana/rúnico/bullet entre letras é o mesmo
+    # separador de domínio ("cliente·exemplo·com"); espaçado
+    # ("Aurora · Sul") segue separador legítimo de rótulo. Barras de
+    # fração/divisão e contrabarra de operador são a mesma barra.
+    deteccao = re.sub(
+        r"(?<=[^\W_])[\u00b7\u0387\u2027\u22c5\u30fb\u16eb\u2022]"
+        r"(?=[^\W_])",
+        ".",
+        deteccao,
+    ).translate(
+        {0x2044: "/", 0x2215: "/", 0x29F8: "/", 0x29F6: "/", 0x29F5: "\\"}
+    )
+    if (
+        "@" in deteccao
+        or "://" in deteccao
+        or deteccao.casefold().startswith("www.")
+        # Esquema com uma barra/contrabarra ou protocol-relative
+        # ("https:/exemplo", "https:\\exemplo", "//exemplo") e
+        # contato ofuscado de rótulo único ("contato [at] exemplo",
+        # "contato arroba exemplo") são o mesmo contato/URL.
+        or re.search(r"(?i)\b[a-z][a-z0-9+.-]*\s*:\s*[/\\]", deteccao)
+        or deteccao.startswith(("//", "\\\\"))
+        or re.search(
+            r"(?i)\S\s*(?:\[at\]|\(at\)|\barroba\b)\s*\S", deteccao
+        )
+    ):
         raise ErroGeracao("apelido não pode ser contato nem URL")
     # Domínio nu ou espaçado também é contato/URL, não rótulo:
     # "cliente.exemplo.com", "cliente . exemplo . com",
     # "cliente_exemplo.com" e domínio unicode não passam. A cópia
     # normalizada fecha o espaço ao redor do ponto antes da busca.
-    sem_espaco_ponto = re.sub(r"\s*\.\s*", ".", apelido)
-    if re.search(r"(?i)\bwww\s*\.", apelido) or re.search(
+    sem_espaco_ponto = re.sub(r"\s*\.\s*", ".", deteccao)
+    if re.search(r"(?i)\bwww\s*\.", deteccao) or re.search(
         r"(?i)(?<![^\W_])[^\W_](?:[^\W_]|-(?=[^\W_]))*"
         r"(?:\.[^\W_](?:[^\W_]|-(?=[^\W_]))*)*"
         r"\.[^\W\d_]{2,}(?![^\W_])",
         sem_espaco_ponto,
     ):
         raise ErroGeracao("apelido não pode ser contato nem URL")
-    for sequencia in re.findall(r"\d[\d\s().-]*\d|\d", apelido):
+    # Na cópia NFKC: dígito circulado/sobrescrito vira dígito comum,
+    # então documento/telefone nessas grafias conta igual.
+    for sequencia in re.findall(r"\d[\d\s().-]*\d|\d", deteccao):
         if sum(c.isdigit() for c in sequencia) >= 8:
             raise ErroGeracao("apelido não pode conter documento nem telefone")
     _validar_texto(apelido, "projeto.apelido")
     return apelido
 
 
+# Homóglifos cirílicos/gregos de letras latinas: só para a chave de
+# duplicidade — apelido legítimo em outro alfabeto continua aceito,
+# mas "Аurora" (А cirílico) não coexiste com "Aurora".
+_HOMOGLIFOS = str.maketrans(
+    {
+        "\u0410": "A", "\u0430": "a", "\u0412": "B", "\u0415": "E",
+        "\u0435": "e", "\u041a": "K", "\u043a": "k", "\u041c": "M",
+        "\u041d": "H", "\u041e": "O", "\u043e": "o", "\u0420": "P",
+        "\u0440": "p", "\u0421": "C", "\u0441": "c", "\u0422": "T",
+        "\u0442": "t", "\u0425": "X", "\u0445": "x", "\u0443": "y",
+        "\u0391": "A", "\u03b1": "a", "\u0392": "B", "\u0395": "E",
+        "\u0397": "H", "\u0399": "I", "\u039a": "K", "\u039c": "M",
+        "\u039d": "N", "\u039f": "O", "\u03bf": "o", "\u03a1": "P",
+        "\u03c1": "p", "\u03a4": "T", "\u03c4": "t", "\u03a7": "X",
+        "\u03c7": "x", "\u0396": "Z",
+    }
+)
+
+
 def _chave_apelido(apelido: str) -> str:
-    normalizado = unicodedata.normalize("NFC", apelido)
-    return " ".join(normalizado.split()).casefold()
+    # NFKC: "Ａurora" fullwidth é o mesmo apelido que "Aurora".
+    normalizado = unicodedata.normalize("NFKC", apelido)
+    return " ".join(normalizado.translate(_HOMOGLIFOS).split()).casefold()
 
 
 def _validar_nome_repositorio(nome: Any) -> str:
@@ -545,22 +601,64 @@ def _validar_snapshot(backlog: Path, modulo: Any, identificador: str) -> None:
     cru, id duplicado sobrescrevia em silêncio e status desconhecido do
     mestre era coagido para "a fazer" pela biblioteca canônica.
     """
+    # Nome de arquivo em grafia divergente (caixa, .yml, dígitos
+    # fullwidth) seria ignorado em silêncio pelo padrão canônico:
+    # diário/mestre assim não pode fingir que não existe.
+    for arquivo in backlog.iterdir():
+        nome = unicodedata.normalize("NFKC", arquivo.name)
+        if arquivo.name != nome and (
+            nome.casefold() == "projeto.yaml"
+            or re.fullmatch(r"\d{4}-\d{2}-\d{2}\.ya?ml", nome.casefold())
+        ):
+            raise ErroGeracao(
+                "arquivo de backlog em grafia divergente: " + identificador
+            )
+        if arquivo.name.casefold() == "projeto.yaml" and arquivo.name != (
+            "projeto.yaml"
+        ):
+            raise ErroGeracao(
+                "arquivo de backlog em grafia divergente: " + identificador
+            )
+        if re.fullmatch(
+            r"\d{4}-\d{2}-\d{2}\.ya?ml", arquivo.name.casefold()
+        ) and not re.fullmatch(r"\d{4}-\d{2}-\d{2}\.yaml", arquivo.name):
+            raise ErroGeracao(
+                "arquivo de backlog em grafia divergente: " + identificador
+            )
     mestre = _ler_yaml_snapshot(backlog / "projeto.yaml", modulo, identificador)
     if not isinstance(mestre, dict):
         raise ErroGeracao("backlog mestre inválido no snapshot: " + identificador)
-    _sanitizar_fases(mestre.get("fases") if mestre.get("fases") is not None else [])
+    fases = _sanitizar_fases(
+        mestre.get("fases") if mestre.get("fases") is not None else []
+    )
     tarefas = mestre.get("tarefas") if mestre.get("tarefas") is not None else []
     if not isinstance(tarefas, list):
         raise ErroGeracao("tarefas inválidas no snapshot: " + identificador)
     for tarefa in tarefas:
         if not isinstance(tarefa, dict):
             raise ErroGeracao("tarefa malformada no snapshot: " + identificador)
-        if "status" in tarefa and (
-            not isinstance(tarefa["status"], str)
-            or tarefa["status"].strip().lower() not in STATUS_VALIDOS
-        ):
+        if "status" in tarefa and _status_canonico(tarefa["status"]) is None:
             raise ErroGeracao("status inválido no snapshot: " + identificador)
     _sanitizar_tarefas(tarefas)
+    ids_mestre = {tarefa["id"] for tarefa in tarefas}
+    # No snapshot do catálogo a referência tem de casar exatamente:
+    # dependência inexistente ou em caixa divergente viraria elo
+    # quebrado no painel em silêncio. O documento base admite
+    # dependência externa ao recorte, por isso a exigência é daqui.
+    ids_fases = {fase["id"] for fase in fases}
+    for tarefa in tarefas:
+        # Referência de fase também casa exatamente: fullwidth, caixa
+        # divergente ou fase inexistente viraria elo quebrado.
+        if "fase" in tarefa and tarefa["fase"] not in ids_fases:
+            raise ErroGeracao(
+                "fase sem correspondente no snapshot: " + identificador
+            )
+        for dependencia in tarefa.get("depende_de") or []:
+            if dependencia not in ids_mestre:
+                raise ErroGeracao(
+                    "depende_de sem tarefa correspondente no snapshot: "
+                    + identificador
+                )
     for diario in sorted(
         backlog.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].yaml")
     ):
@@ -594,11 +692,11 @@ def _validar_snapshot(backlog: Path, modulo: Any, identificador: str) -> None:
             if (
                 not isinstance(entrada, dict)
                 or not isinstance(entrada.get("id"), str)
-                or not entrada["id"].strip()
-                or any(c.isspace() for c in entrada["id"])
-                or _tem_caractere_oculto(entrada["id"])
-                or not isinstance(entrada.get("status"), str)
-                or entrada["status"].strip().lower() not in STATUS_VALIDOS
+                or not ID_CANONICO.fullmatch(entrada["id"])
+                or _status_canonico(entrada.get("status")) is None
+                # Id fora do mestre (ou em caixa divergente) seria
+                # ignorado em silêncio pela consolidação canônica.
+                or entrada["id"] not in ids_mestre
                 or entrada["id"].casefold() in vistos
             ):
                 raise ErroGeracao("diário malformado no snapshot: " + identificador)
@@ -691,7 +789,7 @@ def agregar_repositorios(
                 raise ErroGeracao("caminho local escapa da raiz de repositórios") from erro
             # Duplicidade também sem caixa/normalização: em sistema de
             # arquivos que ignora caixa, grafias distintas são a mesma pasta.
-            chave_caminho = unicodedata.normalize("NFC", str(pasta)).casefold()
+            chave_caminho = unicodedata.normalize("NFKC", str(pasta)).casefold()
             if pasta in caminhos or chave_caminho in caminhos_chaves:
                 raise ErroGeracao("caminho local de repositório duplicado")
             backlog_dir = pasta / "backlog"
