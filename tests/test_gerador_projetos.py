@@ -489,6 +489,114 @@ tarefas:
                 self._agregar()
         self.manifesto.write_text(manifesto, encoding="utf-8")
 
+    def test_rejeita_diario_que_mascara_status_e_data_divergente(self):
+        # Status ausente/inválido no diário sobrescrevia o mestre e era
+        # coagido para "a fazer"; data divergente do nome do arquivo
+        # mudava a precedência; duplicado no dia fazia o último vencer.
+        diario = self.repos / "aurora-app/backlog/2026-12-17.yaml"
+        for texto in (
+            'data: "2026-12-17"\ntarefas:\n  - {id: APP-1, status: feito}\n',
+            'data: "2026-12-17"\ntarefas:\n  - {id: APP-1}\n',
+            'data: "2026-12-17"\ntarefas:\n  - {id: APP-1, status: null}\n',
+            'data: "2020-01-01"\ntarefas:\n  - {id: APP-1, status: a fazer}\n',
+            'tarefas:\n  - {id: APP-1, status: a fazer}\n',
+            (
+                'data: "2026-12-17"\ntarefas:\n'
+                "  - {id: APP-1, status: concluído}\n"
+                "  - {id: app-1, status: a fazer}\n"
+            ),
+        ):
+            diario.write_text(texto, encoding="utf-8")
+            with self.assertRaises(ErroGeracao, msg=texto):
+                self._agregar()
+        diario.unlink()
+        self._agregar()
+
+    def test_rejeita_symlink_interno_caminho_backlog_e_diario(self):
+        # Link interno atribuiria outro snapshot ao repositório
+        # declarado ou duplicaria o dia do diário.
+        try:
+            (self.repos / "atalho").symlink_to(
+                self.repos / "horizonte-painel", target_is_directory=True
+            )
+        except (OSError, NotImplementedError):
+            self.skipTest("symlink indisponível neste ambiente")
+        original = self.manifesto.read_text(encoding="utf-8")
+        self._mutar_manifesto(
+            lambda m: m["projetos"][0]["repositorios"][0].update(caminho="atalho")
+        )
+        with self.assertRaises(ErroGeracao):
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        backlog = self.repos / "aurora-app/backlog"
+        (backlog / "2026-12-17.yaml").symlink_to(backlog / "2026-12-16.yaml")
+        with self.assertRaises(ErroGeracao):
+            self._agregar()
+        (backlog / "2026-12-17.yaml").unlink()
+        self._agregar()
+
+    def test_rejeita_apelido_dominio_nu_e_www_espacado(self):
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "cliente.exemplo.com",
+            "www . exemplo . com",
+            "cliente . exemplo . com",
+            "www exemplo . com",
+            "cliente_exemplo.com",
+            "cliente.ex\u00e9mplo.com",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=apelido):
+                self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+    def test_rejeita_controle_em_campo_curto_e_duplicidade_sem_caixa(self):
+        projeto = self.repos / "aurora-app/backlog/projeto.yaml"
+        original = projeto.read_text(encoding="utf-8")
+        for texto in (
+            (
+                "projeto: x\nfases: []\ntarefas:\n  - id: APP-1\n"
+                '    titulo: "ok\\nFAKE: concluído"\n    status: a fazer\n'
+            ),
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                '  - {id: APP-1, titulo: "ok\u202eodazilaer", status: a fazer}\n'
+            ),
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                "  - {id: APP-1, titulo: um, status: a fazer}\n"
+                "  - {id: app-1, titulo: dois, status: a fazer}\n"
+            ),
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                "  - {id: APP-1, titulo: ok, status: a fazer, "
+                "depende_de: [app-1]}\n"
+            ),
+            (
+                'projeto: x\nfases: [{id: F1, nome: "Sint\u200betica"}]\n'
+                "tarefas: []\n"
+            ),
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                '  - {id: APP-1, titulo: ok, status: a fazer, '
+                'depende_de: [" app-1 "]}\n'
+            ),
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                "  - {id: APP-1, titulo: ok, status: a fazer, "
+                'depende_de: ["APP-2", "app-2\u200b"]}\n'
+            ),
+        ):
+            projeto.write_text(texto, encoding="utf-8")
+            with self.assertRaises(ErroGeracao, msg=texto[:40]):
+                self._agregar()
+        projeto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 
 if __name__ == "__main__":
     unittest.main()
