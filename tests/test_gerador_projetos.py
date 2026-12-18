@@ -1663,5 +1663,42 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+
+    def test_followup8_rejeita_esquemas_acesso_remoto_vcs_e_proxy(self):
+        # Variantes restantes do mesmo mecanismo, só com apelidos
+        # sintéticos: protocolos de acesso remoto, proxy e VCS podem
+        # aparecer como URI sem barra; rótulos comuns com espaço após
+        # dois-pontos ou sem dois-pontos continuam legítimos.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "vnc:exemplo", "rdp:exemplo", "telnet:exemplo",
+            "rlogin:exemplo", "rsh:exemplo", "socks:exemplo",
+            "socks4:exemplo", "socks5:exemplo", "svn:exemplo",
+            "svn+ssh:exemplo", "hg:exemplo", "hg+ssh:exemplo",
+            "cvs:exemplo", "rsync:exemplo", "bzr:exemplo",
+            "fossil:exemplo", "perforce:exemplo", "p4:exemplo",
+            "git+ssh:exemplo", "git+https:exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for apelido in (
+            "VNC: Sala", "RDP: Sala", "Telnet: Sala",
+            "SVN: Projeto", "HG: Projeto", "CVS: Projeto",
+            "RSync: pasta", "Proxy: Sala", "Git+SSH Sul",
+            "Perforce Sul", "P4: Sala", "Fossil: Projeto",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
 if __name__ == "__main__":
     unittest.main()
