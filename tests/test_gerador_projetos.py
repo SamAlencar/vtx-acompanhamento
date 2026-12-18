@@ -2855,5 +2855,145 @@ tarefas:
         self._agregar()
 
 
+    def test_followup19_rejeita_esquema_entidade_e_mac_misto(self):
+        # Follow-up pós-PR #42, só com sintético: esquema de RH,
+        # pagamento, comércio, observabilidade, IA, conteúdo,
+        # correio, agendamento/formulário e construtor restante,
+        # entidade de fração ou letra latina estendida restante
+        # e MAC com pontuação mista colada entre espaços são a
+        # mesma URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "personio:exemplo", "factorial:exemplo", "hibob:exemplo", "lattice:exemplo",
+            "cultureamp:exemplo", "bonusly:exemplo", "adyen:exemplo", "klarna:exemplo",
+            "affirm:exemplo", "afterpay:exemplo", "dlocal:exemplo", "ebanx:exemplo",
+            "pagseguro:exemplo", "mercadopago:exemplo", "picpay:exemplo", "prestashop:exemplo",
+            "opencart:exemplo", "ecwid:exemplo", "gumroad:exemplo", "paddle:exemplo",
+            "chargebee:exemplo", "recurly:exemplo", "honeycomb:exemplo", "dynatrace:exemplo",
+            "appdynamics:exemplo", "instana:exemplo", "sumologic:exemplo", "rollbar:exemplo",
+            "bugsnag:exemplo", "airbrake:exemplo", "raygun:exemplo", "grok:exemplo",
+            "deepseek:exemplo", "qwen:exemplo", "midjourney:exemplo", "runway:exemplo",
+            "elevenlabs:exemplo", "suno:exemplo", "wordpress:exemplo", "substack:exemplo",
+            "medium:exemplo", "beehiiv:exemplo", "mailchimp:exemplo", "sendgrid:exemplo",
+            "postmark:exemplo", "resend:exemplo", "thunderbird:exemplo", "emclient:exemplo",
+            "hey:exemplo", "canarymail:exemplo", "calendly:exemplo", "doodle:exemplo",
+            "typeform:exemplo", "surveymonkey:exemplo", "jotform:exemplo", "adalo:exemplo",
+            "thunkable:exemplo", "flutterflow:exemplo", "draftbit:exemplo", "weweb:exemplo",
+            "plasmic:exemplo", "builderio:exemplo", "locofy:exemplo", "https&frac18;exemplo",
+            "https&frac38;exemplo", "https&frac58;exemplo", "https&frac78;exemplo", "https&Abreve;exemplo",
+            "https&abreve;exemplo", "https&Amacr;exemplo", "https&amacr;exemplo", "https&Aogon;exemplo",
+            "https&aogon;exemplo", "https&Cacute;exemplo", "https&cacute;exemplo", "https&Ccaron;exemplo",
+            "https&ccaron;exemplo", "https&Cdot;exemplo", "https&cdot;exemplo", "https&Dcaron;exemplo",
+            "https&dcaron;exemplo", "https&Dstrok;exemplo", "https&dstrok;exemplo", "https&Ecaron;exemplo",
+            "https&ecaron;exemplo", "https&Edot;exemplo", "https&edot;exemplo", "https&Emacr;exemplo",
+            "https&emacr;exemplo", "https&Eogon;exemplo", "https&eogon;exemplo", "https&Gbreve;exemplo",
+            "https&gbreve;exemplo", "https&Gcedil;exemplo", "https&Gcirc;exemplo", "https&gcirc;exemplo",
+            "https&Gdot;exemplo", "https&gdot;exemplo", "https&Hcirc;exemplo", "https&hcirc;exemplo",
+            "https&Hstrok;exemplo", "https&hstrok;exemplo", "https&IJlig;exemplo", "https&ijlig;exemplo",
+            "https&Idot;exemplo", "https&Itilde;exemplo", "https&itilde;exemplo", "https&Jcirc;exemplo",
+            "https&jcirc;exemplo", "https&Kcedil;exemplo", "https&kcedil;exemplo", "https&Lacute;exemplo",
+            "https&lacute;exemplo", "https&Lcaron;exemplo", "https&lcaron;exemplo", "https&Lcedil;exemplo",
+            "https&lcedil;exemplo", "https&Lmidot;exemplo", "https&lmidot;exemplo", "https&Lstrok;exemplo",
+            "https&lstrok;exemplo", "https&Nacute;exemplo", "https&nacute;exemplo", "https&Ncaron;exemplo",
+            "https&ncaron;exemplo", "https&Ncedil;exemplo", "https&ncedil;exemplo", "https&Omacr;exemplo",
+            "https&omacr;exemplo", "https&Odblac;exemplo", "https&odblac;exemplo", "https&Racute;exemplo",
+            "https&racute;exemplo", "https&Rcaron;exemplo", "https&rcaron;exemplo", "https&Rcedil;exemplo",
+            "https&rcedil;exemplo", "https&Sacute;exemplo", "https&sacute;exemplo", "https&Scirc;exemplo",
+            "https&scirc;exemplo", "https&Scedil;exemplo", "https&scedil;exemplo", "https&Tcaron;exemplo",
+            "https&tcaron;exemplo", "https&Tcedil;exemplo", "https&tcedil;exemplo", "https&Tstrok;exemplo",
+            "https&tstrok;exemplo", "https&Ubreve;exemplo", "https&ubreve;exemplo", "https&Uring;exemplo",
+            "https&uring;exemplo", "https&Utilde;exemplo", "https&utilde;exemplo", "https&Zacute;exemplo",
+            "https&zacute;exemplo", "https&Zcaron;exemplo", "https&zcaron;exemplo", "https&Zdot;exemplo",
+            "https&zdot;exemplo", "https&ENG;exemplo", "https&eng;exemplo", "aa ., bb ., cc ., dd ., ee ., ff",
+            "aa ,. bb ,. cc ,. dd ,. ee ,. ff", "aa .,. bb .,. cc .,. dd .,. ee .,. ff", "aa -., bb -., cc -., dd -., ee -., ff", "aa ;. bb ;. cc ;. dd ;. ee ;. ff",
+            "aa :. bb :. cc :. dd :. ee :. ff", "aa |. bb |. cc |. dd |. ee |. ff", "aa /. bb /. cc /. dd /. ee /. ff", "aabb ., ccdd ., eeff",
+            "aabb ,. ccdd ,. eeff", "aabb .,. ccdd .,. eeff", "aabb -., ccdd -., eeff",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, nome sozinho,
+        # entidade espaçada ou de rótulo, versão inclusive com
+        # ponto misto e ponto final, hora inclusive espaçada,
+        # ano espaçado, enumeração curta, placar, soma de duas
+        # partes, atribuição, codificação espaçada dos dois
+        # lados, espaço codificado virando rótulo com espaço e
+        # pontuação de rótulo seguem legítimos.
+        for apelido in (
+            "Personio: Sul", "Adyen: Sul", "Klarna: Sul", "Wordpress: Sul",
+            "Substack: Sul", "Medium: Sul", "Hey: Sul", "Grok: Sul",
+            "Runway: Sul", "Paddle: Sul", "Calendly: Sul", "Typeform: Sul",
+            "Personio Sul", "Wordpress Sul", "Nota &frac18; Sul", "Feed&frac18;Sul",
+            "Nota &Abreve; Sul", "Feed&Abreve;Sul", "Nota &IJlig; Sul", "Feed&IJlig;Sul",
+            "Versão 10 ., 0 ., 0 ., 1", "Versão 10-.0-.0-.1", "Versão 10 -. 0 -. 0 -. 1", "Versão 10.0.1.",
+            "Fases 1 ., 2 ., 3 ., 4", "Placar 10-.1", "Placar 10-1", "Soma 127-.1",
+            "Soma 127 + 1", "Hora 12 ., 30 ., 45", "Hora 12:30:45", "Hora 12 : 30 : 45",
+            "Fase aa ., bb ., cc", "Fase aabb ., ccdd", "Fase aa bb-cc", "Localhost - - 2026",
+            "Localhost . . 2026", "Localhost 2026", "Localhost: 2026", "Localhost 12",
+            "Fases 1 2 3 4", "Data=2026", "Projeto %40 Sul", "Nota &alpha; Sul",
+            "Cursor&ensp;Sul", "Feed&alpha;Sul", "Feed!Sul", "Arquivo/Sul",
+            "Git+SSH Sul", "Enumeração 127, 0, 0, 1", "127 1", "10 0 1",
+            "192 168 1", "Square: Sul", "Front: Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
+    def test_followup20_rejeita_esquema_e_entidade_restantes(self):
+        # Correção do revisor no PR #43, só com sintético:
+        # esquema de RH/contratação, conteúdo, atendimento,
+        # agendamento/formulário e construtor interno restante
+        # e entidade restante de fração ou letra latina
+        # estendida são a mesma URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "remote:exemplo", "convertkit:exemplo", "livechat:exemplo", "savvycal:exemplo",
+            "acuity:exemplo", "setmore:exemplo", "simplybook:exemplo", "googleforms:exemplo",
+            "paperform:exemplo", "cognitoforms:exemplo", "appsheet:exemplo", "retool:exemplo",
+            "appsmith:exemplo", "budibase:exemplo", "https&frac13;exemplo", "https&frac23;exemplo",
+            "https&frac15;exemplo", "https&frac25;exemplo", "https&frac35;exemplo", "https&frac45;exemplo",
+            "https&frac16;exemplo", "https&frac56;exemplo", "https&Imacr;exemplo", "https&imacr;exemplo",
+            "https&Iogon;exemplo", "https&iogon;exemplo", "https&napos;exemplo", "https&Umacr;exemplo",
+            "https&umacr;exemplo", "https&Udblac;exemplo", "https&udblac;exemplo", "https&Uogon;exemplo",
+            "https&uogon;exemplo", "https&Ycirc;exemplo", "https&ycirc;exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, nome sozinho,
+        # entidade espaçada ou de rótulo, versão, hora, ano,
+        # enumeração curta, placar, soma, atribuição,
+        # codificação espaçada, espaço codificado e pontuação
+        # de rótulo seguem legítimos.
+        for apelido in (
+            "Remote: Sul", "Convertkit: Sul", "Livechat: Sul", "Savvycal: Sul",
+            "Retool: Sul", "Budibase: Sul", "Remote Sul", "Retool Sul",
+            "Nota &frac13; Sul", "Feed&frac13;Sul", "Nota &Imacr; Sul", "Feed&Imacr;Sul",
+            "Versão 10 ., 0 ., 0 ., 1", "Versão 10.0.1.", "Hora 12:30:45", "Hora 12 : 30 : 45",
+            "Localhost - - 2026", "Localhost 2026", "Localhost: 2026", "Localhost 12",
+            "Fases 1 2 3 4", "Fase aa ., bb ., cc", "Placar 10-1", "Soma 127 + 1",
+            "Data=2026", "Projeto %40 Sul", "Nota &alpha; Sul", "Cursor&ensp;Sul",
+            "Feed&alpha;Sul", "Feed!Sul", "Arquivo/Sul", "Git+SSH Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -959,6 +959,41 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "powerapps", "sharepoint", "outlook", "gmail",
     "yahoo", "icloudmail", "proton", "tuta",
     "freshworks", "front",
+    # RH, pagamento, comércio, observabilidade, IA, conteúdo,
+    # correio, agendamento/formulário e construtor restantes
+    # também só recusam na forma de esquema
+    # ("personio:exemplo", "adyen:exemplo",
+    # "wordpress:exemplo", "grok:exemplo", "hey:exemplo");
+    # rótulo com espaço ("Personio: Sul", "Adyen: Sul",
+    # "Wordpress: Sul", "Hey: Sul") e nome sozinho seguem
+    # legítimos.
+    "personio", "factorial", "hibob", "lattice",
+    "cultureamp", "bonusly", "adyen", "klarna",
+    "affirm", "afterpay", "dlocal", "ebanx",
+    "pagseguro", "mercadopago", "picpay", "prestashop",
+    "opencart", "ecwid", "gumroad", "paddle",
+    "chargebee", "recurly", "honeycomb", "dynatrace",
+    "appdynamics", "instana", "sumologic", "rollbar",
+    "bugsnag", "airbrake", "raygun", "grok",
+    "deepseek", "qwen", "midjourney", "runway",
+    "elevenlabs", "suno", "wordpress", "substack",
+    "medium", "beehiiv", "mailchimp", "sendgrid",
+    "postmark", "resend", "thunderbird", "emclient",
+    "hey", "canarymail", "calendly", "doodle",
+    "typeform", "surveymonkey", "jotform", "adalo",
+    "thunkable", "flutterflow", "draftbit", "weweb",
+    "plasmic", "builderio", "locofy",
+    # RH/contratação, conteúdo, atendimento, agendamento/
+    # formulário e construtor interno restantes também só
+    # recusam na forma de esquema ("remote:exemplo",
+    # "convertkit:exemplo", "livechat:exemplo",
+    # "savvycal:exemplo", "retool:exemplo"); rótulo com espaço
+    # ("Remote: Sul", "Retool: Sul") e nome sozinho seguem
+    # legítimos.
+    "remote", "convertkit", "livechat", "savvycal",
+    "acuity", "setmore", "simplybook", "googleforms",
+    "paperform", "cognitoforms", "appsheet", "retool",
+    "appsmith", "budibase",
 )
 
 
@@ -1197,6 +1232,16 @@ _RE_MAC = re.compile(
     r"|(?<![\w:-])(?:[0-9a-f]{4} [.,;|/\\*~!=<>?#$%^&()\[\]{}'\"`+:-] ){2}"
     r"[0-9a-f]{4}(?![\w:-])"
     r"|(?<![\w:-])(?:[0-9a-f]{4}(?: [.,;|/\\*~!=<>?#$%^&()\[\]{}'\"`+:-]){2,} ){2}"
+    r"[0-9a-f]{4}(?![\w:-])"
+    # Mesmo endereço com pontuação mista colada entre espaços
+    # ("aa ., bb ., cc ., dd ., ee ., ff",
+    # "aa .,. bb .,. cc .,. dd .,. ee .,. ff",
+    # "aabb ., ccdd ., eeff"); enumeração curta
+    # ("Fase aa ., bb ., cc", "Fase aabb ., ccdd") e hora
+    # ("Hora 12 ., 30 ., 45") seguem legítimas.
+    r"|(?<![\w:-])(?:[0-9a-f]{2} [.,;|/\\*~!=<>?#$%^&()\[\]{}'\"`+:-]{2,} ){5,7}"
+    r"[0-9a-f]{2}(?![\w:-])"
+    r"|(?<![\w:-])(?:[0-9a-f]{4} [.,;|/\\*~!=<>?#$%^&()\[\]{}'\"`+:-]{2,} ){2}"
     r"[0-9a-f]{4}(?![\w:-])"
 )
 # IPv4 restante do mesmo mecanismo: octeto hexadecimal ou
@@ -1511,6 +1556,50 @@ _ENTIDADES_SEPARADOR = {
     "otilde": "·", "Ugrave": "·", "ugrave": "·", "Uacute": "·",
     "uacute": "·", "Ucirc": "·", "ucirc": "·", "Uuml": "·",
     "uuml": "·", "Yacute": "·", "yacute": "·",
+    # Entidade restante de fração ou letra latina estendida
+    # ("https&frac18;exemplo", "https&Abreve;exemplo",
+    # "https&IJlig;exemplo") decodifica como separador na
+    # cópia de detecção; espaçada dos dois lados
+    # ("Nota &frac18; Sul", "Nota &Abreve; Sul") e pontuação
+    # de rótulo colada em palavra comum ("Feed&frac18;Sul",
+    # "Feed&Abreve;Sul") seguem legítimas.
+    "frac18": "·", "frac38": "·", "frac58": "·", "frac78": "·",
+    "Abreve": "·", "abreve": "·", "Amacr": "·", "amacr": "·",
+    "Aogon": "·", "aogon": "·", "Cacute": "·", "cacute": "·",
+    "Ccaron": "·", "ccaron": "·", "Cdot": "·", "cdot": "·",
+    "Dcaron": "·", "dcaron": "·", "Dstrok": "·", "dstrok": "·",
+    "Ecaron": "·", "ecaron": "·", "Edot": "·", "edot": "·",
+    "Emacr": "·", "emacr": "·", "Eogon": "·", "eogon": "·",
+    "Gbreve": "·", "gbreve": "·", "Gcedil": "·", "Gcirc": "·",
+    "gcirc": "·", "Gdot": "·", "gdot": "·", "Hcirc": "·",
+    "hcirc": "·", "Hstrok": "·", "hstrok": "·", "IJlig": "·",
+    "ijlig": "·", "Idot": "·", "Itilde": "·", "itilde": "·",
+    "Jcirc": "·", "jcirc": "·", "Kcedil": "·", "kcedil": "·",
+    "Lacute": "·", "lacute": "·", "Lcaron": "·", "lcaron": "·",
+    "Lcedil": "·", "lcedil": "·", "Lmidot": "·", "lmidot": "·",
+    "Lstrok": "·", "lstrok": "·", "Nacute": "·", "nacute": "·",
+    "Ncaron": "·", "ncaron": "·", "Ncedil": "·", "ncedil": "·",
+    "Omacr": "·", "omacr": "·", "Odblac": "·", "odblac": "·",
+    "Racute": "·", "racute": "·", "Rcaron": "·", "rcaron": "·",
+    "Rcedil": "·", "rcedil": "·", "Sacute": "·", "sacute": "·",
+    "Scirc": "·", "scirc": "·", "Scedil": "·", "scedil": "·",
+    "Tcaron": "·", "tcaron": "·", "Tcedil": "·", "tcedil": "·",
+    "Tstrok": "·", "tstrok": "·", "Ubreve": "·", "ubreve": "·",
+    "Uring": "·", "uring": "·", "Utilde": "·", "utilde": "·",
+    "Zacute": "·", "zacute": "·", "Zcaron": "·", "zcaron": "·",
+    "Zdot": "·", "zdot": "·", "ENG": "·", "eng": "·",
+    # Entidade restante de fração ou letra latina estendida
+    # ("https&frac13;exemplo", "https&Imacr;exemplo",
+    # "https&napos;exemplo") decodifica como separador na
+    # cópia de detecção; espaçada dos dois lados
+    # ("Nota &frac13; Sul") e pontuação de rótulo colada em
+    # palavra comum ("Feed&frac13;Sul") seguem legítimas.
+    "frac13": "·", "frac23": "·", "frac15": "·", "frac25": "·",
+    "frac35": "·", "frac45": "·", "frac16": "·", "frac56": "·",
+    "Imacr": "·", "imacr": "·", "Iogon": "·", "iogon": "·",
+    "napos": "·", "Umacr": "·", "umacr": "·", "Udblac": "·",
+    "udblac": "·", "Uogon": "·", "uogon": "·", "Ycirc": "·",
+    "ycirc": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.
