@@ -597,6 +597,115 @@ tarefas:
         projeto.write_text(original, encoding="utf-8")
         self._agregar()
 
+    def test_rejeita_identidade_unicode_fullwidth_e_homoglifo(self):
+        # Domínio com ponto unicode/fullwidth e contato com ＠ passavam
+        # como apelido; apelido fullwidth duplicava o comum; id de
+        # tarefa/fase/dependência/diário fullwidth ou com homóglifo
+        # cirílico escapava da duplicidade e da auto-dependência.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "cliente\u3002exemplo\u3002com",
+            "cliente\uff0eexemplo\uff0ecom",
+            "cliente\u2024exemplo\u2024com",
+            "www\u3002exemplo\u3002com",
+            "contato\uff20exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._mutar_manifesto(
+            lambda m: m["projetos"][1].update(apelido="\uff21urora")
+        )
+        with self.assertRaises(ErroGeracao):
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        projeto = self.repos / "aurora-app/backlog/projeto.yaml"
+        original_projeto = projeto.read_text(encoding="utf-8")
+        for texto in (
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                "  - {id: APP-1, titulo: um, status: a fazer}\n"
+                "  - {id: \uff21PP-1, titulo: dois, status: a fazer}\n"
+            ),
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                "  - {id: \u0410PP-1, titulo: ok, status: a fazer}\n"
+            ),
+            (
+                "projeto: x\nfases: [{id: \uff26" + "1, nome: Sintética}]\n"
+                "tarefas: []\n"
+            ),
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                "  - {id: APP-1, titulo: ok, status: a fazer, "
+                "depende_de: [\uff21PP-1]}\n"
+            ),
+        ):
+            projeto.write_text(texto, encoding="utf-8")
+            with self.assertRaises(ErroGeracao, msg=repr(texto[:40])):
+                self._agregar()
+        diario = self.repos / "aurora-app/backlog/2026-12-17.yaml"
+        diario.write_text(
+            'data: "2026-12-17"\ntarefas:\n'
+            "  - {id: \uff21PP-1, status: concluído}\n",
+            encoding="utf-8",
+        )
+        projeto.write_text(original_projeto, encoding="utf-8")
+        with self.assertRaises(ErroGeracao):
+            self._agregar()
+        diario.unlink()
+        # Diário com id em caixa divergente/desconhecido e status em
+        # NFD seriam ignorados/coagidos em silêncio pela biblioteca.
+        for texto_diario in (
+            'data: "2026-12-17"\ntarefas:\n'
+            "  - {id: app-1, status: concluído}\n",
+            'data: "2026-12-17"\ntarefas:\n'
+            "  - {id: APP-99, status: concluído}\n",
+            'data: "2026-12-17"\ntarefas:\n'
+            "  - {id: APP-1, status: conclui\u0301do}\n",
+        ):
+            diario.write_text(texto_diario, encoding="utf-8")
+            with self.assertRaises(ErroGeracao, msg=repr(texto_diario)):
+                self._agregar()
+        diario.unlink()
+        for texto in (
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                "  - {id: APP-1, titulo: ok, status: a fazer, "
+                "depende_de: [APP-99]}\n"
+            ),
+            (
+                "projeto: x\nfases: []\ntarefas:\n"
+                "  - {id: APP-1, titulo: ok, status: a fazer, "
+                "depende_de: [app-2]}\n"
+                "  - {id: APP-2, titulo: outra, status: a fazer}\n"
+            ),
+        ):
+            projeto.write_text(texto, encoding="utf-8")
+            with self.assertRaises(ErroGeracao, msg=repr(texto[:40])):
+                self._agregar()
+        # Sem sobrebloqueio: apelido com versão passa.
+        self._mutar_manifesto(
+            lambda m: m["projetos"][0].update(apelido="Aurora 2.0")
+        )
+        projeto.write_text(
+            "projeto: x\nfases: []\ntarefas:\n"
+            "  - {id: APP-1, titulo: ok, status: concluído, "
+            "depende_de: [APP-2]}\n"
+            "  - {id: APP-2, titulo: outra, status: a fazer}\n",
+            encoding="utf-8",
+        )
+        doc = self._agregar()
+        tarefa = doc["projetos"][0]["repositorios"][0]["tarefas"][0]
+        self.assertEqual(tarefa["status"], "concluído")
+        projeto.write_text(original_projeto, encoding="utf-8")
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 
 if __name__ == "__main__":
     unittest.main()

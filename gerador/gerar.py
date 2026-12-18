@@ -36,6 +36,22 @@ CHAVES_TAREFA = (
     "tamanho", "depende_de", "responsavel", "notas",
 )
 STATUS_VALIDOS = {"a fazer", "em andamento", "concluído", "aguardando", "cancelado"}
+# Id de tarefa/fase é identificador de máquina (código, apelido, id
+# local e owner/name já são canônicos ASCII): grafia fullwidth ou
+# homóglifo de outro alfabeto (А cirílico por A) criava id visualmente
+# igual ao existente, escapando da duplicidade sem caixa, da
+# auto-dependência e do id duplicado do diário.
+ID_CANONICO = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+
+
+def _status_canonico(valor: Any) -> str | None:
+    if not isinstance(valor, str):
+        return None
+    # Grafia exata: status em NFD (acento combinante) não casa com o
+    # conjunto da biblioteca canônica, que o coagiria para "a fazer"
+    # mascarando "concluído" — recusar é o fail-closed.
+    normalizado = valor.strip().lower()
+    return normalizado if normalizado in STATUS_VALIDOS else None
 # Segredo bloqueia, dado pessoal redige. Os padrões espelham os já
 # mesclados em ``gerador/atividade.py`` (VTX-091): cobrem chave de nuvem
 # temporária, chave de API, JWT, Basic/Token, atribuição de
@@ -226,15 +242,8 @@ def _sanitizar_tarefa(tarefa: Any) -> dict[str, Any]:
         raise ErroGeracao("tarefa do backlog deve ser um objeto")
     resultado = {chave: tarefa[chave] for chave in CHAVES_TAREFA if chave in tarefa}
     identificador = _texto_obrigatorio(resultado.get("id"), "tarefa.id")
-    if any(
-        caractere.isspace()
-        or unicodedata.category(caractere) in {"Cc", "Cf", "Cs"}
-        or caractere == "\u034f"
-        or "\ufe00" <= caractere <= "\ufe0f"
-        or "\U000e0100" <= caractere <= "\U000e01ef"
-        for caractere in identificador
-    ):
-        raise ErroGeracao("tarefa.id contém espaço ou caractere de controle")
+    if not ID_CANONICO.fullmatch(identificador):
+        raise ErroGeracao("tarefa.id deve ser identificador canônico")
     _texto_obrigatorio(resultado.get("titulo"), "tarefa.titulo")
     for campo in ("fase", "area", "tamanho", "responsavel", "notas"):
         if campo in resultado and not isinstance(resultado[campo], str):
@@ -252,20 +261,15 @@ def _sanitizar_tarefa(tarefa: Any) -> dict[str, Any]:
         raise ErroGeracao("tarefa.prioridade deve ser inteiro")
     if "status" not in resultado:
         resultado["status"] = "a fazer"
-    elif not isinstance(resultado["status"], str) or (
-        resultado["status"].strip().lower() not in STATUS_VALIDOS
-    ):
+    elif _status_canonico(resultado["status"]) is None:
         # Sem coerção silenciosa: status desconhecido não vira "a fazer".
         raise ErroGeracao(f"status inválido na tarefa {identificador}")
     else:
-        resultado["status"] = resultado["status"].strip().lower()
+        resultado["status"] = _status_canonico(resultado["status"])
     if "depende_de" in resultado:
         dependencias = resultado["depende_de"]
         if not isinstance(dependencias, list) or any(
-            not isinstance(item, str)
-            or not item.strip()
-            or any(c.isspace() for c in item)
-            or _tem_caractere_oculto(item)
+            not isinstance(item, str) or not ID_CANONICO.fullmatch(item)
             for item in dependencias
         ):
             raise ErroGeracao(f"depende_de inválido na tarefa {identificador}")
@@ -288,6 +292,15 @@ def _sanitizar_tarefas(tarefas: Any) -> list[dict[str, Any]]:
     ids = [tarefa["id"].casefold() for tarefa in resultado]
     if len(set(ids)) != len(ids):
         raise ErroGeracao("id de tarefa duplicado no backlog")
+    # Referência tem de casar exatamente: dependência inexistente ou
+    # em caixa divergente viraria elo quebrado no painel em silêncio.
+    existentes = {tarefa["id"] for tarefa in resultado}
+    for tarefa in resultado:
+        for dependencia in tarefa.get("depende_de") or []:
+            if dependencia not in existentes:
+                raise ErroGeracao(
+                    f"depende_de sem tarefa correspondente: {tarefa['id']}"
+                )
     return resultado
 
 
@@ -301,10 +314,8 @@ def _sanitizar_fases(fases: Any) -> list[dict[str, Any]]:
             raise ErroGeracao("fase do backlog deve ser um objeto")
         identificador = _texto_obrigatorio(fase.get("id"), "fase.id")
         _texto_obrigatorio(fase.get("nome"), "fase.nome")
-        if (
-            any(c.isspace() for c in identificador)
-            or _tem_caractere_oculto(identificador)
-            or _tem_caractere_oculto(fase["nome"])
+        if not ID_CANONICO.fullmatch(identificador) or _tem_caractere_oculto(
+            fase["nome"]
         ):
             raise ErroGeracao("fase contém espaço ou caractere de controle")
         if identificador.casefold() in ids:
@@ -426,15 +437,24 @@ def _validar_apelido(apelido: Any) -> str:
         or _tem_caractere_oculto(apelido)
     ):
         raise ErroGeracao("apelido de projeto inválido")
-    minusculo = apelido.casefold()
-    if "@" in apelido or "://" in apelido or minusculo.startswith("www."):
+    # Cópia de detecção: NFKC fecha fullwidth (＠, ．, ｗｗｗ) e o ponto
+    # ideográfico/meio-largo (U+3002/U+FF61), que o NFKC não converte,
+    # vira ponto comum — "cliente。exemplo。com" é o mesmo domínio.
+    deteccao = (
+        unicodedata.normalize("NFKC", apelido)
+        .replace("\u3002", ".")
+        .replace("\uff61", ".")
+    )
+    if "@" in deteccao or "://" in deteccao or deteccao.casefold().startswith(
+        "www."
+    ):
         raise ErroGeracao("apelido não pode ser contato nem URL")
     # Domínio nu ou espaçado também é contato/URL, não rótulo:
     # "cliente.exemplo.com", "cliente . exemplo . com",
     # "cliente_exemplo.com" e domínio unicode não passam. A cópia
     # normalizada fecha o espaço ao redor do ponto antes da busca.
-    sem_espaco_ponto = re.sub(r"\s*\.\s*", ".", apelido)
-    if re.search(r"(?i)\bwww\s*\.", apelido) or re.search(
+    sem_espaco_ponto = re.sub(r"\s*\.\s*", ".", deteccao)
+    if re.search(r"(?i)\bwww\s*\.", deteccao) or re.search(
         r"(?i)(?<![^\W_])[^\W_](?:[^\W_]|-(?=[^\W_]))*"
         r"(?:\.[^\W_](?:[^\W_]|-(?=[^\W_]))*)*"
         r"\.[^\W\d_]{2,}(?![^\W_])",
@@ -449,7 +469,8 @@ def _validar_apelido(apelido: Any) -> str:
 
 
 def _chave_apelido(apelido: str) -> str:
-    normalizado = unicodedata.normalize("NFC", apelido)
+    # NFKC: "Ａurora" fullwidth é o mesmo apelido que "Aurora".
+    normalizado = unicodedata.normalize("NFKC", apelido)
     return " ".join(normalizado.split()).casefold()
 
 
@@ -555,12 +576,10 @@ def _validar_snapshot(backlog: Path, modulo: Any, identificador: str) -> None:
     for tarefa in tarefas:
         if not isinstance(tarefa, dict):
             raise ErroGeracao("tarefa malformada no snapshot: " + identificador)
-        if "status" in tarefa and (
-            not isinstance(tarefa["status"], str)
-            or tarefa["status"].strip().lower() not in STATUS_VALIDOS
-        ):
+        if "status" in tarefa and _status_canonico(tarefa["status"]) is None:
             raise ErroGeracao("status inválido no snapshot: " + identificador)
     _sanitizar_tarefas(tarefas)
+    ids_mestre = {tarefa["id"] for tarefa in tarefas}
     for diario in sorted(
         backlog.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].yaml")
     ):
@@ -594,11 +613,11 @@ def _validar_snapshot(backlog: Path, modulo: Any, identificador: str) -> None:
             if (
                 not isinstance(entrada, dict)
                 or not isinstance(entrada.get("id"), str)
-                or not entrada["id"].strip()
-                or any(c.isspace() for c in entrada["id"])
-                or _tem_caractere_oculto(entrada["id"])
-                or not isinstance(entrada.get("status"), str)
-                or entrada["status"].strip().lower() not in STATUS_VALIDOS
+                or not ID_CANONICO.fullmatch(entrada["id"])
+                or _status_canonico(entrada.get("status")) is None
+                # Id fora do mestre (ou em caixa divergente) seria
+                # ignorado em silêncio pela consolidação canônica.
+                or entrada["id"] not in ids_mestre
                 or entrada["id"].casefold() in vistos
             ):
                 raise ErroGeracao("diário malformado no snapshot: " + identificador)
