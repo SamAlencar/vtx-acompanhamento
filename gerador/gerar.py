@@ -886,6 +886,40 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "dhcp", "samba", "iscsi", "raid",
     "ups", "kvm", "ipmi", "ilo",
     "idrac", "amt",
+    # Gestão/dados, pagamento, desenvolvimento, IA, mídia,
+    # editor/terminal e rede/casa conectada restantes também só
+    # recusam na forma de esquema ("zoho:exemplo",
+    # "stripe:exemplo", "github:exemplo", "chatgpt:exemplo",
+    # "wifi:exemplo"); rótulo com espaço ("Wise: Sul",
+    # "Echo: Sul", "Chef: Sul", "Rio: Sul") e nome sozinho
+    # seguem legítimos.
+    "zoho", "odoo", "sap", "workday",
+    "servicenow", "databricks", "tableau", "looker",
+    "powerbi", "metabase", "superset", "airflow",
+    "dbt", "fivetran", "airbyte", "stripe",
+    "paypal", "pix", "nubank", "wise",
+    "revolut", "monzo", "cashapp", "venmo",
+    "zelle", "alipay", "github", "codeberg",
+    "sourceforge", "circleci", "travisci", "buildkite",
+    "teamcity", "argocd", "helm", "terraform",
+    "pulumi", "ansible", "puppet", "chef",
+    "chatgpt", "claude", "copilot", "poe",
+    "qq", "icq", "hbomax", "appletv",
+    "discoveryplus", "espn", "globoplay", "intellij",
+    "rio", "contour", "foot", "xterm",
+    "konsole", "cmder", "conemu", "mintty",
+    "cygwin", "chromecast", "roku", "sonos",
+    "alexa", "echo", "nest", "ring",
+    "arlo", "wyze", "eufy", "blink",
+    "reolink", "hikvision", "dahua", "ubiquiti",
+    "unifi", "mikrotik", "cisco", "juniper",
+    "aruba", "fortinet", "sophos", "watchguard",
+    "sonicwall", "checkpoint", "paloalto", "meraki",
+    "netgear", "tplink", "dlink", "linksys",
+    "asus", "wireless", "wifi", "ethernet",
+    "fiber", "ont", "onu", "firestick",
+    "shield", "homepod", "googlehome", "appletvplus",
+    "starplus", "telecine",
 )
 
 
@@ -1039,8 +1073,16 @@ _RE_LOCALHOST = re.compile(
     # "localhost= 8080"); ano ("Localhost. 2026",
     # "Localhost+ 2026") e rótulo ("Localhost+ Sul") seguem
     # legítimos.
+    # Pontuação mista ou repetida espaçada antes da porta
+    # ("localhost - = 8080", "localhost ! . 8080",
+    # "localhost -= 8080", "localhost - =8080",
+    # "localhost.. 8080", "localhost - - 8080",
+    # "localhost : : 8080", "localhost,, 8080") é o mesmo host;
+    # ano espaçado ("Localhost - - 2026", "Localhost . . 2026")
+    # e rótulo ("Localhost -= Sul", "Localhost: : Sul") seguem
+    # legítimos.
     r"|(?:localhost|local-host|local_host|localdomain|loopback)\d*"
-    r"\s*[,;|/?#_.\-+=~*!$%^&([{<\\'\"`>)\]}]\s*"
+    r"\s*(?:[,;|/?#_.\-+=~*!$%^&([{<\\'\"`>)\]}:]\s*)+"
     r"(?:\d{1,3}|1[0-8]\d{2}|2[1-9]\d{2}|[3-9]\d{3}"
     r"|[1-6]\d{4})(?![\w])"
     # Porta só com espaço ("localhost 8080", "loopback 443",
@@ -1088,6 +1130,17 @@ _RE_MAC = re.compile(
     r"|(?<![\w:-])(?:[0-9a-f]{2} {2,}){5,7}[0-9a-f]{2}(?![\w:-])"
     r"|(?<![\w:-])(?:[0-9a-f]{4} {2,}){2}[0-9a-f]{4}(?![\w:-])"
     r"|(?<![\w:-])(?:[0-9a-f]{4}[~=/\\|;*?#!$%^<>\[\]{}()\"'`]){2}"
+    r"[0-9a-f]{4}(?![\w:-])"
+    # Mesmo endereço com separador misto, repetido ou espaçado
+    # ("aa bb-cc dd-ee ff", "aa-bb cc-dd ee-ff",
+    # "aa--bb--cc--dd--ee--ff", "aa__bb__cc__dd__ee__ff",
+    # "aa - bb - cc - dd - ee - ff", "aa : bb : cc : dd : ee : ff",
+    # "aa_ bb_ cc_ dd_ ee_ ff", "aabb ccdd-eeff",
+    # "aabb--ccdd--eeff"); enumeração curta ("Fase aa bb-cc",
+    # "Fase aa--bb", "Fase aabb--ccdd") segue legítima.
+    r"|(?<![\w:-])(?:[0-9a-f]{2}(?:--|__|\+\+|_ | - | : |[ -]|  )){5,7}"
+    r"[0-9a-f]{2}(?![\w:-])"
+    r"|(?<![\w:-])(?:[0-9a-f]{4}(?:--|__|\+\+|_ | - | : |[-_ ]|  )){2}"
     r"[0-9a-f]{4}(?![\w:-])"
 )
 # IPv4 restante do mesmo mecanismo: octeto hexadecimal ou
@@ -1190,6 +1243,17 @@ _RE_IPV4_RESTANTE = re.compile(
     r"|(?:192\s+\.\s+\.\s+168|169\s+\.\s+\.\s+254"
     r"|172\s+\.\s+\.\s+(?:1[6-9]|2\d|3[01]))"
     r"(?:\s+\.\s+\.\s+\d{1,3}){2})"
+    # Ponto misto espaçado ("127 -. 0 -. 0 -. 1",
+    # "127 . - 0 . - 0 . - 1", "127 - . 0 - . 0 - . 1",
+    # "192 -. 168 -. 1 -. 1") é o mesmo separador; versão
+    # anunciada ("Versão 10 -. 0 -. 0 -. 1"), enumeração
+    # ("Fases 1 -. 2 -. 3 -. 4"), placar ("Placar 10-.1") e
+    # soma de duas partes ("Soma 127 -. 1") seguem legítimos.
+    r"|(?<!vers\u00e3o )(?<!versao )(?<!version )(?<!v )"
+    r"(?:(?:10|127)(?:\s+(?:[-.]\s*){2,}\d{1,3}){3}"
+    r"|(?:192\s+(?:[-.]\s*){2,}168|169\s+(?:[-.]\s*){2,}254"
+    r"|172\s+(?:[-.]\s*){2,}(?:1[6-9]|2\d|3[01]))"
+    r"(?:\s+(?:[-.]\s*){2,}\d{1,3}){2})"
     r"|(?<!vers\u00e3o )(?<!versao )(?<!version )(?<!v )"
     r"(?:(?:10|127)(?: +\d{1,3}){3}"
     r"|(?:192 +168|169 +254|172 +(?:1[6-9]|2\d|3[01]))"
@@ -1341,6 +1405,22 @@ _ENTIDADES_SEPARADOR = {
     "VeryThinSpace": " ", "zwnj": "·", "zwj": "·",
     "lrm": "·", "rlm": "·", "ZeroWidthSpace": "·",
     "zwsp": "·", "zwnbsp": "·",
+    # Entidade restante de seta diagonal, símbolo, fração,
+    # sobrescrito ou letra latina acentuada
+    # ("https&nearr;exemplo", "https&envelope;exemplo",
+    # "https&frac12;exemplo", "https&agrave;exemplo") decodifica
+    # como separador na cópia de detecção; espaçada dos dois
+    # lados ("Nota &nearr; Sul", "Nota &agrave; Sul") e
+    # pontuação de rótulo colada em palavra comum
+    # ("Feed&nearr;Sul", "Feed&agrave;Sul") seguem legítimas.
+    "nearr": "·", "searr": "·", "swarr": "·", "nwarr": "·",
+    "envelope": "·", "bigstar": "·", "sun": "·", "moon": "·",
+    "cloud": "·", "umbrella": "·", "snowman": "·", "pencil": "·",
+    "scissors": "·", "heart": "·", "frac12": "·", "frac14": "·",
+    "frac34": "·", "sup1": "·", "sup2": "·", "sup3": "·",
+    "agrave": "·", "eacute": "·", "ccedil": "·", "atilde": "·",
+    "ouml": "·", "szlig": "·", "aelig": "·", "oslash": "·",
+    "aring": "·", "eth": "·", "thorn": "·", "yuml": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.

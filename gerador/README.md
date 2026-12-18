@@ -313,3 +313,40 @@ rótulo (`Feed&alpha;Sul`, `Feed!Sul`, `Arquivo/Sul`,
 `test_followup16_rejeita_esquema_entidade_e_pontuacao_mista`
 (170 recusadas e 60 legítimas) é exclusivamente
 sintética.
+
+### Follow-up sintético — esquema, entidade e host misto restantes
+
+O mesmo bloqueio também cobre esquema de gestão/dados,
+pagamento, desenvolvimento, IA, mídia, editor/terminal e
+rede/casa conectada restante na forma de esquema (`zoho:`,
+`stripe:`, `github:`, `chatgpt:`, `wifi:`), entidade restante
+de seta diagonal, símbolo, fração, sobrescrito ou letra latina
+acentuada (`https&nearr;exemplo`, `https&envelope;exemplo`,
+`https&frac12;exemplo`, `https&agrave;exemplo`), `localhost`
+com pontuação mista ou repetida espaçada antes da porta
+(`localhost - = 8080`, `localhost ! . 8080`,
+`localhost -= 8080`, `localhost.. 8080`,
+`localhost - - 8080`, `localhost : : 8080`,
+`localhost,, 8080`), IPv4 privado/loopback com ponto misto
+espaçado (`127 -. 0 -. 0 -. 1`, `127 . - 0 . - 0 . - 1`,
+`192 -. 168 -. 1 -. 1`) e MAC com separador misto, repetido
+ou espaçado (`aa bb-cc dd-ee ff`, `aa--bb--cc--dd--ee--ff`,
+`aa - bb - cc - dd - ee - ff`, `aabb ccdd-eeff`). Rótulo com
+espaço depois dos dois-pontos (`Wise: Sul`, `Echo: Sul`,
+`Chef: Sul`, `Rio: Sul`), nome sozinho, entidade espaçada ou
+de rótulo (`Nota &nearr; Sul`, `Feed&agrave;Sul`), ano
+espaçado (`Localhost - - 2026`, `Localhost . . 2026`), versão
+inclusive com ponto misto e ponto final
+(`Versão 10 -. 0 -. 0 -. 1`, `Versão 10.0.1.`), hora inclusive
+espaçada (`Hora 12:30:45`, `Hora 12 : 30 : 45`), ano
+(`Localhost 2026`, `Localhost: 2026`), enumeração curta
+(`Localhost 12`, `Fases 1 2 3 4`, `Fase aa bb-cc`), placar
+(`Placar 10-1`, `Placar 10--1`), soma de duas partes
+(`Soma 127 + 1`, `Soma 127 -. 1`), atribuição (`Data=2026`),
+codificação espaçada dos dois lados (`Projeto %40 Sul`,
+`Nota &alpha; Sul`), espaço codificado virando rótulo com
+espaço (`Cursor&ensp;Sul`) e pontuação de rótulo
+(`Feed&alpha;Sul`, `Feed!Sul`, `Arquivo/Sul`, `Git+SSH Sul`)
+seguem legítimos; a regressão
+`test_followup17_rejeita_esquema_entidade_e_host_misto`
+(166 recusadas e 63 legítimas) é exclusivamente sintética.
