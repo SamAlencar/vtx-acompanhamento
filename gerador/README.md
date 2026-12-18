@@ -94,3 +94,46 @@ hg+ssh:, cvs:, rsync:, bzr:, fossil:, perforce:, p4:, git+ssh:,
 git+https:), somente quando o valor vem colado ao separador. Rótulos
 como RDP: Sala, SVN: Projeto, Proxy: Sala e Git+SSH Sul continuam
 aceitos; a regressão é exclusivamente sintética.
+
+### Follow-up sintético — esquema restante e entidade sem ponto-e-vírgula
+
+O mesmo bloqueio também cobre esquema de proxy, banco, mensagem,
+mídia, mapa, editor e acesso remoto na forma de esquema
+(`socks5h:`, `sqlite:`, `cursor:`, `anydesk:`), esquema de palavra
+comum com fragmento/consulta colados ou ponto antes dos dois-pontos
+(`file#documento`, `feed?exemplo`, `file.:documento`), entidade HTML
+com zeros à esquerda ou sem ponto-e-vírgula (`&#0058;`,
+`&colon exemplo`, `&#58documento`), separador codificado colado em
+um só lado (`contato%40 exemplo`), escape literal de separador
+(`\u0040`, `\x3a`), `www` com vários dígitos seguido de valor
+(`www2026 exemplo`) e `localhost` com dígito (`localhost6:8080`).
+Rótulo com espaço depois dos dois-pontos (`Cursor: Sul`,
+`Maps: Sul`, `Feed.: Sul`), nome sozinho, versão, hora, enumeração,
+codificação espaçada dos dois lados (`Projeto %40 Sul`,
+`Nota &colon; Sul`), percentual comum, atribuição (`Data=2026`),
+palavra que começa como entidade (`&colonial`) e `www`/`localhost`
+com dígito sozinhos ou no fim seguem legítimos; a regressão é
+exclusivamente sintética.
+
+### Follow-up sintético — entidade restante e espaço codificado
+
+O mesmo bloqueio também cobre esquema restante de editor, mensagem,
+mídia, mapa, proxy/VPN, carteira, banco e acesso remoto na forma de
+esquema (`atom:`, `telegram:`, `wireguard:`), caminho ou separador
+raro colado em esquema de palavra comum (`file/documento`,
+`file~documento`, `file*documento`, `file..:documento`), entidade
+nomeada restante (`https&equals;exemplo`, `https&Tab;exemplo`),
+espaço codificado colado (`https&#32;exemplo`, `https%20exemplo`),
+escape octal (`\100`, `\072`), percentual unicode (`%u0040`),
+`localhost` com hífen e porta (`localhost-8080`, `local-host:8080`)
+e `www` grafado com v seguido de valor (`wvw exemplo`), transporte
+VCS extensível (`git+foo:exemplo`), percentual aninhado em várias
+camadas (`contato%25252540exemplo`), octeto binário
+(`127.0b0.0.1`) e IPvFuture entre colchetes (`[v1.exemplo]`). Rótulo com
+espaço depois dos dois-pontos (`Cursor: Sul`, `Atom: Sul`,
+`Feed..: Sul`), palavra comum ou nome sozinho, versão, hora,
+enumeração, atribuição (`Data=2026`), codificação espaçada dos dois
+lados (`Projeto %40 Sul`, `Nota &colon; Sul`), espaço codificado
+virando rótulo com espaço (`Cursor&#32;Sul`) e pontuação de rótulo
+(`Feed!Sul`, `Feed+Sul`, `Feed_Sul`, `Arquivo/Sul`) seguem
+legítimos; a regressão é exclusivamente sintética.

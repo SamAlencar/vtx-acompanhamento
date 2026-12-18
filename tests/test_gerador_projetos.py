@@ -1769,6 +1769,182 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+    def test_followup9_rejeita_esquema_restante_e_entidade_sem_ponto_virgula(self):
+        # Variantes restantes do mesmo mecanismo sondadas só com
+        # sintético sobre a main pós-PR #36: esquema de proxy,
+        # banco, mensagem, mídia, mapa, editor e acesso remoto
+        # na forma de esquema, esquema de palavra comum com
+        # fragmento/consulta colados ou ponto antes dos
+        # dois-pontos, entidade HTML com zeros à esquerda ou sem
+        # ponto-e-vírgula, separador codificado colado em um só
+        # lado, escape literal de separador, "www" com vários
+        # dígitos e "localhost" com dígito são a mesma
+        # URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "socks5h:exemplo", "socks4a:exemplo",
+            "podcast:exemplo", "sqlite:exemplo",
+            "cassandra:exemplo", "neo4j:exemplo",
+            "clickhouse:exemplo", "mariadb:exemplo",
+            "mssql:exemplo", "sqlserver:exemplo",
+            "couchdb:exemplo", "influxdb:exemplo",
+            "duckdb:exemplo", "oracle:exemplo",
+            "snowflake:exemplo", "jdbc:exemplo",
+            "nostr:exemplo", "litecoin:exemplo",
+            "dogecoin:exemplo", "solana:exemplo",
+            "metamask:exemplo", "cursor:exemplo",
+            "jetbrains:exemplo", "zed:exemplo",
+            "anydesk:exemplo", "rustdesk:exemplo",
+            "teamviewer:exemplo", "citrix:exemplo",
+            "parsec:exemplo", "nomachine:exemplo",
+            "spice:exemplo", "waze:exemplo", "maps:exemplo",
+            "tidal:exemplo", "deezer:exemplo",
+            "soundcloud:exemplo",
+            "file#documento", "data#exemplo", "feed#exemplo",
+            "zoom#exemplo", "vnc#exemplo", "socks5#exemplo",
+            "mongodb#exemplo", "tg#contato",
+            "file?documento", "feed?exemplo", "tv?canal",
+            "file.:documento", "data.:exemplo",
+            "feed.:exemplo",
+            "exemplo&#0046;com", "contato&#0064;exemplo",
+            "https&#0058;exemplo", "localhost&#0058;8080",
+            "exemplo&#x002e;com", "contato&#x0040;exemplo",
+            "https&colon exemplo", "contato&commat exemplo",
+            "exemplo&period com", "file&#58documento",
+            "contato&#64exemplo", "exemplo&#46com",
+            "mailto&lowbar;contato", "https&ast;exemplo",
+            "file&num;documento",
+            "contato%40 exemplo", "contato %40exemplo",
+            "https&colon; exemplo",
+            r"https\u003aexemplo", r"contato\u0040exemplo",
+            r"https\x3aexemplo", r"contato\x40exemplo",
+            r"exemplo\u002ecom", r"file\u003adocumento",
+            "www22 exemplo", "www2026 exemplo",
+            "localhost6:8080", "localhost6.",
+            "localhost6,8080",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço depois dos
+        # dois-pontos, nome sozinho, palavra comum, versão,
+        # hora, enumeração, codificação espaçada dos dois
+        # lados, percentual comum, atribuição, palavra que
+        # começa como entidade e "www"/"localhost" com dígito
+        # sozinhos ou no fim seguem legítimos.
+        for apelido in (
+            "Nota: Sul", "Data: 2026", "Feed: Sul",
+            "Zoom: Sul", "Cursor: Sul", "Maps: Sul",
+            "Spice: Sul", "Oracle: Sul", "AnyDesk: Sala",
+            "Localhost6: Sul", "Feed.: Sul", "Nota? Sul",
+            "Feed# Sul", "Aurora:Sul", "Podcast Sul",
+            "SQLite Sul", "Signal Sul", "Perforce Sul",
+            "Localhost Sul", "localhost6 Sul",
+            "Vers\u00e3o 1.2.3", "Vers\u00e3o 1.2.3.4",
+            "Hora 12:30:45", "10:20:30:40", "1\u00aa Fase",
+            "Fases 1;2;3;4", "Projeto WWW", "Projeto WWW2026",
+            "www2026", "www2", "xn--", "Data=2026",
+            "Projeto %40 Sul", "Nota &colon; Sul",
+            "Nota&colon; Sul", "Arquivo&colon; documento",
+            "Desconto 50%", "Taxa 10% Sul",
+            "Cresceu 50%2C Sul", "R&D Sul", "AT&T",
+            "exemplo&colonial", "Projeto &ampersand Sul",
+            r"Projeto \u0040 Sul", "Jean-Luc Picard",
+            "O'Brien", "Aurora \u00b7 Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+    def test_followup10_rejeita_entidade_restante_e_espaco_codificado(self):
+        # Correção do revisor corretor independente, só com
+        # sintético: esquema restante de editor/mensagem/mídia/
+        # mapa/proxy/VPN/carteira/banco/acesso remoto, caminho ou
+        # separador raro colado em esquema de palavra comum,
+        # entidade nomeada restante, espaço codificado colado,
+        # escape octal, percentual unicode e aninhado, localhost com
+        # hífen, www grafado com v, transporte VCS extensível,
+        # octeto binário e IPvFuture são a mesma URL/contato
+        # ofuscado (casos da frente concorrente reconciliados).
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "atom:exemplo", "sublime:exemplo", "vim:exemplo",
+            "nvim:exemplo", "emacs:exemplo", "idea:exemplo",
+            "grpc:exemplo", "kafka:exemplo", "telegram:contato",
+            "youtube:canal", "twitch:canal", "googlemaps:exemplo",
+            "applemaps:exemplo", "osm:exemplo", "shadowsocks:exemplo",
+            "ss:exemplo", "vmess:exemplo", "vless:exemplo",
+            "wireguard:exemplo", "openvpn:exemplo", "cardano:exemplo",
+            "walletconnect:exemplo", "coinbase:exemplo", "firebase:exemplo",
+            "supabase:exemplo", "elasticsearch:exemplo", "memcached:exemplo",
+            "splashtop:exemplo", "remmina:exemplo", "file/documento",
+            "file\\documento", "file~documento", "file^documento",
+            "file`documento", "file*documento", "cursor/exemplo",
+            "sqlite/exemplo", "feed/exemplo", "file..:documento",
+            "file&ast;documento", "file&sol;documento", "file&bsol;documento",
+            "https&equals;exemplo", "https&lpar;exemplo", "https&rpar;exemplo",
+            "https&lsqb;exemplo", "https&lcub;exemplo", "https&dollar;exemplo",
+            "https&percnt;exemplo", "https&excl;exemplo", "https&tilde;exemplo",
+            "https&grave;exemplo", "https&quot;exemplo", "https&lt;exemplo",
+            "https&gt;exemplo", "https&Hat;exemplo", "https&Tab;exemplo",
+            "https&NewLine;exemplo", "mailto&Tab;contato", "https&#32;exemplo",
+            "https&#x20;exemplo", "https%20exemplo", "https%09exemplo",
+            "mailto&#9;contato", "www&#32;exemplo", "www%20exemplo",
+            "https\\u0020exemplo", "https\\x20exemplo", "contato\\100exemplo",
+            "https\\072exemplo", "exemplo\\056com", "contato%u0040exemplo",
+            "https%u003aexemplo", "https%u0020exemplo", "localhost-8080",
+            "localhost6-8080", "local-host:8080", "wvw exemplo",
+            "vwv exemplo", "git+foo:exemplo", "svn+foo:exemplo",
+            "hg+foo:exemplo", "rsync+foo:exemplo", "contato%25252540exemplo",
+            "127.0b0.0.1", "0b1.0.0.1", "[v1.exemplo]",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço depois dos
+        # dois-pontos, palavra comum/nome sozinho, versão, hora,
+        # enumeração, atribuição, codificação espaçada dos dois
+        # lados, espaço codificado virando rótulo com espaço e
+        # pontuação de rótulo seguem legítimos.
+        for apelido in (
+            "Cursor: Sul", "Maps: Sul", "Feed.: Sul",
+            "Feed..: Sul", "Atom: Sul", "Telegram: Sul",
+            "YouTube: Sul", "Grpc: Sul", "Kafka: Sul",
+            "Firebase: Sul", "WireGuard: Sul", "Podcast Sul",
+            "SQLite Sul", "Versão 1.2.3", "Hora 12:30:45",
+            "Data=2026", "file&equals;documento", "Nota&equals;Sul",
+            "Nota&plus;Sul", "Nota&comma;Sul", "Nota&hyphen;Sul",
+            "O'Brien", "Jean-Luc Picard", "Projeto %40 Sul",
+            "Projeto %20 Sul", "Nota &colon; Sul", "Nota &#32; Sul",
+            "Cursor&#32;Sul", "Nota&#x20;Sul", "Nota&Tab;Sul",
+            "Nota%09Sul", "Nota\\u0020Sul", "Nota\\040Sul",
+            "Projeto \\040 Sul", "Feed!Sul", "Feed+Sul",
+            "Feed=Sul", "Feed_Sul", "Arquivo/Sul",
+            "Arquivo / Sul", "Localhost: Sul", "Local-Host: Sul",
+            "localhost6 Sul", "www2026", "Projeto WVW",
+            "&colonial", "Fases 1;2;3;4", "Aurora:Sul",
+            "Nota..:Sul", "Localhost 2026", "Git+Foo Sul",
+            "Git+SSH Sul", "[v1.2] Sul", "0b1010 Sul",
+            "Projeto %252540 Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 
 if __name__ == "__main__":
     unittest.main()
