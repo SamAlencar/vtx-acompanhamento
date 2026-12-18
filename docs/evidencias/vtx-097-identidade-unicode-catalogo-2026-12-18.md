@@ -1010,3 +1010,68 @@ decisão continuar/pivotar antes de cliente/repositório real.
 Sem A2 executada, custo, publicação, segredo, dado real ou
 pessoal, ou mudança administrativa nem de configuração
 Cloudflare; só sintético.
+
+## Follow-up do produtor (2026-12-18, rodada das 09:50)
+
+Sondagem limitada de variantes restantes do mesmo mecanismo, só
+com sintético, sobre a main pós-PR #40 (`61004a4`, merge do
+follow-up anterior, nenhum PR aberto no `vtx-acompanhamento` ao
+produzir) reproduziu escapes e fechou no mesmo gerador: esquema
+de produtividade, terminal, nuvem, mídia, jogo, editor,
+carteira, acesso remoto, reunião, backup, navegador e
+serviço/host local restante na forma de esquema, dois-pontos
+colado no valor (`clickup:exemplo`, `airtable:exemplo`,
+`vercel:exemplo`, `jitsi:exemplo`, `grafana:exemplo`,
+`local:8080` e afins, na lista de palavra comum), entidade
+grega, de seta, símbolo, espaço ou largura zero
+(`https&alpha;exemplo`, `https&rarr;exemplo`,
+`https&check;exemplo`, `https&ensp;exemplo`,
+`https&zwnj;exemplo`, `mailto&alpha;contato`), `localhost` com
+porta só com espaço (`localhost 8080`, `loopback 443`,
+`localdomain 80`), pontuação antes dos dois-pontos
+(`localhost+:8080`, `localhost):8080`, `localhost=:8080`) ou
+pontuação repetida colada na porta (`localhost++8080`,
+`localhost))8080`, `localhost,,8080`), MAC com e-comercial,
+aspas simples ou espaço duplo entre os grupos
+(`aa&bb&cc&dd&ee&ff`, `aa'bb'cc'dd'ee'ff`,
+`aa  bb  cc  dd  ee  ff`, `aabb  ccdd  eeff`) ou agrupado
+numérico com outro separador (`0011~2233~4455`,
+`0011/2233/4455`, `0011%2233%4455`) e IPv4 privado/loopback
+com separador repetido colado (`127--0--0--1`,
+`127++0++0++1`, `127((0((0((1`), espaçado repetido
+(`127 - - 0 - - 0 - - 1`, `127 + + 0 + + 0 + + 1`) ou só
+espaço entre as quatro partes (`127 0 0 1`, `10 0 0 1`,
+`172 16 0 1`), sem sobrebloquear rótulo com espaço depois dos
+dois-pontos (`Airtable: Sul`, `Meet: Sul`, `Local: Sul`,
+`Camera: Sul`), palavra comum ou nome sozinho, versão
+inclusive espaçada e com ponto final anunciado
+(`Versão 10 0 0 1`, `Versão 10.0.1.`), hora inclusive espaçada
+(`Hora 12:30:45`, `Hora 12 : 30 : 45`, `10:20:30:40`), ano
+(`Localhost 2026`, `Localhost: 2026`), enumeração curta
+(`Localhost 12`, `Fases 1 2 3 4`), placar (`Placar 10-1`,
+`Placar 10--1`), soma de duas partes (`Soma 127 + 1`,
+`Soma 127++1`), atribuição (`Data=2026`), codificação espaçada
+dos dois lados (`Projeto %40 Sul`, `Nota &alpha; Sul`), espaço
+codificado virando rótulo com espaço (`Cursor&ensp;Sul`,
+`Cursor&#32;Sul`) nem pontuação de rótulo (`Feed&alpha;Sul`,
+`Feed!Sul`, `Arquivo/Sul`, `Git+SSH Sul`) (regressão sintética
+nova `test_followup15_rejeita_esquema_entidade_e_espaco_host`,
+453 recusadas e 77 legítimas, regra espelhada em
+`gerador/README.md`; suíte local e `py_compile` registrados no
+PR, ruff indisponível local declarado, CI é o gate integral na
+HEAD final exata). Reuso: mesmo gerador, fixture sintética
+`demo-org/*`, biblioteca canônica `backlog_lib`, testes
+`unittest` e workflows existentes; nenhuma skill, knowledge,
+script ou template adicional foi necessário e nenhum serviço,
+dependência ou dado novo entrou. Frequência de acesso: o
+registro canônico é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de
+reconciliação VTX-097); este repositório não mantém arquivo de
+frequência próprio, e nenhum registro foi fabricado aqui.
+VTX-097 segue parcial nomeada, não concluída, com
+`em andamento` preservado na reconciliação do core. Pendência
+nomeada inalterada, dono Samuel: VTX-094, semana de uso real e
+decisão continuar/pivotar antes de cliente/repositório real.
+Sem A2 executada, custo, publicação, segredo, dado real ou
+pessoal, ou mudança administrativa nem de configuração
+Cloudflare; só sintético.

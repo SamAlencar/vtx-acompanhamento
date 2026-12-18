@@ -243,3 +243,38 @@ codificado virando rótulo com espaço (`Cursor&#32;Sul`,
 `Nota&TAB;Sul`) e pontuação de rótulo (`Feed&infin;Sul`,
 `Feed!Sul`, `Arquivo/Sul`, `Git+SSH Sul`) seguem legítimos; a
 regressão é exclusivamente sintética.
+
+### Follow-up sintético — esquema, entidade e espaço de host restantes
+
+O mesmo bloqueio também cobre esquema de produtividade,
+terminal, nuvem, mídia, jogo, editor, carteira, acesso remoto,
+reunião, backup, navegador e serviço/host local restante na
+forma de esquema (`clickup:`, `airtable:`, `vercel:`, `jitsi:`,
+`grafana:`, `local:8080`), entidade grega, de seta, símbolo,
+espaço ou largura zero (`https&alpha;exemplo`,
+`https&rarr;exemplo`, `https&check;exemplo`,
+`https&ensp;exemplo`, `https&zwnj;exemplo`), `localhost` com
+porta só com espaço, pontuação antes dos dois-pontos ou
+pontuação repetida (`localhost 8080`, `loopback 443`,
+`localhost+:8080`, `localhost++8080`, `localhost,,8080`), MAC
+com e-comercial, aspas simples ou espaço duplo entre os grupos
+ou agrupado numérico com outro separador
+(`aa&bb&cc&dd&ee&ff`, `aa'bb'cc'dd'ee'ff`,
+`aa  bb  cc  dd  ee  ff`, `0011~2233~4455`, `0011%2233%4455`)
+e IPv4 privado/loopback com separador repetido, espaçado
+repetido ou só espaço (`127--0--0--1`, `127++0++0++1`,
+`127 - - 0 - - 0 - - 1`, `127 0 0 1`, `172 16 0 1`). Rótulo
+com espaço depois dos dois-pontos (`Airtable: Sul`,
+`Meet: Sul`, `Local: Sul`, `Camera: Sul`), palavra comum ou
+nome sozinho, versão inclusive espaçada e com ponto final
+anunciado (`Versão 10 0 0 1`, `Versão 10.0.1.`), hora inclusive
+espaçada (`Hora 12:30:45`, `Hora 12 : 30 : 45`), ano
+(`Localhost 2026`, `Localhost: 2026`), enumeração curta
+(`Localhost 12`, `Fases 1 2 3 4`), placar (`Placar 10-1`,
+`Placar 10--1`), soma de duas partes (`Soma 127 + 1`,
+`Soma 127++1`), atribuição (`Data=2026`), codificação espaçada
+dos dois lados (`Projeto %40 Sul`, `Nota &alpha; Sul`), espaço
+codificado virando rótulo com espaço (`Cursor&ensp;Sul`,
+`Cursor&#32;Sul`) e pontuação de rótulo (`Feed&alpha;Sul`,
+`Feed!Sul`, `Arquivo/Sul`, `Git+SSH Sul`) seguem legítimos; a
+regressão é exclusivamente sintética.
