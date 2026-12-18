@@ -617,11 +617,6 @@ _ESQUEMAS_INEQUIVOCOS = (
     "dweb", "ssb", "intent", "market", "steam", "spotify", "slack",
     "zoommtg", "facetime", "cid", "mid", "mms", "filesystem",
     "chrome-extension", "moz-extension",
-    # Protocolos de acesso remoto, controle de versão e proxy que também
-    # são URIs quando apresentados como esquema (sem espaço após ':').
-    "vnc", "rdp", "telnet", "rlogin", "rsh", "socks", "socks4", "socks5",
-    "svn", "svn+ssh", "hg", "hg+ssh", "cvs", "rsync", "bzr", "fossil",
-    "perforce", "p4", "git+ssh", "git+https",
 )
 _ESQUEMAS_COM_ESPACO = (
     "https", "http", "ftp", "mailto", "tel", "sms", "ws", "wss",
@@ -649,6 +644,14 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "matrix", "element", "discord", "s3", "gs", "hdfs", "mongodb",
     "postgres", "postgresql", "mysql", "amqp", "mqtt", "coap",
     "dns", "cifs", "webdav", "caldav", "carddav", "call", "phone",
+    # Protocolo de acesso remoto, controle de versão e proxy também
+    # só recusa na forma de esquema, dois-pontos colado no valor
+    # ("vnc:exemplo", "svn+ssh:exemplo", "socks5:exemplo"); rótulo
+    # com espaço depois dos dois-pontos ("RDP: Sala", "SVN: Projeto",
+    # "P4: Sala") e nome sozinho ("Perforce Sul") seguem legítimos.
+    "vnc", "rdp", "telnet", "rlogin", "rsh", "socks", "socks4", "socks5",
+    "svn", "svn+ssh", "hg", "hg+ssh", "cvs", "rsync", "bzr", "fossil",
+    "perforce", "p4", "git+ssh", "git+https",
 )
 
 
@@ -724,17 +727,145 @@ _RE_IPV6_COLCHETES = re.compile(
     r"(?i)\[(?:[0-9a-f]{1,4}:){2,}[0-9a-f]{1,4}\]"
 )
 _RE_LOCALHOST = re.compile(
-    r"(?i)\blocalhost\.?(?:[:;|]\S|[?#]\S|/\S)"
+    # "localhost" com pontuação de host colada ou no fim
+    # ("localhost.", "localhost:", "localhost/", "localhost?",
+    # "localhost,8080", "localhost_8080") e nome de host local
+    # conhecido ("ip6-localhost", "broadcasthost") são o mesmo
+    # host; "Localhost Sul" e "Localhost: Sul" seguem legítimos.
+    r"(?i)(?<!\w)(?:localhost(?:\.\d|[,_]\d"
+    r"|\.?(?:[:;|]\S|[?#]\S|/\S|[:;|/?#.]$))"
+    r"|(?:ip6-localhost|ip6-loopback|broadcasthost)(?![\w-]))"
+)
+# IPv4 restante do mesmo mecanismo: octeto hexadecimal
+# ("0x7f.0.0.1", "127.0x0.0.1", "0x7f.1"), loopback octal curto
+# ("0177.1") e privado/loopback com ponto-e-vírgula ou pipe no
+# lugar do ponto ("127;0;0;1", "10|0|0|1"); enumeração com
+# ponto-e-vírgula ("Fases 1;2;3;4") e versão anunciada seguem
+# legítimas, e IPv4 com ponto espaçado ("8 . 8 . 8 . 8") fecha
+# na cópia sem espaço ao redor do ponto, como o domínio espaçado.
+_RE_IPV4_HEX_OCTETO = re.compile(
+    r"(?i)(?<![\w.])(?:0x[0-9a-f]{1,2}|\d{1,3})"
+    r"(?:\.(?:0x[0-9a-f]{1,2}|\d{1,3})){1,3}(?![\w.])"
+)
+_RE_IPV4_RESTANTE = re.compile(
+    r"(?<![\w.])0[0-7]{2,3}\.\d{1,3}(?![\w.])"
+    r"|(?<![\w.])(?:(?:10|127)[;|]\d{1,3}[;|]\d{1,3}[;|]\d{1,3}"
+    r"|(?:192[;|]168|169[;|]254|172[;|](?:1[6-9]|2\d|3[01]))"
+    r"[;|]\d{1,3})(?![\w])"
+)
+# Rótulo punycode ("xn--exemplo") é nome de host codificado, não
+# rótulo; "xn--" sozinho segue símbolo legítimo.
+_RE_PUNYCODE = re.compile(r"(?i)(?<![^\W_])xn--[^\W_]")
+
+
+def _tem_ipv4_hex_octeto(texto: str) -> bool:
+    return any(
+        "0x" in trecho.casefold()
+        for trecho in _RE_IPV4_HEX_OCTETO.findall(texto)
+    )
+
+
+# Separador codificado colado no valor é o mesmo separador:
+# percentual ("contato%40exemplo", "file%3adocumento",
+# "exemplo%2ecom", inclusive codificado duas vezes
+# "contato%2540exemplo") e entidade HTML nomeada ou numérica
+# ("https&colon;exemplo", "contato&commat;exemplo",
+# "exemplo&period;com", "file&#58;documento"). Codificação
+# espaçada ("Projeto %40 Sul", "Nota &colon; Sul"), percentual
+# comum ("Desconto 50%", "Taxa 10% Sul") e e-comercial de rótulo
+# ("R&D Sul", "AT&T") seguem legítimos: só decodifica o que está
+# colado em caractere não-espaço de pelo menos um lado, e só
+# para ASCII imprimível, repetindo para a codificação dupla.
+_ENTIDADES_SEPARADOR = {
+    "colon": ":", "commat": "@", "period": ".", "sol": "/",
+    "bsol": "\\", "semi": ";", "vert": "|", "num": "#",
+    "quest": "?", "amp": "&",
+}
+_RE_PERCENTUAL = re.compile(r"%([0-9a-fA-F]{2})")
+_RE_ENTIDADE = re.compile(
+    r"&(?:#([0-9]{1,3})|#[xX]([0-9a-fA-F]{1,2})|"
+    + "|".join(_ENTIDADES_SEPARADOR)
+    + r");"
 )
 
 
+def _colado(texto: str, inicio: int, fim: int) -> bool:
+    antes = inicio == 0 or not texto[inicio - 1].isspace()
+    depois = fim == len(texto) or not texto[fim].isspace()
+    return antes and depois and (inicio > 0 or fim < len(texto))
+
+
+def _decodificar_separador_colado(texto: str) -> str:
+    for _ in range(3):
+        def percentual(correspondencia: re.Match[str]) -> str:
+            codigo = int(correspondencia.group(1), 16)
+            if not _colado(
+                texto, correspondencia.start(), correspondencia.end()
+            ):
+                return correspondencia.group(0)
+            if codigo == 0x25:
+                # "%25" só vira "%" se o que segue forma outra
+                # codificação de separador (codificação dupla);
+                # percentual comum no fim ou antes de palavra
+                # segue percentual.
+                seguinte = texto[correspondencia.end():][:2]
+                if len(seguinte) == 2 and all(
+                    c in "0123456789abcdefABCDEF" for c in seguinte
+                ) and 0x21 <= int(seguinte, 16) <= 0x7E:
+                    return "%"
+                return correspondencia.group(0)
+            if 0x21 <= codigo <= 0x7E:
+                return chr(codigo)
+            return correspondencia.group(0)
+
+        def entidade(correspondencia: re.Match[str]) -> str:
+            if not _colado(
+                texto, correspondencia.start(), correspondencia.end()
+            ):
+                return correspondencia.group(0)
+            if correspondencia.group(1) or correspondencia.group(2):
+                codigo = int(
+                    correspondencia.group(1)
+                    or correspondencia.group(2),
+                    10 if correspondencia.group(1) else 16,
+                )
+                if 0x21 <= codigo <= 0x7E:
+                    return chr(codigo)
+                return correspondencia.group(0)
+            nome = correspondencia.group(0)[1:-1]
+            return _ENTIDADES_SEPARADOR[nome]
+
+        decodificado = _RE_ENTIDADE.sub(
+            entidade, _RE_PERCENTUAL.sub(percentual, texto)
+        )
+        if decodificado == texto:
+            break
+        texto = decodificado
+    return texto
+
+
 def _tem_ipv6_comprimido(texto: str) -> bool:
-    if any(
-        any(caractere.isdigit() for caractere in trecho)
-        for trecho in _RE_IPV6_COMPRIMIDO.findall(texto)
-    ):
+    for trecho in _RE_IPV6_COMPRIMIDO.findall(texto):
+        if any(caractere.isdigit() for caractere in trecho):
+            return True
+        # Comprimido só de letras hexadecimais com grupo de três
+        # ou mais ("dead::beef", "::ffff", "ffff::") é o mesmo
+        # host; enumeração curta ("A::B", "a::b") segue legítima.
+        if any(len(grupo) >= 3 for grupo in trecho.split(":")):
+            return True
+    # Entre colchetes, até a forma comprimida curta e o endereço
+    # não especificado são host ("[a::b]", "[::]").
+    if re.search(r"(?i)\[[0-9a-f:]*::[0-9a-f:]*\]", texto):
         return True
     if _RE_IPV6_COLCHETES.search(texto):
+        return True
+    # Completo de oito grupos só de dígitos também é host
+    # ("1:2:3:4:5:6:7:8"); hora e enumeração de poucos grupos
+    # ("12:30:45", "10:20:30:40") seguem legítimas.
+    if re.search(
+        r"(?<![\w:])(?:[0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}(?![\w:])",
+        texto,
+    ):
         return True
     return any(
         any(caractere in "abcdefABCDEF" for caractere in trecho)
@@ -842,6 +973,11 @@ def _validar_apelido(apelido: Any) -> str:
         {0x2044: "/", 0x2215: "/", 0x29F8: "/", 0x29F6: "/", 0x29F5: "\\"}
     )
     deteccao = _separador_dominio_outro_alfabeto(deteccao)
+    # Separador codificado colado ("contato%40exemplo",
+    # "file%3adocumento", "https&colon;exemplo") decodifica na
+    # cópia de detecção e fecha pelas mesmas regras; codificação
+    # espaçada e percentual comum seguem legítimos.
+    deteccao = _decodificar_separador_colado(deteccao)
     if (
         "@" in deteccao
         or "://" in deteccao
@@ -867,10 +1003,13 @@ def _validar_apelido(apelido: Any) -> str:
         or _RE_ESQUEMA_PALAVRA_COMUM.search(deteccao)
         or _RE_ESQUEMA_SOLETRADO.search(deteccao)
         or _RE_IPV4.search(deteccao)
+        or _tem_ipv4_hex_octeto(deteccao)
+        or _RE_IPV4_RESTANTE.search(deteccao)
+        or _RE_PUNYCODE.search(deteccao)
         or _tem_ipv6_comprimido(deteccao)
         or _RE_LOCALHOST.search(deteccao)
         or re.search(
-            r"(?i)(?<![^\W_])(?:www|vvv|vvw|wvv"
+            r"(?i)(?<![^\W_])(?:(?:www|vvv|vvw|wvv)\d?"
             r"|w(?:\s+|[-_.])w(?:\s+|[-_.])w"
             r"|v(?:\s+|[-_.])v(?:\s+|[-_.])v)"
             r"(?:\s*[^\w\s]\s*|_+|\s+)[^\W_]",
@@ -896,7 +1035,12 @@ def _validar_apelido(apelido: Any) -> str:
     deteccao = re.sub(r"(?<=[^\W_])\.{2,}(?=[^\W_])", ".", deteccao)
     sem_espaco_ponto = re.sub(r"\s*\.\s*", ".", deteccao)
     if (
-        _dominio_separador_repetido(deteccao)
+        # IPv4 com ponto espaçado ("8 . 8 . 8 . 8") fecha na
+        # cópia sem espaço ao redor do ponto, como o domínio
+        # espaçado; versão anunciada espaçada segue legítima
+        # pela mesma exceção do IPv4 comum.
+        _RE_IPV4.search(sem_espaco_ponto)
+        or _dominio_separador_repetido(deteccao)
         # No original, antes de o NFKC dobrar forma de apresentação
         # em letra/dígito comum: circulado/quadrado/parentesado e
         # sobrescrito/romano repetidos entre segmentos são o mesmo
@@ -904,8 +1048,10 @@ def _validar_apelido(apelido: Any) -> str:
         or _dominio_separador_repetido(apelido)
         or re.search(r"(?i)\bwww\s*\.", deteccao)
         or re.search(
-        r"(?i)(?<![^\W_])[^\W_](?:[^\W_]|-(?=[^\W_]))*"
-        r"(?:\.[^\W_](?:[^\W_]|-(?=[^\W_]))*)*"
+        # Hífen na borda do segmento ("exemplo-.com",
+        # "Aurora-.Sul") não esconde o domínio.
+        r"(?i)(?<![^\W_])[^\W_](?:[^\W_]|-(?=[^\W_]))*-?"
+        r"(?:\.[^\W_](?:[^\W_]|-(?=[^\W_]))*-?)*"
         r"\.[^\W\d_]{2,}(?![^\W_])",
             sem_espaco_ponto,
         )
