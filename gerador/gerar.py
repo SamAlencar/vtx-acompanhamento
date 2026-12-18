@@ -765,7 +765,7 @@ _RE_PUNYCODE = re.compile(r"(?i)(?<![^\W_])xn--[^\W_]")
 
 def _tem_ipv4_hex_octeto(texto: str) -> bool:
     return any(
-        "0x" in trecho.casefold()
+        "0x" in trecho.casefold() or "0b" in trecho.casefold()
         for trecho in _RE_IPV4_HEX_OCTETO.findall(texto)
     )
 
