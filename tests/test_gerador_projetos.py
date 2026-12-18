@@ -2111,5 +2111,113 @@ tarefas:
         self._agregar()
 
 
+
+    def test_followup13_rejeita_esquema_restante_e_separador_host(self):
+        # Follow-up do produtor, só com sintético: esquema
+        # registrado/aplicativo restante, entidade real restante
+        # ("&parallel;", "&middot;", "&lbrace;"), "localhost"
+        # com outra pontuação na porta ou grafia
+        # local_host/localdomain, MAC/EUI-64 e agrupado com
+        # hífen/sublinhado e IPv4 privado com outro separador,
+        # dois-pontos ou separador espaçado são a mesma
+        # URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "dntp:exemplo", "vls:exemplo", "epicgames:exemplo", "origin:exemplo", "uplay:exemplo",
+            "battlenet:exemplo", "goggalaxy:exemplo", "minecraft:exemplo", "roblox:exemplo",
+            "teams:exemplo", "gotomeeting:exemplo", "safari:exemplo", "tor:exemplo",
+            "duckduckgo:exemplo", "replit:exemplo", "codesandbox:exemplo", "stackblitz:exemplo",
+            "gitpod:exemplo", "orientdb:exemplo", "ravendb:exemplo", "rethinkdb:exemplo",
+            "surrealdb:exemplo", "questdb:exemplo", "singlestore:exemplo", "planetscale:exemplo",
+            "turso:exemplo", "libsql:exemplo", "messenger:exemplo", "rocketchat:exemplo",
+            "mattermost:exemplo", "zulip:exemplo", "gitter:exemplo", "plex:exemplo",
+            "jellyfin:exemplo", "emby:exemplo", "kodi:exemplo", "vlc:exemplo", "mpv:exemplo",
+            "iina:exemplo", "mapbox:exemplo", "openstreetmap:exemplo", "outline:exemplo",
+            "psiphon:exemplo", "lantern:exemplo", "i2p:exemplo", "freenet:exemplo",
+            "yggdrasil:exemplo", "cjdns:exemplo", "zcash:exemplo", "ripple:exemplo", "xrp:exemplo",
+            "stellar:exemplo", "tron:exemplo", "polkadot:exemplo", "tezos:exemplo",
+            "algorand:exemplo", "avalanche:exemplo", "cosmos:exemplo", "binance:exemplo",
+            "kraken:exemplo", "ledger:exemplo", "trezor:exemplo", "phantom:exemplo",
+            "trustwallet:exemplo", "dropbox:exemplo", "googledrive:exemplo", "onedrive:exemplo",
+            "icloud:exemplo", "mega:exemplo", "pcloud:exemplo", "arweave:exemplo", "storj:exemplo",
+            "filecoin:exemplo", "sia:exemplo", "bittorrent:exemplo", "logmein:exemplo",
+            "gotomypc:exemplo", "screenconnect:exemplo", "connectwise:exemplo", "atera:exemplo",
+            "dameware:exemplo", "remotepc:exemplo", "moonlight:exemplo", "sunshine:exemplo",
+            "steamlink:exemplo", "https&parallel;exemplo", "https&middot;exemplo",
+            "https&centerdot;exemplo", "https&sdot;exemplo", "https&circ;exemplo",
+            "https&sim;exemplo", "https&macr;exemplo", "https&oline;exemplo",
+            "https&mdash;exemplo", "https&ndash;exemplo", "https&hellip;exemplo",
+            "https&mldr;exemplo", "https&bull;exemplo", "https&bullet;exemplo",
+            "https&laquo;exemplo", "https&raquo;exemplo", "https&lsaquo;exemplo",
+            "https&rsaquo;exemplo", "https&prime;exemplo", "https&Prime;exemplo",
+            "https&deg;exemplo", "https&para;exemplo", "https&sect;exemplo",
+            "https&dagger;exemplo", "https&Dagger;exemplo", "https&permil;exemplo",
+            "https&pertenk;exemplo", "https&lbrace;exemplo", "https&rbrace;exemplo",
+            "https&lbrack;exemplo", "https&rbrack;exemplo", "https&lparen;exemplo",
+            "https&rparen;exemplo", "https&lang;exemplo", "https&rang;exemplo",
+            "https&langle;exemplo", "https&rangle;exemplo", "https&vellip;exemplo",
+            "https&ctdot;exemplo", "https&utdot;exemplo", "https&dtdot;exemplo",
+            "https&compfn;exemplo", "https&smallcircle;exemplo", "https&ring;exemplo",
+            "https&acute;exemplo", "https&cedil;exemplo", "https&uml;exemplo",
+            "https&breve;exemplo", "https&dot;exemplo", "https&die;exemplo",
+            "mailto&parallel;contato", "mailto&middot;contato",
+            "https&PARALLEL;exemplo", "https&Middot;exemplo", "localhost+8080", "localhost+ 8080",
+            "localhost=8080", "localhost= 8080", "localhost~8080", "localhost~ 8080",
+            "localhost*8080", "localhost* 8080", "localhost!8080", "localhost! 8080",
+            "localhost$8080", "localhost$ 8080", "localhost%8080", "localhost% 8080",
+            "localhost^8080", "localhost^ 8080", "localhost&8080", "localhost& 8080",
+            "localhost(8080", "localhost( 8080", "localhost[8080", "localhost[ 8080",
+            "localhost{8080", "localhost{ 8080", "localhost<8080", "localhost< 8080",
+            "localhost\\8080", "localhost\\ 8080", "localhost'8080", "localhost' 8080",
+            "localhost\"8080", "localhost\" 8080", "localhost`8080", "localhost` 8080",
+            "localhost>8080", "localhost> 8080", "localhost. 8080", "local_host:8080",
+            "localdomain:8080", "local_host; 8080", "localdomain, 443", "aa-bb-cc-dd-ee-ff-00-11",
+            "aa_bb_cc_dd_ee_ff_00_11", "aabb-ccdd-eeff", "aabb_ccdd_eeff", "0011_2233_4455",
+            "AA-BB-CC-DD-EE-FF-00-11", "127+0+0+1", "10+0+1", "192+168+1+1", "127~0~0~1", "10~0~1",
+            "192~168~1~1", "127*0*0*1", "10*0*1", "192*168*1*1", "127!0!0!1", "10!0!1",
+            "192!168!1!1", "127$0$0$1", "10$0$1", "192$168$1$1", "127%0%0%1", "10%0%1",
+            "192%168%1%1", "127^0^0^1", "10^0^1", "192^168^1^1", "127&0&0&1", "10&0&1",
+            "192&168&1&1", "127/0/0/1", "10/0/1", "192/168/1/1", "127\\0\\0\\1", "10\\0\\1",
+            "192\\168\\1\\1", "127?0?0?1", "10?0?1", "192?168?1?1", "127#0#0#1", "10#0#1",
+            "192#168#1#1", "127=0=0=1", "10=0=1", "192=168=1=1", "127<0<0<1", "10<0<1",
+            "192<168<1<1", "127>0>0>1", "10>0>1", "192>168>1>1", "127:0:0:1",
+            "192:168:1:1", "127:1", "127 - 0 - 0 - 1", "127 _ 0 _ 0 _ 1", "127 , 0 , 0 , 1",
+            "10 - 0 - 0 - 1",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, palavra comum/
+        # nome sozinho, versão, hora, ano, enumeração, placar,
+        # soma de duas partes, atribuição, codificação
+        # espaçada e pontuação de rótulo seguem legítimos.
+        for apelido in (
+            "Safari: Sul", "Teams: Sul", "Origin: Sul", "Mega: Sul", "Ledger: Sul", "Cosmos: Sul",
+            "Tron: Sul", "Tor: Sul", "Outline: Sul", "Phantom: Sul", "Safari Sul", "Teams Sul",
+            "Mega Sul", "Versão 10.0.1.", "Versão 1.2.3", "Hora 12:30:45", "Hora 10:0:1", "10:20:30:40",
+            "Localhost: 2026", "Localhost, 2026", "Localhost. 2026", "Localhost+ 2026",
+            "Localhost+ Sul", "Localhost: Sul", "Localdomain: Sul", "Localdomain Sul",
+            "Local_Host: Sul", "Data=2026", "Nota &middot; Sul", "Nota &parallel; Sul",
+            "Nota &mdash; Sul", "Projeto %40 Sul", "Nota &colon; Sul", "Cursor&#32;Sul",
+            "Nota&TAB;Sul", "Feed&middot;Sul", "Feed!Sul", "Feed+Sul", "Arquivo/Sul",
+            "Git+SSH Sul", "Placar 10-1", "Placar 10 - 1", "Soma 127+1", "Soma 10+1",
+            "Fases 1 - 2 - 3 - 4", "Fase 0011:2233", "Fase aabb-ccdd", "Fase aa-bb-cc",
+            "Fase 01:02:03:04", "Content: Sul", "Max: Sul", "Wire: Sul", "Acct: Sul",
+            "Weather: Sul", "Warp: Sul", "https-exemplo", "Nota&horbar;Sul",
+            "Enumeração 1, 2, 3, 4", "Fase aa bb cc", "Codigo aabbccddeeff",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -188,3 +188,30 @@ espaço (`Cursor&#32;Sul`, `Nota&TAB;Sul`) e pontuação de
 rótulo (`Feed!Sul`, `Feed+Sul`, `Arquivo/Sul`,
 `Git+SSH Sul`) seguem legítimos; a regressão é
 exclusivamente sintética.
+
+### Follow-up sintético — esquema restante e separador de host
+
+O mesmo bloqueio também cobre esquema registrado ou de aplicativo
+restante na forma de esquema (`dntp:`, `safari:`, `teams:`,
+`dropbox:`), entidade real restante do mesmo separador
+(`https&parallel;exemplo`, `https&middot;exemplo`,
+`https&lbrace;exemplo`, `https&mdash;exemplo`), `localhost` com
+outra pontuação na porta ou grafia `local_host`/`localdomain`
+(`localhost+8080`, `localhost= 8080`, `localhost. 8080`,
+`local_host:8080`, `localdomain:8080`), MAC/EUI-64 e agrupado com
+hífen ou sublinhado (`aa-bb-cc-dd-ee-ff-00-11`, `aabb-ccdd-eeff`,
+`aabb_ccdd_eeff`) e IPv4 privado/loopback com outro separador,
+dois-pontos ou separador espaçado (`127+0+0+1`, `10~0~0~1`,
+`192*168*1*1`, `127:0:0:1`, `127 - 0 - 0 - 1`). Rótulo com espaço
+depois dos dois-pontos (`Safari: Sul`, `Teams: Sul`,
+`Origin: Sul`, `Mega: Sul`, `Localdomain: Sul`), palavra comum ou
+nome sozinho, versão inclusive com ponto final anunciado
+(`Versão 10.0.1.`), hora (`Hora 12:30:45`), ano
+(`Localhost: 2026`, `Localhost. 2026`, `Localhost+ 2026`),
+enumeração, placar (`Placar 10-1`), soma de duas partes
+(`Soma 127+1`), atribuição (`Data=2026`), codificação espaçada
+dos dois lados (`Projeto %40 Sul`, `Nota &middot; Sul`), espaço
+codificado virando rótulo com espaço (`Cursor&#32;Sul`,
+`Nota&TAB;Sul`) e pontuação de rótulo (`Feed!Sul`, `Feed+Sul`,
+`Arquivo/Sul`, `Git+SSH Sul`) seguem legítimos; a regressão é
+exclusivamente sintética.
