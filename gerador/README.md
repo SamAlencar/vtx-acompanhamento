@@ -485,3 +485,25 @@ virando rótulo com espaço nem pontuação de rótulo; a
 regressão `test_followup22_rejeita_esquema_e_entidade_restantes`
 (99 recusadas e 34 legítimas) é exclusivamente
 sintética.
+
+Follow-up VTX-097 (rodada watchdog das 12:35), só com
+sintético, fechou no mesmo gerador variantes restantes do
+mesmo mecanismo: esquema de identidade, cofre, desenho,
+recrutamento, correio, projeto e CRM restante na forma de
+esquema (`keycloak:exemplo`, `1password:exemplo`,
+`sketch:exemplo`, `avature:exemplo`, `brevo:exemplo`,
+`proofhub:exemplo` e afins, na lista de palavra comum) e
+entidade restante cirílica, matemática, de caixa, triângulo,
+circulada ou cópia (`https&Acy;exemplo`,
+`https&bigcap;exemplo`, `https&boxDL;exemplo`,
+`https&blacktriangledown;exemplo`, `https&circledR;exemplo`),
+sem sobrebloquear rótulo com espaço depois dos dois-pontos
+(`Keycloak: Sul`, `Sketch: Sul`, `Brevo: Sul`), nome sozinho,
+entidade espaçada ou de rótulo (`Nota &Acy; Sul`,
+`Feed&Acy;Sul`), versão inclusive com ponto misto e ponto
+final, hora inclusive espaçada, ano, enumeração curta,
+placar, soma de duas partes, atribuição, codificação
+espaçada dos dois lados, espaço codificado virando rótulo
+com espaço nem pontuação de rótulo; a regressão
+`test_followup23_rejeita_esquema_e_entidade_restantes`
+(97 recusadas e 34 legítimas) é exclusivamente sintética.

@@ -1039,6 +1039,30 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "onelogin", "pingidentity", "jumpcloud", "duo",
     "lastpass", "bitwarden", "dashlane", "keeper",
     "nordpass", "protonpass", "enpass",
+    # Identidade, cofre, desenho, recrutamento, correio,
+    # projeto e CRM restantes também só recusam na forma de
+    # esquema ("keycloak:exemplo", "1password:exemplo",
+    # "sketch:exemplo", "avature:exemplo", "brevo:exemplo",
+    # "proofhub:exemplo"); rótulo com espaço
+    # ("Keycloak: Sul", "Sketch: Sul", "Brevo: Sul") e nome
+    # sozinho seguem legítimos.
+    "keycloak", "authentik", "authelia", "zitadel",
+    "fusionauth", "supertokens", "stytch", "workos",
+    "frontegg", "cognito", "forgerock", "pingone",
+    "wso2", "gluu", "kanidm", "logto",
+    "descope", "hanko", "ory", "roboform",
+    "passbolt", "vaultwarden", "1password", "sketch",
+    "invision", "zeplin", "abstract", "marvel",
+    "axure", "balsamiq", "uizard", "visily",
+    "avature", "phenom", "eightfold", "beamery",
+    "loxo", "manatal", "hireez", "seekout",
+    "brevo", "mailjet", "elasticemail", "smtp2go",
+    "sendinblue", "mailersend", "mailtrap", "sendpulse",
+    "moosend", "omnisend", "getresponse", "aweber",
+    "campaignmonitor", "emarsys", "sailthru", "proofhub",
+    "paymo", "azendoo", "ntask", "teamworkdesk",
+    "freshsales", "copper", "insightly", "nimble",
+    "salesflare",
 )
 
 
@@ -1712,6 +1736,22 @@ _ENTIDADES_SEPARADOR = {
     "planckh": "·", "numero": "·", "telrec": "·", "blank": "·",
     "squ": "·", "squf": "·", "triangledown": "·", "lozf": "·",
     "marker": "·", "target": "·", "Diamond": "·", "diamsuit": "·",
+    # Entidade restante cirílica, matemática, de caixa,
+    # triângulo, circulada ou cópia ("https&Acy;exemplo",
+    # "https&bigcap;exemplo", "https&boxDL;exemplo",
+    # "https&blacktriangledown;exemplo",
+    # "https&circledR;exemplo") decodifica como separador na
+    # cópia de detecção; espaçada dos dois lados
+    # ("Nota &Acy; Sul") e pontuação de rótulo colada em
+    # palavra comum ("Feed&Acy;Sul") seguem legítimas.
+    "Acy": "·", "acy": "·", "Bcy": "·", "bcy": "·",
+    "angst": "·", "approx": "·", "Assign": "·", "Backslash": "·",
+    "Barwed": "·", "because": "·", "between": "·", "bigcap": "·",
+    "bigcup": "·", "bigoplus": "·", "bigotimes": "·", "blacktriangledown": "·",
+    "blacktriangleleft": "·", "blacktriangleright": "·", "bot": "·", "bowtie": "·",
+    "boxDL": "·", "boxDR": "·", "boxUL": "·", "boxUR": "·",
+    "caret": "·", "caron": "·", "Cedilla": "·", "circledR": "·",
+    "circledS": "·", "copysr": "·", "coprod": "·", "ContourIntegral": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.

@@ -1434,3 +1434,47 @@ de uso real e decisão continuar/pivotar antes de
 cliente/repositório real. Sem A2 executada, custo,
 publicação, segredo, dado real ou pessoal, ou mudança
 administrativa nem de configuração Cloudflare; só sintético.
+
+Follow-up VTX-097 do produtor Devi, rodada watchdog das
+12:35, só com sintético, sobre a main `93ea9b34` (merge do
+PR #44) e nenhum PR aberto reconfirmados pela API antes de
+produzir: sondagem de variantes restantes do mesmo mecanismo
+reproduziu escapes e fechou no mesmo gerador — esquema de
+identidade, cofre, desenho, recrutamento, correio, projeto e
+CRM restante na forma de esquema (`keycloak:exemplo`,
+`1password:exemplo`, `sketch:exemplo`, `avature:exemplo`,
+`brevo:exemplo`, `proofhub:exemplo` e afins, na lista de
+palavra comum) e entidade restante cirílica, matemática, de
+caixa, triângulo, circulada ou cópia (`https&Acy;exemplo`,
+`https&bigcap;exemplo`, `https&boxDL;exemplo`,
+`https&blacktriangledown;exemplo`, `https&circledR;exemplo`),
+sem sobrebloquear rótulo com espaço depois dos dois-pontos
+(`Keycloak: Sul`, `Sketch: Sul`, `Brevo: Sul`), nome sozinho,
+entidade espaçada ou de rótulo (`Nota &Acy; Sul`,
+`Feed&Acy;Sul`), versão inclusive com ponto misto e ponto
+final, hora inclusive espaçada, ano, enumeração curta,
+placar, soma de duas partes, atribuição, codificação
+espaçada dos dois lados, espaço codificado virando rótulo
+com espaço nem pontuação de rótulo (regressão sintética nova
+`test_followup23_rejeita_esquema_e_entidade_restantes`, 97
+recusadas e 34 legítimas, regra espelhada em
+`gerador/README.md`; suíte `test_gerador_projetos` 57/57
+local em árvore simulada com a biblioteca canônica
+`backlog_lib` da main do `vtx-core`, `py_compile` ok, ruff
+indisponível local declarado, CI é o gate integral na HEAD
+final exata). Reuso: mesmo gerador, fixture sintética
+`demo-org/*`, biblioteca canônica `backlog_lib`, testes
+`unittest` e workflows existentes; nenhuma skill, knowledge,
+script ou template adicional foi necessário e nenhum
+serviço, dependência ou dado novo entrou. Frequência de
+acesso: o registro canônico é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de
+reconciliação VTX-097); este repositório não mantém arquivo
+de frequência próprio, e nenhum registro foi fabricado aqui.
+VTX-097 segue parcial nomeada, não concluída, com
+`em andamento` preservado na reconciliação do core.
+Pendência nomeada inalterada, dono Samuel: VTX-094, semana
+de uso real e decisão continuar/pivotar antes de
+cliente/repositório real. Sem A2 executada, custo,
+publicação, segredo, dado real ou pessoal, ou mudança
+administrativa nem de configuração Cloudflare; só sintético.
