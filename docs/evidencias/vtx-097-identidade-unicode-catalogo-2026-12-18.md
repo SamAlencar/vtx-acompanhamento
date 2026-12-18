@@ -134,3 +134,26 @@ nomeada inalterada, dono Samuel: VTX-094, semana de uso real e
 decisão continuar/pivotar antes de cliente/repositório real. Sem A2
 executada, custo, publicação, segredo, dado real ou pessoal, ou
 mudança administrativa; só sintético.
+
+## Follow-up do revisor corretor independente do PR #757 do vtx-core
+
+Sondagem só com sintético sobre a `main` pós-PR #29
+(`5f432bea4e5b8d9067b5b605eae1eb52b10d58f9`) reproduziu variantes
+do mesmo mecanismo: domínio com ponto final de outro alfabeto
+(siríaco U+0701/U+0702, hebraico U+05C3, armênio U+0589, birmanês
+U+104B, etíope U+1362, mongol U+1803, ponto elevado U+2E33,
+separador decimal árabe U+066B, ponto final árabe U+06D4, vai
+U+A60E e ponto médio de separação U+2E31) entre letras, contato
+com a circulado (U+24D0)/parentesado (U+249C) de rótulo único e
+apelido com homóglifo cherokee (U+13AA)/grego upsilon (U+03C5)
+duplicando o comum. Fechadas no mesmo gerador sem sobrebloquear
+vírgula espaçada (`Aurora, Sul`), apelido com versão,
+`Projeto Arroba` nem enumeração `Projeto (a) Sul`; regressão
+sintética nova e regra no `gerador/README.md`. Reuso: mesmo
+gerador, fixture sintética, biblioteca canônica `backlog_lib` e
+workflows existentes; nenhum serviço, dependência ou dado novo.
+Pendência nomeada inalterada, dono Samuel: VTX-094, semana de uso
+real e decisão continuar/pivotar antes de cliente/repositório
+real. Sem A2 executada, custo, publicação, segredo, dado real ou
+pessoal, ou mudança administrativa; só sintético. Produtor do
+follow-up não revisa nem mescla o próprio PR.

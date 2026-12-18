@@ -872,6 +872,56 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+    def test_followup2_rejeita_ponto_final_alfabeto_e_homoglifo(self):
+        # Variantes sondadas pelo revisor corretor independente do
+        # PR #757 do vtx-core só com sintético: domínio com ponto
+        # final de outro alfabeto entre letras, contato com a
+        # circulado/parentesado de rótulo único e apelido com
+        # homóglifo cherokee/grego duplicando o comum.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "cliente\u0701exemplo\u0701com",
+            "cliente\u0702exemplo\u0702com",
+            "cliente\u05c3exemplo\u05c3com",
+            "cliente\u0589exemplo\u0589com",
+            "cliente\u104bexemplo\u104bcom",
+            "cliente\u1362exemplo\u1362com",
+            "cliente\u1803exemplo\u1803com",
+            "cliente\u2e33exemplo\u2e33com",
+            "cliente\u066bexemplo\u066bcom",
+            "cliente\u06d4exemplo\u06d4com",
+            "cliente\ua60eexemplo\ua60ecom",
+            "cliente\u2e31exemplo\u2e31com",
+            "contato\u24d0exemplo",
+            "contato \u249c exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for apelido in ("\u13aaurora", "A\u03c5rora"):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][1].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: vírgula espaçada, versão, arroba final
+        # e enumeração (a) seguem legítimos.
+        for apelido in (
+            "Aurora, Sul", "Aurora 2.0", "Projeto Arroba",
+            "Projeto (a) Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 
 if __name__ == "__main__":
     unittest.main()

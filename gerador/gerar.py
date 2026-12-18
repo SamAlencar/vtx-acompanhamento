@@ -432,18 +432,29 @@ def _validar_apelido(apelido: Any) -> str:
     # ideográfico/meio-largo (U+3002/U+FF61), que o NFKC não converte,
     # vira ponto comum — "cliente。exemplo。com" é o mesmo domínio.
     deteccao = (
-        unicodedata.normalize("NFKC", apelido.replace("\u2100", "@").replace("\u2101", "@").replace("\u02d9", "."))
+        unicodedata.normalize(
+            "NFKC",
+            apelido.replace("\u2100", "@")
+            .replace("\u2101", "@")
+            .replace("\u02d9", ".")
+            .replace("\u24d0", "@")
+            .replace("\u249c", "@"),
+        )
         .replace("\u3002", ".")
         .replace("\uff61", ".")
     )
     # Ponto médio/grego/katakana/rúnico/bullet/operador, vírgula
     # ideográfica/fullwidth/árabe/baixa/armênia/invertida, ponto
-    # acima e elipse entre letras são o mesmo
+    # acima, elipse e ponto final de outro alfabeto (siríaco,
+    # hebraico, armênio, birmanês, etíope, mongol, árabe, vai)
+    # entre letras são o mesmo
     # separador de domínio ("cliente·exemplo·com"); espaçado
     # ("Aurora · Sul") segue separador legítimo de rótulo. Barras de
     # fração/divisão e contrabarra de operador são a mesma barra.
     deteccao = re.sub(
         r"(?<=[^\W_])[\u00b7\u0387\u2027\u22c5\u30fb\u16eb\u2022"
+        r"\u0701\u0702\u05c3\u0589\u104a\u104b\u1361\u1362\u1802\u1803"
+        r"\u2e33\u066b\u06d4\ua60e\u2e31"
         r"\u2219\u3001\u2026\u2025\u060c\u201a\u055d\u2e41\u2e32,]"
         r"(?=[^\W_])",
         ".",
@@ -518,6 +529,11 @@ _HOMOGLIFOS = str.maketrans(
         "\ua7af": "Q", "\u0280": "R", "\ua731": "S", "\u1d1b": "T",
         "\u1d1c": "U", "\u1d20": "V", "\u1d21": "W", "\u028f": "Y",
         "\u1d22": "Z", "\uab53": "X",
+        # Homóglifos restantes: cherokee, grego upsilon/nu/omega e
+        # cirílico ucraniano/dze/ha/je.
+        "\u13aa": "A", "\u03c5": "u", "\u03bd": "v", "\u03c9": "w",
+        "\u0406": "I", "\u0456": "i", "\u0405": "S", "\u0455": "s",
+        "\u04bb": "h", "\u0408": "J", "\u0458": "j",
     }
 )
 
