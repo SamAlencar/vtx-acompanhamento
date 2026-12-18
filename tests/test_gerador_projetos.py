@@ -1148,6 +1148,143 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+    def test_followup4_rejeita_pontuacao_restante_e_a_envolvente(self):
+        # Variantes restantes do mesmo mecanismo sondadas só com
+        # sintético sobre a main pós-PR #31: pontuação de frase de
+        # outros alfabetos entre letras (inclusive suplementares e
+        # formas que o NFKC converteria em ASCII), A/a em qualquer
+        # grafia com marca envolvente e homóglifo restante
+        # duplicando o comum.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for sep in (
+            "\u0833", "\u0f0f", "\u1b5a", "\u1bfc", "\u1cc0",
+            "\u2cfe", "\ua9c8", "\uabeb", "\u037e", "\u2047",
+            "\U00011047", "\U000111c5", "\U00016af5",
+            "\U00016e98", "\U0001da88", "\U00010a56",
+            "\U00010101",
+        ):
+            apelido = f"cliente{sep}exemplo{sep}com"
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for apelido in (
+            "contatoA\u0488exemplo", "contatoa\u1abeexemplo",
+            "contatoA\ua670exemplo", "contato\uff21\u20ddexemplo",
+            "contato\U0001d400\u20ddexemplo",
+            "contato\u00c1\u20ddexemplo",
+            "contato\U0001f150exemplo", "contato\U0001f170exemplo",
+            "contato\u1d2c\u20ddexemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for base, apelido in (
+            ("Aurora", "\u1d2curora"), ("Bola", "\u1d2eola"),
+            ("Delta", "\u13a0elta"), ("Rota", "\u13a1ota"),
+            ("Onda", "\ua4f3nda"), ("Mesa", "\u0544esa"),
+            ("Farol", "\u0556arol"), ("Cais", "\u03fdais"),
+            ("Sul", "\u13cdul"), ("Terra", "\ua4d4erra"),
+            ("aurora", "\u1d43urora"),
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, b=base, a=apelido: (
+                    m["projetos"][0].update(apelido=b),
+                    m["projetos"][1].update(apelido=a),
+                )
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: pontuação/A envolvente espaçados,
+        # apóstrofo, adaga, e-comercial sem espaço, versão e
+        # enumeração seguem legítimos.
+        for apelido in (
+            "Aurora \u2cfe Sul", "Projeto \U0001f150 Sul",
+            "O'Brien", "Aurora\u2020Sul", "Aurora&Sul",
+            "Aurora 2.0", "Projeto (a) Sul", "Aurora, Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+    def test_revisor32_rejeita_bullet_geometrico_e_caixa_oposta(self):
+        # Sondagem limitada do revisor corretor só com sintético:
+        # bullet geométrico/estrela/operador de ponto, barra partida,
+        # seção/parágrafo e dois-pontos modificador entre letras são
+        # o mesmo separador de domínio; A alfa maiúsculo e cherokee
+        # minúsculo com marca envolvente são o mesmo contato; e a
+        # caixa oposta do homóglifo já mapeado (cherokee minúsculo,
+        # grego/cirílico/armênio) duplicava o comum.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for sep in (
+            "\u25cf", "\u25cb", "\u25a0", "\u25a1", "\u25c6",
+            "\u25c7", "\u2605", "\u2606", "\u25b8", "\u25ab",
+            "\u2218", "\u22c4", "\u22c6", "\u00a6", "\u00a7",
+            "\u00b6", "\u00a1", "\u00bf", "\u02d0", "\u02d1",
+            "\u02f8", "\u2b50", "\u2b1b", "\u2726",
+            "\U0001f7e0", "\U0001f532",
+        ):
+            apelido = f"cliente{sep}exemplo{sep}com"
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for apelido in (
+            "contato\u2c6d\u20ddexemplo",
+            "contato\uab7a\u20ddexemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for base, apelido in (
+            ("Delta", "\uab70elta"), ("Rota", "\uab71ota"),
+            ("Aurora", "\uab7aurora"), ("Sul", "\uab9dul"),
+            ("Bola", "\u13fcola"), ("Bola", "\u03b2ola"),
+            ("Eixo", "\u03b5ixo"), ("Horta", "\u03b7orta"),
+            ("Mesa", "\u03bcesa"), ("Uva", "\u03a5va"),
+            ("Bola", "\u0432ola"), ("Yoga", "\u0423oga"),
+            ("Mesa", "\u0574esa"), ("Farol", "\u0586arol"),
+            ("Aurora", "\u2c6durora"), ("Gelo", "\ua7acelo"),
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, b=base, a=apelido: (
+                    m["projetos"][0].update(apelido=b),
+                    m["projetos"][1].update(apelido=a),
+                )
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: separador geométrico espaçado segue
+        # rótulo legítimo, como apóstrofo e e-comercial sem espaço.
+        for apelido in (
+            "Aurora \u25cf Sul", "Aurora \u2605 Sul",
+            "Aurora \u00a7 Sul", "Projeto \u25a0 Sul",
+            "Aurora \u00b6 Sul", "O'Brien", "Aurora&Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 
 if __name__ == "__main__":
     unittest.main()

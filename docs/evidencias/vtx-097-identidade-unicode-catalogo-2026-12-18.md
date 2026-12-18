@@ -255,3 +255,78 @@ real e decisão continuar/pivotar antes de cliente/repositório
 real. Sem A2 executada, custo, publicação, segredo, dado real ou
 pessoal, ou mudança administrativa nem de configuração
 Cloudflare; só sintético.
+
+## Follow-up do produtor (rodada watchdog das 07:20)
+
+Sondagem só com sintético sobre a `main` pós-PR #31
+(`668e3a3c0250358d1d12dfa2fce3556858183923`, sem PR aberto no
+`vtx-acompanhamento` ao conferir) reproduziu variantes restantes do
+mesmo mecanismo: domínio com pontuação de frase de outros alfabetos
+ainda não enumerados entre letras (samaritano, tibetano, balinês,
+batak, sundanês, copta U+2CFE, javanês, meetei e dandas/pontos
+finais suplementares como brahmi, sharada, bassa vah, medefaidrin,
+signwriting, kharoshthi e egeu, além de formas que a normalização
+converteria em ASCII, como grego U+037E e dupla interrogação
+U+2047), contato com A/a envolvente restante (marcas Me U+0488,
+U+1ABE e U+A670, A em grafia fullwidth/matemática/acentuada/
+modificadora com envolvente e A negativo circulado/quadrado
+U+1F150/U+1F170) sem espaço e apelido com homóglifo restante
+(letra modificadora, cherokee/lisu latino, símbolo grego e
+armênio men/feh) duplicando o comum. Fechadas no mesmo gerador de
+forma robusta, sem enumerar alfabeto a alfabeto: qualquer
+pontuação de frase de outro alfabeto entre letras vira separador
+na cópia de detecção e qualquer marca envolvente combinante após
+A/a em qualquer grafia vira contato, sem sobrebloquear pontuação
+ou A envolvente espaçados, apóstrofo, adaga, e-comercial sem
+espaço, versão, enumeração nem vírgula espaçada. Sondagem local
+sintética: pontuação Po restante só ASCII/latina e não-frase
+excluída, 0 escapes de marca envolvente Me e de variante de A,
+legítimos aceitos; suíte `test_gerador_projetos` 33/33 local com a
+biblioteca canônica disponível localmente (CI é o gate integral na
+HEAD exata), `py_compile` ok, ruff indisponível local declarado.
+Reuso: mesmo gerador, fixture sintética `demo-org/*`, biblioteca
+canônica `backlog_lib`, testes `unittest` e workflows existentes;
+nenhum serviço, dependência ou dado novo. Frequência de acesso: o
+registro canônico desta execução é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de reconciliação
+VTX-097); este repositório não mantém arquivo de frequência
+próprio, e nenhum registro foi fabricado aqui. Pendência nomeada
+inalterada, dono Samuel: VTX-094, semana de uso real e decisão
+continuar/pivotar antes de cliente/repositório real. Sem A2
+executada, custo, publicação, segredo, dado real ou pessoal, ou
+mudança administrativa nem de configuração Cloudflare; só
+sintético. Produtor deste follow-up não revisa nem mescla o
+próprio PR.
+
+## Correção do revisor corretor (PR #32)
+
+Sondagem limitada de variantes do mesmo mecanismo só com sintético
+sobre a HEAD despachada (`9dd4f29eb0682177a530c8dab685254de393f209`,
+CI 2/2 verde, sem comentários) reproduziu escapes e fechou no mesmo
+gerador: domínio com bullet geométrico/estrela (círculo, quadrado,
+losango, triângulo, estrela e formas coloridas), operador de
+anel/losango/estrela, barra partida, seção/parágrafo, exclamação/
+interrogação invertidas e dois-pontos modificador/triangular entre
+letras; contato com A alfa maiúsculo (U+2C6D) ou cherokee minúsculo
+(U+AB7A) e marca envolvente combinante sem espaço; e duplicidade
+pela caixa oposta do homóglifo já mapeado (cherokee minúsculo,
+grego/cirílico/armênio minúsculo, alfa/script G/chi maiúsculos),
+pois a chave é sem caixa e só uma caixa estava mapeada — restam só
+pares de visual distinto já mapeados nas duas caixas (nu, palochka,
+vo, seh). Sem sobrebloquear separador geométrico espaçado,
+apóstrofo nem e-comercial sem espaço (sondagem local sintética:
+40/40 separadores recusados, 14/14 legítimos aceitos, duplicidades
+na mesma chave; `py_compile` ok, ruff indisponível local declarado,
+CI é o gate integral na HEAD final exata). Reuso: mesmo gerador,
+fixture sintética `demo-org/*`, biblioteca canônica `backlog_lib`,
+testes `unittest` e workflows existentes; nenhum serviço,
+dependência ou dado novo. Frequência de acesso: o registro
+canônico desta execução é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de reconciliação
+VTX-097); este repositório não mantém arquivo de frequência próprio,
+e nenhum registro foi fabricado aqui. Pendência nomeada inalterada,
+dono Samuel: VTX-094, semana de uso real e decisão
+continuar/pivotar antes de cliente/repositório real. Sem A2
+executada, custo, publicação, segredo, dado real ou pessoal, ou
+mudança administrativa nem de configuração Cloudflare; só
+sintético.

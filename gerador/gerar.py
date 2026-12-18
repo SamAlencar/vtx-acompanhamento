@@ -413,6 +413,100 @@ def _tem_caractere_oculto(texto: str) -> bool:
     )
 
 
+# Pontuação que não é de frase (apóstrofo de nome, primo, adaga, por
+# mil, seção, referência, asterismo e formas ASCII de apresentação/
+# fullwidth) não vira separador de domínio: "O'Brien" e "Aurora†Sul"
+# seguem rótulos legítimos.
+_PONTUACAO_NAO_FRASE = set(
+    "\u055a\u05f3\u05f4\u2016\u2017\u2020\u2021\u2030\u2031"
+    "\u2032\u2033\u2034\u2035\u2036\u2037\u2038\u203b\u203e"
+    "\u2041\u2042\u204a\u204b\u204c\u204d\u204e\u2050\u2051"
+    "\u2053\u2055\u3003\u303d\ufe13\ufe14\ufe15\ufe16\ufe49"
+    "\ufe4a\ufe4b\ufe4c\ufe54\ufe55\ufe56\ufe57\ufe5f\ufe60"
+    "\ufe61\ufe68\ufe6a\uff01\uff02\uff03\uff05\uff06\uff07"
+    "\uff0a\uff0f\uff1a\uff1b\uff1f\uff3c"
+)
+
+
+def _eh_separador_dominio(caractere: str) -> bool:
+    if caractere in _PONTUACAO_NAO_FRASE:
+        return False
+    codigo = ord(caractere)
+    if unicodedata.category(caractere) == "Po" and (
+        codigo >= 0x037E or caractere in "\u00a1\u00a7\u00b6\u00bf"
+    ):
+        return True
+    # Bullet geométrico/estrela e operador de ponto/anel/losango
+    # entre letras são o mesmo separador que o bullet comum
+    # ("cliente\u25cfexemplo\u25cfcom", "cliente\u2605exemplo\u2605com"),
+    # assim como barra partida, dois-pontos modificador e ponto
+    # triangular; espaçados seguem separador legítimo de rótulo.
+    return (
+        caractere in "\u00a6\u2218\u22c4\u22c6\u02d0\u02d1\u02f8"
+        or 0x25A0 <= codigo <= 0x25FF
+        or 0x2B1B <= codigo <= 0x2B2E
+        or codigo in {0x2605, 0x2606, 0x2B50}
+        or 0x2726 <= codigo <= 0x2727
+        or 0x2736 <= codigo <= 0x274B
+        or 0x1F532 <= codigo <= 0x1F53D
+        or 0x1F7E0 <= codigo <= 0x1F7EB
+    )
+
+
+def _separador_dominio_outro_alfabeto(texto: str) -> str:
+    # Qualquer pontuação (categoria Po) de outro alfabeto entre
+    # letras/dígitos é o mesmo separador de domínio, sem enumerar
+    # alfabeto a alfabeto: samaritano, tibetano, balinês, batak,
+    # sundanês, copta, javanês e os dandas/pontos finais dos
+    # alfabetos suplementares fecham pelo mesmo mecanismo.
+    # Espaçada segue separador legítimo de rótulo.
+    caracteres = list(texto)
+    for indice, caractere in enumerate(caracteres):
+        if (
+            not _eh_separador_dominio(caractere)
+            or indice == 0
+            or indice == len(caracteres) - 1
+        ):
+            continue
+        anterior = unicodedata.category(caracteres[indice - 1])[0]
+        seguinte = unicodedata.category(caracteres[indice + 1])[0]
+        if anterior in "LNM" and seguinte in "LNM":
+            caracteres[indice] = "."
+    return "".join(caracteres)
+
+
+def _contato_a_envolvente(texto: str) -> str:
+    # A/a em qualquer grafia (fullwidth, matemática, acentuada ou
+    # homóglifo) com qualquer marca envolvente combinante (categoria
+    # Me: círculo/quadrado/losango/barra/tela/keycap/triângulo,
+    # parênteses sobrepostos e sinais cirílicos de milhar) entre
+    # caracteres sem espaço é o mesmo contato decorado; espaçado
+    # segue enumeração legítima.
+    base = unicodedata.normalize(
+        "NFD", unicodedata.normalize("NFKC", texto)
+    ).translate(_HOMOGLIFOS)
+    resultado: list[str] = []
+    indice = 0
+    while indice < len(base):
+        caractere = base[indice]
+        if caractere in "Aa" and resultado and not resultado[-1].isspace():
+            fim = indice + 1
+            envolvente = False
+            while fim < len(base) and unicodedata.category(base[fim]) in {
+                "Mn",
+                "Me",
+            }:
+                envolvente = envolvente or unicodedata.category(base[fim]) == "Me"
+                fim += 1
+            if envolvente and fim < len(base) and not base[fim].isspace():
+                resultado.append("@")
+                indice = fim
+                continue
+        resultado.append(caractere)
+        indice += 1
+    return "".join(resultado)
+
+
 def _validar_apelido(apelido: Any) -> str:
     """Apelido é rótulo curto por código, nunca contato, URL ou documento.
 
@@ -435,17 +529,25 @@ def _validar_apelido(apelido: Any) -> str:
     # caracteres sem espaço é o mesmo contato ("contato\u24b6exemplo");
     # espaçado segue enumeração legítima ("Projeto \u24b6 Sul").
     apelido_deteccao = re.sub(
-        r"(?<=\S)[\u24b6\U0001f130\U0001f110\u1d00](?=\S)", "@", apelido
+        r"(?<=\S)[\u24b6\U0001f130\U0001f110\U0001f150\U0001f170\u1d00](?=\S)", "@", apelido
     )
-    # A/a com marca envolvente combinante (círculo/quadrado/losango/
-    # círculo com barra/tela/keycap/triângulo) entre caracteres sem
-    # espaço é o mesmo contato
-    # decorado; espaçado segue enumeração legítima.
-    apelido_deteccao = re.sub(
-        r"(?<=\S)[Aa][\u20dd\u20de\u20df\u20e0\u20e2\u20e3\u20e4](?=\S)",
-        "@",
-        apelido_deteccao,
+    # A/a em qualquer grafia com marca envolvente combinante entre
+    # caracteres sem espaço é o mesmo contato decorado; espaçado
+    # segue enumeração legítima.
+    # Antes de qualquer NFKC: pontuação de frase que ele converteria
+    # em ASCII (grego U+037E, dupla interrogação U+2047) também é
+    # separador de domínio entre letras.
+    apelido_deteccao = _separador_dominio_outro_alfabeto(apelido_deteccao)
+    # Grafias que o NFKC do contato envolvente converteria (℀/℁/ⓐ/⒜
+    # e ponto acima) viram contato/separador antes dele.
+    apelido_deteccao = (
+        apelido_deteccao.replace("\u2100", "@")
+        .replace("\u2101", "@")
+        .replace("\u02d9", ".")
+        .replace("\u24d0", "@")
+        .replace("\u249c", "@")
     )
+    apelido_deteccao = _contato_a_envolvente(apelido_deteccao)
     deteccao = (
         unicodedata.normalize(
             "NFKC",
@@ -500,6 +602,7 @@ def _validar_apelido(apelido: Any) -> str:
     ).translate(
         {0x2044: "/", 0x2215: "/", 0x29F8: "/", 0x29F6: "/", 0x29F5: "\\"}
     )
+    deteccao = _separador_dominio_outro_alfabeto(deteccao)
     if (
         "@" in deteccao
         or "://" in deteccao
@@ -599,6 +702,52 @@ _HOMOGLIFOS = str.maketrans(
         "\u2ca4": "C", "\u2ca5": "c", "\u2ca6": "T", "\u2ca7": "t",
         "\u2ca8": "Y", "\u2ca9": "y", "\u2cac": "X", "\u2cad": "x",
         "\u2cb0": "W", "\u2cb1": "w",
+        # Restantes do mesmo mecanismo: letras modificadoras
+        # maiúsculas/minúsculas, cherokee e lisu latinos, símbolos
+        # gregos e armênio men/feh duplicando o comum.
+        "\u1d2c": "A", "\u1d2e": "B", "\u1d30": "D",
+        "\u1d31": "E", "\u1d33": "G", "\u1d34": "H",
+        "\u1d35": "I", "\u1d36": "J", "\u1d37": "K",
+        "\u1d38": "L", "\u1d39": "M", "\u1d3a": "N",
+        "\u1d3c": "O", "\u1d3e": "P", "\u1d3f": "R",
+        "\u1d40": "T", "\u1d41": "U", "\u2c7d": "V",
+        "\u1d42": "W", "\u1d43": "a", "\u1d47": "b",
+        "\u1d9c": "c", "\u1d48": "d", "\u1d49": "e",
+        "\u1da0": "f", "\u1d4d": "g", "\u02b0": "h",
+        "\u2071": "i", "\u02b2": "j", "\u1d4f": "k",
+        "\u02e1": "l", "\u1d50": "m", "\u207f": "n",
+        "\u1d52": "o", "\u1d56": "p", "\u02b3": "r",
+        "\u02e2": "s", "\u1d57": "t", "\u1d58": "u",
+        "\u1d5b": "v", "\u02b7": "w", "\u02e3": "x",
+        "\u02b8": "y", "\u1dbb": "z",
+        "\u13a0": "D", "\u13a1": "R", "\u13a3": "O",
+        "\u13a5": "V", "\u13ac": "E", "\u13ad": "H",
+        "\u13b3": "W", "\u13cd": "S", "\u13d4": "W",
+        "\u13d8": "J", "\u13d9": "V", "\u13dd": "L",
+        "\u13e2": "P", "\u13e3": "G", "\u13e6": "K",
+        "\u13f4": "B", "\ua4d4": "T", "\ua4df": "M",
+        "\ua4e0": "N", "\ua4e2": "S", "\ua4f0": "E",
+        "\ua4f2": "I", "\ua4f3": "O", "\ua4f4": "U",
+        "\u03fd": "C", "\u03f0": "k", "\u03f1": "p",
+        "\u03fa": "M", "\u0544": "M", "\u0556": "F",
+        # Caixa oposta do mesmo homóglifo: a chave é sem caixa, então
+        # mapear só uma caixa deixava a outra duplicar o comum
+        # (cherokee minúsculo, grego/cirílico/armênio minúsculo,
+        # alfa maiúsculo, script G e chi maiúsculos).
+        "\u2c6d": "A", "\ua7ac": "G", "\ua7ae": "I",
+        "\u01a6": "R", "\ua7b3": "X",
+        "\u03b2": "b", "\u03b5": "e", "\u03b6": "z",
+        "\u03b7": "h", "\u03b9": "i", "\u03ba": "k",
+        "\u03bc": "m", "\u03a5": "U", "\u03a9": "W",
+        "\u037f": "J", "\u03fb": "m", "\u037b": "c",
+        "\u0432": "b", "\u043c": "m", "\u043d": "h",
+        "\u0423": "Y", "\u0574": "m", "\u0586": "f",
+        "\uab70": "d", "\uab71": "r", "\uab73": "o",
+        "\uab75": "v", "\uab7a": "a", "\uab7c": "e",
+        "\uab7d": "h", "\uab83": "w", "\uab8b": "h",
+        "\uab9d": "s", "\uaba4": "w", "\uaba8": "j",
+        "\uaba9": "v", "\uabad": "l", "\uabb2": "p",
+        "\uabb3": "g", "\uabb6": "k", "\u13fc": "b",
     }
 )
 
