@@ -681,3 +681,8 @@ Foram acrescentadas duas regressões sintéticas: test_followup9_transportes_vcs
 Reuso: mesmo gerador, fixture sintética demo-org/*, biblioteca canônica backlog_lib, testes unittest e workflows existentes; nenhuma skill, knowledge, script ou template adicional foi consultado ou necessário. Frequência de acesso: referenciada no registro canônico do vtx-core (registro/frequencia-acesso/2026-12.jsonl); este repositório não mantém arquivo próprio e nenhum evento foi fabricado. Sem clone nem execução local de testes nesta rodada; CI do PR é o gate integral na HEAD exata, e nenhum teste é declarado como executado localmente.
 
 VTX-097 permanece parcial nomeada, não concluída, com em andamento preservado na reconciliação do core. Pendência nomeada inalterada, dono Samuel: VTX-094, semana de uso real e decisão continuar/pivotar antes de cliente/repositório real. Somente dados sintéticos; sem A2, custo, publicação, segredo, dado real/pessoal, mudança administrativa ou configuração Cloudflare. Produtor não revisa nem mescla o próprio PR.
+
+
+## Correção do produtor após CI inicial do PR #38
+
+A primeira execução do workflow identificou dois pontos: o helper de IPv4 hexadecimal só reconhecia o prefixo 0x, embora o padrão de octetos já aceitasse 0b; e um controle com uma sequência percentual longa também acionava a barreira independente contra telefone/documento. O helper agora reconhece 0b e o controle espaçado usa uma codificação curta, preservando a intenção de não decodificar conteúdo separado por espaço. A correção permanece no mesmo PR; CI precisa repetir na HEAD final. Nenhum teste local foi executado.
