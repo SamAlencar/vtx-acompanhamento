@@ -134,3 +134,56 @@ nomeada inalterada, dono Samuel: VTX-094, semana de uso real e
 decisão continuar/pivotar antes de cliente/repositório real. Sem A2
 executada, custo, publicação, segredo, dado real ou pessoal, ou
 mudança administrativa; só sintético.
+
+## Follow-up do revisor corretor independente do PR #757 do vtx-core
+
+Sondagem só com sintético sobre a `main` pós-PR #29
+(`5f432bea4e5b8d9067b5b605eae1eb52b10d58f9`) reproduziu variantes
+do mesmo mecanismo: domínio com ponto final de outro alfabeto
+(siríaco U+0701/U+0702, hebraico U+05C3, armênio U+0589, birmanês
+U+104B, etíope U+1362, mongol U+1803, ponto elevado U+2E33,
+separador decimal árabe U+066B, ponto final árabe U+06D4, vai
+U+A60E e ponto médio de separação U+2E31) entre letras, contato
+com a circulado (U+24D0)/parentesado (U+249C) de rótulo único e
+apelido com homóglifo cherokee (U+13AA)/grego upsilon (U+03C5)
+duplicando o comum. Fechadas no mesmo gerador sem sobrebloquear
+vírgula espaçada (`Aurora, Sul`), apelido com versão,
+`Projeto Arroba` nem enumeração `Projeto (a) Sul`; regressão
+sintética nova e regra no `gerador/README.md`. Reuso: mesmo
+gerador, fixture sintética, biblioteca canônica `backlog_lib` e
+workflows existentes; nenhum serviço, dependência ou dado novo.
+Pendência nomeada inalterada, dono Samuel: VTX-094, semana de uso
+real e decisão continuar/pivotar antes de cliente/repositório
+real. Sem A2 executada, custo, publicação, segredo, dado real ou
+pessoal, ou mudança administrativa; só sintético. Produtor do
+follow-up não revisa nem mescla o próprio PR.
+
+## Correção do revisor independente do PR #30
+
+Sondagem só com sintético sobre a HEAD despachada reproduziu variantes
+do mesmo mecanismo: domínio com pontuação de frase dos mesmos alfabetos
+(siríaco, rúnico, etíope, mongol, tibetano, khmer, vai e árabe) ou
+bullet triangular/hífen/vazio/quadrado entre letras, contato com A
+maiúsculo circulado/quadrado/parentesado ou small caps sem espaço e
+apelido com homóglifo restante (sigma lunado, cirílico qa/we/u
+reto/ha com descendente/palochka, alfa/g latinos, armênio oh/seh,
+cherokee e lisu latinos) duplicando o comum. Fechadas no mesmo gerador
+sem sobrebloquear vírgula espaçada, apelido com versão, `Projeto
+Arroba`, enumeração `Projeto (a) Sul`, A decorado espaçado nem bullet
+espaçado; regressão sintética nova e regra no `gerador/README.md`.
+Reuso: mesmo gerador, fixture sintética, biblioteca canônica
+`backlog_lib` e workflows existentes; nenhum serviço, dependência ou
+dado novo. Pendência nomeada inalterada, dono Samuel: VTX-094, semana
+de uso real e decisão continuar/pivotar antes de cliente/repositório
+real. Sem A2 executada, custo, publicação, segredo, dado real ou
+pessoal, ou mudança administrativa; só sintético.
+
+Reconciliação do achado do revisor dedicado do ChatGPT (comentário
+7833492234 sobre a HEAD do produtor): regressões sintéticas explícitas
+para U+104A, U+1361 e U+1802 e para os mapeamentos de homóglifos grego
+nu/omega e cirílicos U+0406/U+0456/U+0405/U+0455/U+04BB/U+0408/U+0458.
+Frequência de acesso: o registro canônico desta execução é o do
+`vtx-core` (`registro/frequencia-acesso/2026-12.jsonl`, no PR de
+reconciliação VTX-097, onde produtor deste follow-up e revisor
+registram a execução); este repositório não mantém arquivo de
+frequência próprio, e nenhum registro foi fabricado aqui.

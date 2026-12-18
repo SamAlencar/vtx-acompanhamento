@@ -872,6 +872,146 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+    def test_followup2_rejeita_ponto_final_alfabeto_e_homoglifo(self):
+        # Variantes sondadas pelo revisor corretor independente do
+        # PR #757 do vtx-core só com sintético: domínio com ponto
+        # final de outro alfabeto entre letras, contato com a
+        # circulado/parentesado de rótulo único e apelido com
+        # homóglifo cherokee/grego duplicando o comum.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "cliente\u0701exemplo\u0701com",
+            "cliente\u0702exemplo\u0702com",
+            "cliente\u05c3exemplo\u05c3com",
+            "cliente\u0589exemplo\u0589com",
+            "cliente\u104bexemplo\u104bcom",
+            "cliente\u104aexemplo\u104acom",
+            "cliente\u1361exemplo\u1361com",
+            "cliente\u1802exemplo\u1802com",
+            "cliente\u1362exemplo\u1362com",
+            "cliente\u1803exemplo\u1803com",
+            "cliente\u2e33exemplo\u2e33com",
+            "cliente\u066bexemplo\u066bcom",
+            "cliente\u06d4exemplo\u06d4com",
+            "cliente\ua60eexemplo\ua60ecom",
+            "cliente\u2e31exemplo\u2e31com",
+            "contato\u24d0exemplo",
+            "contato \u249c exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for apelido in ("\u13aaurora", "A\u03c5rora"):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][1].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: vírgula espaçada, versão, arroba final
+        # e enumeração (a) seguem legítimos.
+        for apelido in (
+            "Aurora, Sul", "Aurora 2.0", "Projeto Arroba",
+            "Projeto (a) Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
+    def test_revisor30_rejeita_pontuacao_frase_e_a_decorado(self):
+        # Variantes do mesmo mecanismo sondadas pelo revisor
+        # independente deste PR só com sintético: pontuação de frase
+        # dos mesmos alfabetos e bullet entre letras como separador
+        # de domínio, A decorado sem espaço como contato e
+        # homóglifo restante duplicando o comum.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for sep in (
+            "\u0700", "\u0703", "\u0704", "\u0705", "\u16ec",
+            "\u16ed", "\u1360", "\u1363", "\u1364", "\u1365",
+            "\u1368", "\u1801", "\u1804", "\u1805", "\u1808",
+            "\u1809", "\u0f0b", "\u0f0d", "\u0f0e", "\u17d4",
+            "\u17d5", "\ua60d", "\u061b", "\u2023", "\u2043",
+            "\u25e6", "\u25aa",
+        ):
+            apelido = f"cliente{sep}exemplo{sep}com"
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for apelido in (
+            "contato\u24b6exemplo", "contato\U0001f130exemplo",
+            "contato\U0001f110exemplo", "contato\u1d00exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for apelido in (
+            "\u0251urora", "\ua4eeurora", "A\u057drora",
+            "Auror\u0251",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][1].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for apelido in ("H\u0585rizonte", "Hor\u04c0zonte"):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: (
+                    m["projetos"][0].update(apelido="Horizonte"),
+                    m["projetos"][1].update(apelido=a),
+                )
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Cobertura explícita dos mapeamentos do produtor (revisor
+        # dedicado): grego nu/omega e cirílicos ucraniano/dze/ha/je.
+        for base, apelido in (
+            ("Vetor", "\u03bdetor"), ("Web", "\u03c9eb"),
+            ("Horizonte", "Hor\u0406zonte"),
+            ("Horizonte", "Hor\u0456zonte"),
+            ("Sul", "\u0405ul"), ("Sul", "\u0455ul"),
+            ("Horizonte", "\u04bborizonte"),
+            ("Janela", "\u0408anela"), ("Janela", "\u0458anela"),
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, b=base, a=apelido: (
+                    m["projetos"][0].update(apelido=b),
+                    m["projetos"][1].update(apelido=a),
+                )
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: vírgula espaçada, versão, arroba final,
+        # enumeração (a) e A decorado espaçado seguem legítimos.
+        for apelido in (
+            "Aurora, Sul", "Aurora 2.0", "Projeto Arroba",
+            "Projeto (a) Sul", "Projeto \u24b6 Sul",
+            "Aurora \u2023 Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 
 if __name__ == "__main__":
     unittest.main()
