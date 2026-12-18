@@ -675,6 +675,68 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "wireguard", "openvpn", "cardano", "walletconnect",
     "coinbase", "firebase", "supabase", "elasticsearch",
     "memcached", "splashtop", "remmina",
+    # Esquema registrado ou de aplicativo restante também só
+    # recusa na forma de esquema ("aim:contato",
+    # "content:exemplo", "gemini:exemplo", "linear:exemplo",
+    # "instagram:exemplo"); nome sozinho ou rótulo com espaço
+    # ("Content: Sul", "Notes: Sul", "Max: Sul", "Wire: Sul")
+    # segue legítimo.
+    "aim", "content", "did", "finger", "fish", "gg", "hxxp",
+    "hxxps", "icon", "ipn", "jar", "lastfm", "lbry", "message",
+    "modem", "mumble", "notes", "oid", "onenote", "pack",
+    "payment", "payto", "platform", "query", "rediss", "res",
+    "resource", "rmi", "rtspu", "secondlife", "sgn", "shttp",
+    "simpleledger", "snews", "spiffe", "submit", "teamspeak",
+    "tftp", "things", "thismessage", "udp", "unreal", "ut2004",
+    "ventrilo", "videotex", "vsls", "webcal", "wtai", "wyciwyg",
+    "xfire", "xri", "ymsgr", "attachment", "barion", "beshare",
+    "bitcoincash", "browserext", "com-eventbrite-attendee",
+    "dhttp", "dlna-playsingle", "dpp", "dtn", "dyn", "example",
+    "facetime-audio", "first-run-pen-experience", "gemini", "ham",
+    "hcp", "ipps", "irc6", "itms", "jms", "keyparc", "lvlt",
+    "msnim", "msrps", "mvn", "ocf", "openpgp4fpr", "palm",
+    "paparazzi", "pkcs11", "pwid", "qb", "quic-transport",
+    "rtmfp", "rtspt", "soldat", "teliaeid", "tool", "v-event",
+    "ves", "viewpoint", "wpid", "xcon-userid",
+    "linear", "figma", "miro", "canva", "trello", "asana",
+    "jira", "confluence", "gitlab", "bitbucket", "docker",
+    "kubernetes", "k8s", "cockroachdb", "arangodb", "etcd",
+    "nats", "pulsar", "rabbitmq", "activemq", "zeromq", "zmq",
+    "thrift", "http2", "h2c", "quic", "webrtc", "rtmp", "rtmps",
+    "hls", "dash", "srt", "rist", "ndi", "obs", "applemusic",
+    "netflix", "primevideo", "hulu", "disneyplus",
+    "paramountplus", "peacock", "max", "crunchyroll", "vimeo",
+    "dailymotion", "rumble", "odysee", "peertube", "mastodon",
+    "bluesky", "bsky", "threads", "instagram", "facebook",
+    "twitter", "linkedin", "pinterest", "reddit", "tiktok",
+    "snapchat", "tumblr", "flickr", "vk", "wechat", "line",
+    "kakaotalk", "threema", "briar", "simplex", "wire", "wickr",
+    "tox", "jami", "nextcloud", "owncloud", "seafile",
+    "syncthing", "resilio", "hyper", "ed2k", "g2", "gnutella",
+    "kazaa", "dcpp", "adc", "dchub",
+    # Esquema registrado restante e aplicativo de navegador,
+    # editor, banco, contêiner e VPN também só recusam na forma
+    # de esquema ("acct:exemplo", "weather:exemplo",
+    # "firefox:exemplo", "tailscale:exemplo"); rótulo com espaço
+    # ("Acct: Sul", "Weather: Sul", "Warp: Sul") e nome sozinho
+    # seguem legítimos.
+    "acct", "adiumxtra", "afs", "aw", "bolo", "coaps", "dis",
+    "dlna-playcontainer", "dvb", "gizmoproject", "hydrazone",
+    "iotdisco", "mailserver", "moz", "mss", "rtp",
+    "applenews", "applenewss", "books", "ibooks", "shortcuts",
+    "workflow", "weather", "comgooglemaps", "googlechrome",
+    "googlechromes", "firefox", "vivaldi", "arc", "windsurf",
+    "pycharm", "webstorm", "goland", "rider", "clion", "phpstorm",
+    "rubymine", "datagrip", "android-studio", "xcode", "eclipse",
+    "netbeans", "brackets", "textmate", "nova", "tableplus",
+    "dbeaver", "pgadmin", "sequelpro", "redisinsight", "postman",
+    "insomnia", "rapidapi", "podman", "rancher", "lens", "k9s",
+    "minikube", "vagrant", "virtualbox", "vmware", "parallels",
+    "qemu", "tailscale", "zerotier", "nebula", "headscale",
+    "netbird", "cloudflare", "warp", "protonvpn", "nordvpn",
+    "expressvpn", "mullvad", "surfshark", "cyberghost",
+    "ipvanish", "hotspotshield", "trojan", "hysteria",
+    "hysteria2", "tuic", "naive",
 )
 
 
@@ -695,12 +757,16 @@ _RE_ESQUEMA_COM_ESPACO = re.compile(
 _RE_ESQUEMA_PALAVRA_COMUM = re.compile(
     r"(?i)\b(?:"
     + _alternancia_esquemas(_ESQUEMAS_PALAVRA_COMUM)
-    # Transporte VCS extensível ("git+foo:exemplo",
-    # "svn+foo:exemplo") é a mesma forma de esquema; nome com
-    # mais e espaço ("Git+Foo Sul", "Git+SSH Sul") segue rótulo.
+    # Transporte extensível de esquema conhecido
+    # ("git+foo:exemplo", "https+foo:exemplo",
+    # "https-foo:exemplo", "file-foo:documento") é a mesma
+    # forma de esquema; nome com mais ou hífen e espaço
+    # ("Git+Foo Sul", "Git+SSH Sul", "Feed-Sul: Norte",
+    # "HTTPS+Foo Sul") segue rótulo.
     + r"|web\+[a-z][a-z0-9+.-]*|ms-[a-z][a-z0-9-]*"
-    r"|(?:git|svn|hg|cvs|bzr|fossil|perforce|p4|rsync)"
-    r"\+[a-z][a-z0-9.-]*"
+    + r"|(?:" + _alternancia_esquemas(
+        _ESQUEMAS_INEQUIVOCOS + _ESQUEMAS_PALAVRA_COMUM
+    ) + r")[-+][a-z0-9][a-z0-9+.-]*"
     # Fragmento/consulta colados ("file#documento",
     # "feed?exemplo"), ponto(s) antes dos dois-pontos
     # ("file.:documento", "file..:documento") e caminho ou
@@ -748,7 +814,10 @@ _RE_IPV4 = re.compile(
     r"|(?<!vers\u00e3o )(?<!versao )(?<!version )(?<!v )"
     r"(?<![\w.])(?:(?:10|127)\.\d{1,3}\.\d{1,3}"
     r"|(?:192\.168|169\.254|172\.(?:1[6-9]|2\d|3[01]))"
-    r"\.\d{1,3}|127\.\d{1,3})(?![\w.])"
+    # Ponto final de host ("127.1.", "10.0.1.", "192.168.1.")
+    # não esconde o IPv4 curto; versão anunciada com ponto
+    # final ("Versão 10.0.1.") segue legítima.
+    r"\.\d{1,3}|127\.\d{1,3})\.?((?![\w.]))"
     # IPv4 em hexadecimal de 32 bits ("0x7f000001").
     r"|(?<![\w.])0x[0-9a-f]{8}(?![\w])"
 )
@@ -776,7 +845,33 @@ _RE_LOCALHOST = re.compile(
     r"(?i)(?<!\w)(?:(?:localhost|local-host)\d*"
     r"(?:\.\d|[,_-]\d"
     r"|\.?(?:[:;|]\S|[?#]\S|/\S|[:;|/?#.]$))"
-    r"|(?:ip6-localhost|ip6-loopback|broadcasthost)(?![\w-]))"
+    r"|(?:ip6-localhost|ip6-loopback|broadcasthost)(?![\w-])"
+    # Porta espaçada depois dos dois-pontos ("localhost: 8080",
+    # "localhost :443") é o mesmo host; ano de quatro dígitos
+    # ("Localhost: 2026") e rótulo com espaço ("Localhost: Sul")
+    # seguem legítimos.
+    r"|(?:localhost|local-host)\d*\s*:\s*"
+    r"(?:\d{1,3}|1[0-8]\d{2}|2[1-9]\d{2}|[3-9]\d{3}"
+    r"|[1-6]\d{4})(?![\w])"
+    # Mesma porta espaçada com outra pontuação de host
+    # ("localhost; 8080", "localhost, 8080", "localhost_ 8080");
+    # ano ("Localhost, 2026") e rótulo ("Localhost; Sul")
+    # seguem legítimos.
+    r"|(?:localhost|local-host)\d*\s*[,;|/?#_-]\s*"
+    r"(?:\d{1,3}|1[0-8]\d{2}|2[1-9]\d{2}|[3-9]\d{3}"
+    r"|[1-6]\d{4})(?![\w]))"
+)
+# Endereço MAC ("00:11:22:33:44:55", "aa-bb-cc-dd-ee-ff") é
+# identificador de host, não rótulo; hora ("Hora 12:30:45") e
+# enumeração de poucos grupos ("Fase 01:02:03:04") seguem
+# legítimas.
+_RE_MAC = re.compile(
+    r"(?i)(?<![\w:-])(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}(?![\w:-])"
+    # Mesmo endereço com sublinhado ("00_11_22_33_44_55") ou
+    # agrupado de quatro ("0011:2233:4455"); enumeração curta
+    # ("Fase 0011:2233") segue legítima.
+    r"|(?<![\w:-])(?:[0-9a-f]{2}_){5}[0-9a-f]{2}(?![\w:-])"
+    r"|(?<![\w:-])(?:[0-9a-f]{4}:){2}[0-9a-f]{4}(?![\w:-])"
 )
 # IPv4 restante do mesmo mecanismo: octeto hexadecimal ou
 # binário ("0x7f.0.0.1", "127.0x0.0.1", "0x7f.1",
@@ -793,9 +888,18 @@ _RE_IPV4_HEX_OCTETO = re.compile(
 )
 _RE_IPV4_RESTANTE = re.compile(
     r"(?<![\w.])0[0-7]{2,3}\.\d{1,3}(?![\w.])"
-    r"|(?<![\w.])(?:(?:10|127)[;|]\d{1,3}[;|]\d{1,3}[;|]\d{1,3}"
-    r"|(?:192[;|]168|169[;|]254|172[;|](?:1[6-9]|2\d|3[01]))"
-    r"[;|]\d{1,3})(?![\w])"
+    # Privado/loopback com ponto-e-vírgula, pipe, sublinhado ou
+    # hífen no lugar do ponto ("127;0;0;1", "127_0_0_1",
+    # "10-0-0-1", "192_168_1", "172-16-0-1"); data
+    # ("2026-12-18") e enumeração comum seguem legítimas.
+    r"|(?<![\w.])(?:(?:10|127)[;|_-]\d{1,3}[;|_-]\d{1,3}[;|_-]\d{1,3}"
+    r"|(?:192[;|_-]168|169[;|_-]254|172[;|_-](?:1[6-9]|2\d|3[01]))"
+    r"[;|_-]\d{1,3}(?:[;|_-]\d{1,3})?"
+    # Curto de duas/três partes ("127_1", "10_0_1", "127-0-1",
+    # "10-0-1"); placar com hífen de duas partes ("Placar 10-1")
+    # segue legítimo.
+    r"|(?:10|127)[;|_]\d{1,3}(?:[;|_]\d{1,3})?"
+    r"|(?:10|127)-\d{1,3}-\d{1,3})(?![\w])"
 )
 # Rótulo punycode ("xn--exemplo") é nome de host codificado, não
 # rótulo; "xn--" sozinho segue símbolo legítimo.
@@ -835,6 +939,21 @@ _ENTIDADES_SEPARADOR = {
     "tilde": "~", "grave": "`", "apos": "'", "quot": '"',
     "lt": "<", "gt": ">", "hyphen": "-", "dash": "-",
     "Hat": "^", "Tab": "\t", "NewLine": "\n",
+    # Entidade nomeada restante do mesmo separador
+    # ("https&verbar;exemplo", "https&horbar;exemplo",
+    # "mailto&UnderBar;contato", "https&midast;exemplo");
+    # espaçada dos dois lados ("Nota &verbar; Sul") segue
+    # legítima.
+    "verbar": "|", "horbar": "-", "UnderBar": "_",
+    "midast": "*", "star": "*",
+    # Entidade real restante do mesmo separador
+    # ("https&frasl;exemplo", "https&setminus;exemplo",
+    # "https&ratio;exemplo"); espaçada dos dois lados
+    # ("Nota &frasl; Sul", "Nota &ratio; Sul") segue legítima.
+    "frasl": "/", "setminus": "\\", "smallsetminus": "\\",
+    "ssetmn": "\\", "bsolhsub": "\\", "suphsol": "/",
+    "solbar": "/", "solb": "/", "bsolb": "\\",
+    "ratio": ":", "proportion": "::",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.
@@ -844,11 +963,21 @@ _RE_PERCENTUAL = re.compile(r"%(?:([0-9a-fA-F]{2})|[uU]([0-9a-fA-F]{4}))")
 # "&colon exemplo") é o mesmo separador codificado; nomeada sem
 # ponto-e-vírgula só fecha quando o que segue não é letra/dígito,
 # para não comer palavra comum ("&colonial", "&ampersand").
+# Entidade em outra caixa ("https&COLON;exemplo",
+# "contato&COMMAT;exemplo", "https&TAB;exemplo") é a mesma
+# codificação ofuscada; palavra que começa como entidade
+# ("&colonial", "&ampersand") e espaço codificado virando
+# rótulo ("Nota&TAB;Sul") seguem legítimos.
+_ENTIDADES_POR_CAIXA = {
+    nome.casefold(): valor
+    for nome, valor in _ENTIDADES_SEPARADOR.items()
+}
 _RE_ENTIDADE = re.compile(
     r"&(?:#([0-9]{1,7});?|#[xX]([0-9a-fA-F]{1,6});?|("
     + "|".join(_ENTIDADES_SEPARADOR)
     + r")(?:;|(?![0-9A-Za-z=]))"
-    + r")"
+    + r")",
+    re.IGNORECASE,
 )
 # Escape literal de separador ("\\u0040", "\\x3a", "\\u002e")
 # e escape octal ("\\040", "\\072", "\\056") colados em pelo
@@ -911,7 +1040,9 @@ def _decodificar_separador_colado(texto: str) -> str:
                 if 0x21 <= codigo <= 0x7E or codigo in {9, 10, 13, 32}:
                     return chr(codigo)
                 return correspondencia.group(0)
-            return _ENTIDADES_SEPARADOR[correspondencia.group(3)]
+            return _ENTIDADES_POR_CAIXA[
+                correspondencia.group(3).casefold()
+            ]
 
         def escape_literal(correspondencia: re.Match[str]) -> str:
             if not _colado(
@@ -1105,11 +1236,17 @@ def _validar_apelido(apelido: Any) -> str:
         or _RE_PUNYCODE.search(deteccao)
         or _tem_ipv6_comprimido(deteccao)
         or _RE_LOCALHOST.search(deteccao)
+        or _RE_MAC.search(deteccao)
         or re.search(
-            r"(?i)(?<![^\W_])(?:(?:www|vvv|vvw|wvv|wvw|vwv)\d*"
+            # "www" com quatro ou mais letras ("wwww exemplo",
+            # "vvvv exemplo") e sublinhado espaçado
+            # ("www_ exemplo") são o mesmo prefixo de host;
+            # "Projeto WWWW" e "WWWW" sozinhos ou no fim seguem
+            # legítimos.
+            r"(?i)(?<![^\W_])(?:(?:w{3,}|v{3,}|vvw|wvv|wvw|vwv)\d*"
             r"|w(?:\s+|[-_.])w(?:\s+|[-_.])w"
             r"|v(?:\s+|[-_.])v(?:\s+|[-_.])v)"
-            r"(?:\s*[^\w\s]\s*|_+|\s+)[^\W_]",
+            r"(?:\s*[^\w\s]\s*|_+\s*|\s+)[^\W_]",
             deteccao,
         )
         or deteccao.startswith(("//", "\\\\"))

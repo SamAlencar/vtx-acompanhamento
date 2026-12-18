@@ -137,3 +137,54 @@ lados (`Projeto %40 Sul`, `Nota &colon; Sul`), espaço codificado
 virando rótulo com espaço (`Cursor&#32;Sul`) e pontuação de rótulo
 (`Feed!Sul`, `Feed+Sul`, `Feed_Sul`, `Arquivo/Sul`) seguem
 legítimos; a regressão é exclusivamente sintética.
+
+### Follow-up sintético — esquema registrado e entidade em outra caixa
+
+O mesmo bloqueio também cobre esquema registrado ou de aplicativo
+restante na forma de esquema (`aim:`, `content:`, `gemini:`,
+`linear:`, `instagram:`), transporte extensível de esquema
+conhecido (`https+foo:exemplo`, `https-foo:exemplo`,
+`file-foo:documento`), entidade nomeada em outra caixa ou restante
+(`https&COLON;exemplo`, `contato&COMMAT;exemplo`,
+`https&verbar;exemplo`, `mailto&UnderBar;contato`), `www` com
+quatro ou mais letras ou sublinhado espaçado (`wwww exemplo`,
+`vvvv exemplo`, `www_ exemplo`), `localhost` com porta espaçada
+(`localhost: 8080`), IPv4 curto com ponto final (`127.1.`,
+`192.168.1.`) ou privado/loopback com sublinhado ou hífen no
+lugar do ponto (`127_0_0_1`, `10-0-0-1`, `172-16-0-1`) e endereço
+MAC (`00:11:22:33:44:55`, `aa-bb-cc-dd-ee-ff`). Rótulo com espaço
+depois dos dois-pontos (`Content: Sul`, `Notes: Sul`, `Max: Sul`,
+`Wire: Sul`), palavra comum ou nome sozinho, versão inclusive com
+ponto final anunciado (`Versão 10.0.1.`), hora, ano
+(`Localhost: 2026`, `Localhost 2026`), enumeração, atribuição
+(`Data=2026`), codificação espaçada dos dois lados
+(`Projeto %40 Sul`, `Nota &colon; Sul`), espaço codificado
+virando rótulo com espaço (`Cursor&#32;Sul`, `Nota&TAB;Sul`),
+palavra que começa como entidade (`&colonial Sul`) e pontuação de
+rótulo (`Feed!Sul`, `Feed+Sul`, `Arquivo/Sul`, `Git+SSH Sul`,
+`Feed-Sul: Norte`) seguem legítimos; a regressão é exclusivamente
+sintética.
+
+### Correção do revisor — esquema restante e entidade real
+
+O mesmo bloqueio também cobre esquema registrado ou de
+aplicativo restante na forma de esquema (`acct:`, `coaps:`,
+`rtp:`, `weather:`, `firefox:`, `tailscale:`, `warp:`),
+entidade real restante do mesmo separador
+(`https&frasl;exemplo`, `https&setminus;exemplo`,
+`https&ratio;exemplo`), `localhost` com pontuação e porta
+espaçada (`localhost; 8080`, `localhost, 8080`), IPv4 curto
+com sublinhado ou hífen (`127_1`, `10_0_1`, `127-0-1`) e
+endereço MAC com sublinhado ou agrupado
+(`00_11_22_33_44_55`, `0011:2233:4455`). Rótulo com espaço
+depois dos dois-pontos (`Acct: Sul`, `Weather: Sul`,
+`Warp: Sul`), palavra comum ou nome sozinho, versão
+inclusive com ponto final (`Versão 10.0.1.`), hora, ano
+(`Localhost: 2026`, `Localhost, 2026`), enumeração, placar
+(`Placar 10-1`), atribuição (`Data=2026`), codificação
+espaçada dos dois lados (`Projeto %40 Sul`,
+`Nota &frasl; Sul`), espaço codificado virando rótulo com
+espaço (`Cursor&#32;Sul`, `Nota&TAB;Sul`) e pontuação de
+rótulo (`Feed!Sul`, `Feed+Sul`, `Arquivo/Sul`,
+`Git+SSH Sul`) seguem legítimos; a regressão é
+exclusivamente sintética.
