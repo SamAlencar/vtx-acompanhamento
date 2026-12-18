@@ -418,3 +418,23 @@ espaço (`Cursor&ensp;Sul`) nem pontuação de rótulo
 `Git+SSH Sul`); a regressão
 `test_followup19_rejeita_esquema_entidade_e_mac_misto`
 (175 recusadas e 55 legítimas) é exclusivamente sintética.
+
+Correção do revisor no PR #43, só com sintético, fechou no
+mesmo gerador variantes restantes do mesmo mecanismo:
+esquema de RH/contratação, conteúdo, atendimento,
+agendamento/formulário e construtor interno restante na
+forma de esquema (`remote:exemplo`, `convertkit:exemplo`,
+`livechat:exemplo`, `savvycal:exemplo`, `retool:exemplo` e
+afins, na lista de palavra comum) e entidade restante de
+fração ou letra latina estendida (`https&frac13;exemplo`,
+`https&Imacr;exemplo`, `https&napos;exemplo`), sem
+sobreloquear rótulo com espaço depois dos dois-pontos
+(`Remote: Sul`, `Retool: Sul`), nome sozinho, entidade
+espaçada ou de rótulo (`Nota &frac13; Sul`,
+`Feed&frac13;Sul`), versão inclusive com ponto misto e ponto
+final, hora inclusive espaçada, ano, enumeração curta,
+placar, soma de duas partes, atribuição, codificação
+espaçada dos dois lados, espaço codificado virando rótulo
+com espaço nem pontuação de rótulo; a regressão
+`test_followup20_rejeita_esquema_e_entidade_restantes`
+(35 recusadas e 32 legítimas) é exclusivamente sintética.

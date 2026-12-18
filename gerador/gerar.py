@@ -983,6 +983,17 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "typeform", "surveymonkey", "jotform", "adalo",
     "thunkable", "flutterflow", "draftbit", "weweb",
     "plasmic", "builderio", "locofy",
+    # RH/contratação, conteúdo, atendimento, agendamento/
+    # formulário e construtor interno restantes também só
+    # recusam na forma de esquema ("remote:exemplo",
+    # "convertkit:exemplo", "livechat:exemplo",
+    # "savvycal:exemplo", "retool:exemplo"); rótulo com espaço
+    # ("Remote: Sul", "Retool: Sul") e nome sozinho seguem
+    # legítimos.
+    "remote", "convertkit", "livechat", "savvycal",
+    "acuity", "setmore", "simplybook", "googleforms",
+    "paperform", "cognitoforms", "appsheet", "retool",
+    "appsmith", "budibase",
 )
 
 
@@ -1577,6 +1588,18 @@ _ENTIDADES_SEPARADOR = {
     "Uring": "·", "uring": "·", "Utilde": "·", "utilde": "·",
     "Zacute": "·", "zacute": "·", "Zcaron": "·", "zcaron": "·",
     "Zdot": "·", "zdot": "·", "ENG": "·", "eng": "·",
+    # Entidade restante de fração ou letra latina estendida
+    # ("https&frac13;exemplo", "https&Imacr;exemplo",
+    # "https&napos;exemplo") decodifica como separador na
+    # cópia de detecção; espaçada dos dois lados
+    # ("Nota &frac13; Sul") e pontuação de rótulo colada em
+    # palavra comum ("Feed&frac13;Sul") seguem legítimas.
+    "frac13": "·", "frac23": "·", "frac15": "·", "frac25": "·",
+    "frac35": "·", "frac45": "·", "frac16": "·", "frac56": "·",
+    "Imacr": "·", "imacr": "·", "Iogon": "·", "iogon": "·",
+    "napos": "·", "Umacr": "·", "umacr": "·", "Udblac": "·",
+    "udblac": "·", "Uogon": "·", "uogon": "·", "Ycirc": "·",
+    "ycirc": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.

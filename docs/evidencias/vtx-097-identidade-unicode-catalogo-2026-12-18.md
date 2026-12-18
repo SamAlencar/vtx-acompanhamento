@@ -1303,3 +1303,45 @@ semana de uso real e decisão continuar/pivotar antes de
 cliente/repositório real. Sem A2 executada, custo,
 publicação, segredo, dado real ou pessoal, ou mudança
 administrativa nem de configuração Cloudflare; só sintético.
+
+Correção do revisor independente no PR #43, só com
+sintético: sondagem limitada de variantes restantes do
+mesmo mecanismo reproduziu escapes da HEAD despachada
+`e46837c58f55491cef2ff3c98714dd7908f3cbd7` e fechou no mesmo
+gerador — esquema de RH/contratação, conteúdo, atendimento,
+agendamento/formulário e construtor interno restante na
+forma de esquema (`remote:exemplo`, `convertkit:exemplo`,
+`livechat:exemplo`, `savvycal:exemplo`, `retool:exemplo` e
+afins, na lista de palavra comum) e entidade restante de
+fração ou letra latina estendida (`https&frac13;exemplo`,
+`https&Imacr;exemplo`, `https&napos;exemplo`), sem
+sobreloquear rótulo com espaço depois dos dois-pontos
+(`Remote: Sul`, `Retool: Sul`), nome sozinho, entidade
+espaçada ou de rótulo (`Nota &frac13; Sul`,
+`Feed&frac13;Sul`), versão inclusive com ponto misto e ponto
+final, hora inclusive espaçada, ano, enumeração curta,
+placar, soma de duas partes, atribuição, codificação
+espaçada dos dois lados, espaço codificado virando rótulo
+com espaço nem pontuação de rótulo (regressão sintética nova
+`test_followup20_rejeita_esquema_e_entidade_restantes`, 35
+recusadas e 32 legítimas, regra espelhada em
+`gerador/README.md`; sondagem local direta do validador e
+`py_compile` ok, suíte `test_gerador_projetos` 54 testes
+descobertos localmente com skip declarado sem a biblioteca
+canônica, ruff indisponível local declarado, CI é o gate
+integral na HEAD final exata). Reuso: mesmo gerador, fixture
+sintética `demo-org/*`, biblioteca canônica `backlog_lib`,
+testes `unittest` e workflows existentes; nenhuma skill,
+knowledge, script ou template adicional foi necessário e
+nenhum serviço, dependência ou dado novo entrou. Frequência
+de acesso: o registro canônico é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de
+reconciliação VTX-097); este repositório não mantém arquivo
+de frequência próprio, e nenhum registro foi fabricado aqui.
+VTX-097 segue parcial nomeada, não concluída, com
+`em andamento` preservado na reconciliação do core.
+Pendência nomeada inalterada, dono Samuel: VTX-094, semana
+de uso real e decisão continuar/pivotar antes de
+cliente/repositório real. Sem A2 executada, custo,
+publicação, segredo, dado real ou pessoal, ou mudança
+administrativa nem de configuração Cloudflare; só sintético.
