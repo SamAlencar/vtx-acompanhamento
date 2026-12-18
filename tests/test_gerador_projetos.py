@@ -1480,6 +1480,62 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+    def test_revisor34_rejeita_apresentacao_ascii_esquema_www_pontuacao(self):
+        # Correção do revisor independente: sondagem limitada de
+        # variantes do mesmo mecanismo só com sintético reproduziu
+        # escapes da HEAD despachada — apresentação Lo/Ll/Lu que o
+        # NFKC dobra em ASCII (ordinal, ligadura, fullwidth,
+        # matemática, ℓ/K, micro), esquema conhecido fora da lista
+        # curta ou com ponto-e-vírgula/espaço/dois-pontos afim,
+        # "www" com qualquer pontuação ou espaçado letra a letra e
+        # "at__sign"/"atsigns".
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "cliente\u00aaexemplo\u00aacom",
+            "cliente\u00baexemplo\u00bacom",
+            "cliente\u00b5exemplo\u00b5com",
+            "cliente\ufb01exemplo\ufb01com",
+            "cliente\uff41exemplo\uff41com",
+            "cliente\U0001d41aexemplo\U0001d41acom",
+            "cliente\u2113exemplo\u2113com",
+            "cliente\u212aexemplo\u212acom",
+            "ssh:exemplo", "git:exemplo", "ldap:exemplo",
+            "callto:exemplo", "magnet:exemplo", "urn:exemplo",
+            "javascript:exemplo", "smtp:exemplo", "doi:exemplo",
+            "https;exemplo", "https\u2236exemplo",
+            "mailto contato", "https exemplo",
+            "h t t p s:exemplo", "data:texto/html",
+            "www;exemplo", "www|exemplo", "www#exemplo",
+            "www~exemplo", "www+exemplo", "www&exemplo",
+            "www(exemplo", "w w w exemplo",
+            "contato at__sign exemplo",
+            "contato atsigns exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: ordinal/enumeração, ligadura e letra
+        # matemática em palavra, rótulo com dois-pontos de palavra
+        # comum, "www" no fim/sozinho e "atsign" no fim seguem
+        # legítimos.
+        for apelido in (
+            "1\u00aa Fase", "2\u00ba Turno", "Fase\u00aa Sul",
+            "Projeto \ufb01nal", "\U0001d400urora Sul",
+            "Fase \U0001d400 Sul", "\u2113 Sul", "\u00b5 Sul",
+            "Nota: Sul", "Data: 2026", "Aurora:Sul", "Hora 12:30:45",
+            "Projeto WWW", "www", "WWW!", "W W W", "Git Sul",
+            "Feed Sul", "Projeto atsign", "Aurora, Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
 
 if __name__ == "__main__":
     unittest.main()

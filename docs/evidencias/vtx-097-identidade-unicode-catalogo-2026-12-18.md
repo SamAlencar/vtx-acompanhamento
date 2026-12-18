@@ -443,3 +443,42 @@ antes de cliente/repositório real. Sem A2 executada, custo,
 publicação, segredo, dado real ou pessoal, ou mudança administrativa
 nem de configuração Cloudflare; só sintético. Produtor deste
 follow-up não revisa nem mescla o próprio PR.
+
+## Correção do revisor independente (rodada watchdog das 08:05, PR #34)
+
+Sondagem limitada de variantes do mesmo mecanismo só com sintético
+sobre a HEAD despachada (`4de13bacbd1089d0becd46aa15aeb596c3c1b593`,
+CI 2/2 verde, 0 comentários/reviews) reproduziu escapes e fechou no
+mesmo gerador: separador repetido em apresentação Lo/Ll/Lu que o
+NFKC dobra em ASCII (ordinal ª/º, ligadura ﬁ/ﬀ, fullwidth,
+matemática, ℓ/K e sinal micro µ — detecção generalizada pela dobra
+em ASCII, sem enumerar glifo), esquema conhecido inequívoco sem
+barra (`ssh:`/`git:`/`ldap:`/`callto:`/`skype:`/`magnet:`/`urn:`/
+`doi:`/`javascript:`/`vbscript:`/`blob:`/`smtp:`/`imap:`/`pop3:`/
+`bitcoin:`/`whatsapp:`/`view-source:`) e esquema central com
+ponto-e-vírgula, dois-pontos afim ou espaço (`https;exemplo`,
+`mailto contato`, `h t t p s:exemplo`, `data:texto/html`), `www`
+com qualquer pontuação ou espaçado letra a letra (`www;exemplo`,
+`www|exemplo`, `w w w exemplo`) e contato `at__sign`/`atsigns`, sem
+sobrebloquear ordinal/enumeração (`1ª Fase`), ligadura ou letra
+matemática em palavra, rótulo com dois-pontos de palavra comum
+(`Nota: Sul`, `Data: 2026`, `Aurora:Sul`, hora), `Git Sul`,
+`Projeto WWW`, `www` sozinho, `WWW!` nem `atsign` no fim
+(regressão sintética nova no mesmo arquivo de testes, regra
+espelhada em `gerador/README.md`; sondagem local sintética dos
+escapes e controles, `py_compile` ok, ruff indisponível local
+declarado, CI é o gate integral na HEAD exata). Reuso: mesmo
+gerador, fixture sintética `demo-org/*`, biblioteca canônica
+`backlog_lib`, testes `unittest` e workflows existentes; nenhum
+serviço, dependência ou dado novo. Frequência de acesso: o
+registro canônico desta execução é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de reconciliação
+VTX-097); este repositório não mantém arquivo de frequência
+próprio, e nenhum registro foi fabricado aqui. Follow-up nomeado
+fora da HEAD: esquema de palavra comum sem barra (`data:`/`file:`/
+`feed:`/`news:`/`geo:`/`about:` isolados) segue aceito para não
+sobrebloquear rótulo comum. Pendência nomeada inalterada, dono
+Samuel: VTX-094, semana de uso real e decisão continuar/pivotar
+antes de cliente/repositório real. Sem A2 executada, custo,
+publicação, segredo, dado real ou pessoal, ou mudança
+administrativa nem de configuração Cloudflare; só sintético.
