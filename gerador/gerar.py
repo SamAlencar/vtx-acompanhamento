@@ -617,6 +617,11 @@ _ESQUEMAS_INEQUIVOCOS = (
     "dweb", "ssb", "intent", "market", "steam", "spotify", "slack",
     "zoommtg", "facetime", "cid", "mid", "mms", "filesystem",
     "chrome-extension", "moz-extension",
+    # Protocolos de acesso remoto, controle de versão e proxy que também
+    # são URIs quando apresentados como esquema (sem espaço após ':').
+    "vnc", "rdp", "telnet", "rlogin", "rsh", "socks", "socks4", "socks5",
+    "svn", "svn+ssh", "hg", "hg+ssh", "cvs", "rsync", "bzr", "fossil",
+    "perforce", "p4", "git+ssh", "git+https",
 )
 _ESQUEMAS_COM_ESPACO = (
     "https", "http", "ftp", "mailto", "tel", "sms", "ws", "wss",
