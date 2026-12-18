@@ -1933,8 +1933,9 @@ tarefas:
             "Arquivo / Sul", "Localhost: Sul", "Local-Host: Sul",
             "localhost6 Sul", "www2026", "Projeto WVW",
             "&colonial", "Fases 1;2;3;4", "Aurora:Sul",
-            "Nota..:Sul", "Git+Foo Sul", "Git+SSH Sul",
-            "[v1.2] Sul", "0b1010 Sul", "Projeto %252540 Sul",
+            "Nota..:Sul", "Localhost 2026", "Git+Foo Sul",
+            "Git+SSH Sul", "[v1.2] Sul", "0b1010 Sul",
+            "Projeto %252540 Sul",
         ):
             self.manifesto.write_text(original, encoding="utf-8")
             self._mutar_manifesto(

@@ -774,7 +774,7 @@ _RE_LOCALHOST = re.compile(
     # "Localhost Sul", "Localhost: Sul" e "Local-Host: Sul"
     # seguem legítimos.
     r"(?i)(?<!\w)(?:(?:localhost|local-host)\d*"
-    r"(?:\.\d|[, _-]\d"
+    r"(?:\.\d|[,_-]\d"
     r"|\.?(?:[:;|]\S|[?#]\S|/\S|[:;|/?#.]$))"
     r"|(?:ip6-localhost|ip6-loopback|broadcasthost)(?![\w-]))"
 )

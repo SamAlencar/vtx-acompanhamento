@@ -760,7 +760,7 @@ separador repetido na cópia de detecção) nem pontuação de rótulo
 (`Feed!Sul`, `Feed+Sul`, `Feed_Sul`, `Arquivo/Sul`) (regressão
 sintética nova
 `test_followup10_rejeita_entidade_restante_e_espaco_codificado`,
-87 recusadas e 54 legítimas, regra espelhada em
+87 recusadas e 55 legítimas, regra espelhada em
 `gerador/README.md`; sondagem local do validador e `py_compile`
 ok, ruff indisponível local declarado, CI é o gate integral na
 HEAD final exata). Reuso: mesmo gerador, fixture sintética
