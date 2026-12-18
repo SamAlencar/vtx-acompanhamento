@@ -2312,5 +2312,328 @@ tarefas:
         self._agregar()
 
 
+    def test_followup15_rejeita_esquema_entidade_e_espaco_host(self):
+        # Follow-up, só com sintético: esquema de produtividade/
+        # terminal/nuvem/mídia/jogo/editor/carteira/remoto/
+        # reunião/backup/navegador/host local restante, entidade
+        # grega/seta/símbolo/espaço/largura zero, "localhost" com
+        # porta só com espaço, pontuação antes dos dois-pontos ou
+        # repetida, MAC com e-comercial/aspas/espaço duplo ou
+        # agrupado numérico com outro separador e IPv4 privado
+        # com separador repetido, espaçado repetido ou só espaço
+        # são a mesma URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "clickup:exemplo", "smartsheet:exemplo", "airtable:exemplo",
+            "evernote:exemplo", "ulysses:exemplo", "dayone:exemplo",
+            "todoist:exemplo", "ticktick:exemplo", "omnifocus:exemplo",
+            "fantastical:exemplo", "airmail:exemplo", "mailspring:exemplo",
+            "protonmail:exemplo", "tutanota:exemplo", "fastmail:exemplo",
+            "superhuman:exemplo", "raycast:exemplo", "alfred:exemplo",
+            "launchbar:exemplo", "hammerspoon:exemplo", "iterm:exemplo",
+            "iterm2:exemplo", "alacritty:exemplo", "wezterm:exemplo",
+            "ghostty:exemplo", "mobaxterm:exemplo", "putty:exemplo",
+            "winscp:exemplo", "filezilla:exemplo", "cyberduck:exemplo",
+            "totalcommander:exemplo", "doublecmd:exemplo", "railway:exemplo",
+            "flyio:exemplo", "vercel:exemplo", "netlify:exemplo",
+            "heroku:exemplo", "digitalocean:exemplo", "linode:exemplo",
+            "vultr:exemplo", "hetzner:exemplo", "ovh:exemplo",
+            "scaleway:exemplo", "fastly:exemplo", "akamai:exemplo",
+            "guilded:exemplo", "revolt:exemplo", "audible:exemplo",
+            "libby:exemplo", "hoopla:exemplo", "kanopy:exemplo",
+            "shudder:exemplo", "britbox:exemplo", "eaapp:exemplo",
+            "ubisoftconnect:exemplo", "riotclient:exemplo", "leagueoflegends:exemplo",
+            "rockstargames:exemplo", "notepadplusplus:exemplo", "ultraedit:exemplo",
+            "editplus:exemplo", "coteditor:exemplo", "litexl:exemplo",
+            "kakoune:exemplo", "vscodium:exemplo", "jsfiddle:exemplo",
+            "codepen:exemplo", "pancakeswap:exemplo", "magiceden:exemplo",
+            "chromeremotedesktop:exemplo", "msrdc:exemplo", "freerdp:exemplo",
+            "meshcentral:exemplo", "dwagent:exemplo", "aeroadmin:exemplo",
+            "zohoassist:exemplo", "bomgar:exemplo", "beyondtrust:exemplo",
+            "gotoassist:exemplo", "livestorm:exemplo", "googlemeet:exemplo",
+            "bigbluebutton:exemplo", "dyte:exemplo", "vonage:exemplo",
+            "tokbox:exemplo", "opentok:exemplo", "messagebird:exemplo",
+            "spideroak:exemplo", "idrive:exemplo", "carbonite:exemplo",
+            "backblaze:exemplo", "sugarsync:exemplo", "livedrive:exemplo",
+            "opendrive:exemplo", "icedrive:exemplo", "internxt:exemplo",
+            "jottacloud:exemplo", "cryptomator:exemplo", "duplicati:exemplo",
+            "veeam:exemplo", "acronis:exemplo", "macrium:exemplo",
+            "chromium:exemplo", "librewolf:exemplo", "waterfox:exemplo",
+            "palemoon:exemplo", "basilisk:exemplo", "seamonkey:exemplo",
+            "konqueror:exemplo", "qutebrowser:exemplo", "netsurf:exemplo",
+            "w3m:exemplo", "maxthon:exemplo", "slimjet:exemplo",
+            "floorp:exemplo", "zenbrowser:exemplo", "sigmaos:exemplo",
+            "wavebox:exemplo", "rambox:exemplo", "franz:exemplo",
+            "ferdium:exemplo", "intranet:exemplo", "gateway:exemplo",
+            "router:exemplo", "lan:exemplo", "nas:exemplo",
+            "printer:exemplo", "pihole:exemplo", "adguard:exemplo",
+            "homeassistant:exemplo", "openwrt:exemplo", "pfsense:exemplo",
+            "opnsense:exemplo", "truenas:exemplo", "unraid:exemplo",
+            "synology:exemplo", "qnap:exemplo", "proxmox:exemplo",
+            "esxi:exemplo", "vsphere:exemplo", "vcenter:exemplo",
+            "portainer:exemplo", "grafana:exemplo", "prometheus:exemplo",
+            "kibana:exemplo", "jenkins:exemplo", "gitea:exemplo",
+            "forgejo:exemplo", "sonarqube:exemplo", "nexus:exemplo",
+            "artifactory:exemplo", "harbor:exemplo", "minio:exemplo",
+            "ceph:exemplo", "monday:exemplo", "bear:exemplo",
+            "coda:exemplo", "render:exemplo", "neon:exemplo",
+            "humble:exemplo", "paradox:exemplo", "blur:exemplo",
+            "around:exemplo", "gather:exemplo", "daily:exemplo",
+            "meet:exemplo", "agora:exemplo", "local:exemplo",
+            "home:exemplo", "host:exemplo", "server:exemplo",
+            "camera:exemplo", "registry:exemplo", "micro:exemplo",
+            "nano:exemplo", "observable:exemplo", "glitch:exemplo",
+            "theia:exemplo", "transmit:exemplo", "forklift:exemplo",
+            "tabby:exemplo", "kitty:exemplo", "ladybird:exemplo",
+            "midori:exemplo", "epiphany:exemplo", "lynx:exemplo",
+            "borg:exemplo", "kopia:exemplo", "restic:exemplo",
+            "rclone:exemplo", "filen:exemplo", "koofr:exemplo",
+            "zalo:exemplo", "mubi:exemplo", "dazn:exemplo",
+            "fubo:exemplo", "sling:exemplo", "philo:exemplo",
+            "valorant:exemplo", "bethesda:exemplo", "fanatical:exemplo",
+            "rainbow:exemplo", "argent:exemplo", "zapper:exemplo",
+            "debank:exemplo", "uniswap:exemplo", "opensea:exemplo",
+            "rarible:exemplo", "guacamole:exemplo", "whereby:exemplo",
+            "demio:exemplo", "jitsi:exemplo", "twilio:exemplo",
+            "bandwidth:exemplo", "plivo:exemplo", "telnyx:exemplo",
+            "sync:exemplo", "xfinity:exemplo", "smultron:exemplo",
+            "codium:exemplo", "zerion:exemplo", "crashplan:exemplo",
+            "falkon:exemplo", "nyxt:exemplo", "dillo:exemplo",
+            "https&alpha;exemplo", "https&beta;exemplo", "https&gamma;exemplo",
+            "https&delta;exemplo", "https&epsilon;exemplo", "https&zeta;exemplo",
+            "https&eta;exemplo", "https&theta;exemplo", "https&iota;exemplo",
+            "https&kappa;exemplo", "https&lambda;exemplo", "https&mu;exemplo",
+            "https&nu;exemplo", "https&xi;exemplo", "https&omicron;exemplo",
+            "https&pi;exemplo", "https&rho;exemplo", "https&sigma;exemplo",
+            "https&sigmaf;exemplo", "https&tau;exemplo", "https&upsilon;exemplo",
+            "https&phi;exemplo", "https&chi;exemplo", "https&psi;exemplo",
+            "https&omega;exemplo", "https&thetasym;exemplo", "https&upsih;exemplo",
+            "https&piv;exemplo", "https&varepsilon;exemplo", "https&vartheta;exemplo",
+            "https&varpi;exemplo", "https&varrho;exemplo", "https&varsigma;exemplo",
+            "https&varphi;exemplo", "https&Alpha;exemplo", "https&Beta;exemplo",
+            "https&Gamma;exemplo", "https&Delta;exemplo", "https&Epsilon;exemplo",
+            "https&Zeta;exemplo", "https&Eta;exemplo", "https&Theta;exemplo",
+            "https&Iota;exemplo", "https&Kappa;exemplo", "https&Lambda;exemplo",
+            "https&Mu;exemplo", "https&Nu;exemplo", "https&Xi;exemplo",
+            "https&Omicron;exemplo", "https&Pi;exemplo", "https&Rho;exemplo",
+            "https&Sigma;exemplo", "https&Tau;exemplo", "https&Upsilon;exemplo",
+            "https&Phi;exemplo", "https&Chi;exemplo", "https&Psi;exemplo",
+            "https&Omega;exemplo", "https&larr;exemplo", "https&uarr;exemplo",
+            "https&rarr;exemplo", "https&darr;exemplo", "https&harr;exemplo",
+            "https&crarr;exemplo", "https&lArr;exemplo", "https&uArr;exemplo",
+            "https&rArr;exemplo", "https&dArr;exemplo", "https&hArr;exemplo",
+            "https&leftarrow;exemplo", "https&uparrow;exemplo", "https&rightarrow;exemplo",
+            "https&downarrow;exemplo", "https&leftrightarrow;exemplo", "https&hookleftarrow;exemplo",
+            "https&hookrightarrow;exemplo", "https&mapsto;exemplo", "https&alefsym;exemplo",
+            "https&weierp;exemplo", "https&image;exemplo", "https&real;exemplo",
+            "https&check;exemplo", "https&checkmark;exemplo", "https&cross;exemplo",
+            "https&starf;exemplo", "https&sung;exemplo", "https&female;exemplo",
+            "https&male;exemplo", "https&flat;exemplo", "https&natural;exemplo",
+            "https&sharp;exemplo", "https&clubsuit;exemplo", "https&heartsuit;exemplo",
+            "https&spadesuit;exemplo", "https&diamondsuit;exemplo", "https&lozenge;exemplo",
+            "https&square;exemplo", "https&triangle;exemplo", "https&bigcirc;exemplo",
+            "https&circledast;exemplo", "https&circledcirc;exemplo", "https&circleddash;exemplo",
+            "https&boxplus;exemplo", "https&boxminus;exemplo", "https&boxtimes;exemplo",
+            "https&ordf;exemplo", "https&ordm;exemplo", "https&micro;exemplo",
+            "https&ensp;exemplo", "https&emsp;exemplo", "https&thinsp;exemplo",
+            "https&hairsp;exemplo", "https&nbsp;exemplo", "https&numsp;exemplo",
+            "https&puncsp;exemplo", "https&MediumSpace;exemplo", "https&ThickSpace;exemplo",
+            "https&ThinSpace;exemplo", "https&VeryThinSpace;exemplo", "https&zwnj;exemplo",
+            "https&zwj;exemplo", "https&lrm;exemplo", "https&rlm;exemplo",
+            "https&ZeroWidthSpace;exemplo", "mailto&alpha;contato", "https&ALPHA;exemplo",
+            "local:8080", "grafana:8080", "localhost 8080",
+            "localhost 443", "localhost 80", "loopback 8080",
+            "localdomain 8080", "local_host 8080", "localhost+:8080",
+            "localhost=:8080", "localhost~:8080", "localhost):8080",
+            "localhost]:8080", "localhost(:8080", "localhost++8080",
+            "localhost==8080", "localhost~~8080", "localhost))8080",
+            "localhost]]8080", "localhost,,8080", "localhost**8080",
+            "localhost!!8080", "localhost$$8080", "localhost%%8080",
+            "localhost&&8080", "localhost\\\\8080", "localhost''8080",
+            "localhost\"\"8080", "localhost``8080", "localhost<<8080",
+            "localhost>>8080", "localhost{{8080", "localhost}}8080",
+            "localhost[[8080", "localhost((8080", "aa&bb&cc&dd&ee&ff",
+            "aa'bb'cc'dd'ee'ff", "aabb&ccdd&eeff", "aabb'ccdd'eeff",
+            "0011&2233&4455", "0011'2233'4455", "aa  bb  cc  dd  ee  ff",
+            "aabb  ccdd  eeff", "aa&bb&cc&dd&ee&ff&00&11", "0011~2233~4455",
+            "0011/2233/4455", "0011=2233=4455", "0011|2233|4455",
+            "0011;2233;4455", "0011*2233*4455", "0011?2233?4455",
+            "0011#2233#4455", "0011!2233!4455", "0011$2233$4455",
+            "0011%2233%4455", "0011^2233^4455", "0011<2233<4455",
+            "0011>2233>4455", "0011[2233[4455", "0011]2233]4455",
+            "0011{2233{4455", "0011}2233}4455", "0011(2233(4455",
+            "0011)2233)4455", "0011\"2233\"4455", "0011`2233`4455",
+            "0011\\2233\\4455", "127--0--0--1", "127__0__0__1",
+            "127++0++0++1", "127~~0~~0~~1", "127==0==0==1",
+            "127//0//0//1", "127;;0;;0;;1", "127||0||0||1",
+            "127((0((0((1", "127[[0[[0[[1", "127''0''0''1",
+            "127\"\"0\"\"0\"\"1", "127``0``0``1", "127**0**0**1",
+            "127!!0!!0!!1", "127$$0$$0$$1", "127%%0%%0%%1",
+            "127&&0&&0&&1", "127??0??0??1", "127##0##0##1",
+            "127\\\\0\\\\0\\\\1", "127<<0<<0<<1", "127>>0>>0>>1",
+            "127{{0{{0{{1", "127}}0}}0}}1", "127]]0]]0]]1",
+            "127))0))0))1", "127 - - 0 - - 0 - - 1", "127 + + 0 + + 0 + + 1",
+            "10 - - 0 - - 0 - - 1", "127 0 0 1", "10 0 0 1",
+            "172 16 0 1", "169 254 1 1", "192 168 1 1",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, palavra comum/
+        # nome sozinho, versão inclusive espaçada e com ponto
+        # final, hora inclusive espaçada, ano, enumeração,
+        # placar, soma de duas partes, atribuição, codificação
+        # espaçada, espaço codificado virando rótulo e
+        # pontuação de rótulo seguem legítimos.
+        for apelido in (
+            "Airtable: Sul", "ClickUp: Sul", "Vercel: Sul",
+            "Jitsi: Sul", "Grafana: Sul", "Meet: Sul",
+            "Local: Sul", "Home: Sul", "Camera: Sul",
+            "Daily: Sul", "Gather: Sul", "Around: Sul",
+            "Sync: Sul", "Micro: Sul", "Nano: Sul",
+            "Render: Sul", "Neon: Sul", "Bear: Sul",
+            "Monday: Sul", "Agora: Sul", "Airtable Sul",
+            "Meet Sul", "Local Sul", "Nota &alpha; Sul",
+            "Nota &rarr; Sul", "Nota &check; Sul", "Feed&alpha;Sul",
+            "Feed&rarr;Sul", "Feed&check;Sul", "Cursor&ensp;Sul",
+            "Nota&ensp;Sul", "Feed&zwnj;Sul", "Nota &ensp; Sul",
+            "Localhost 2026", "Localhost 1999", "Localhost 1",
+            "Localhost 12", "Localhost Sul", "Localhost: Sul",
+            "Localhost+: Sul", "Localhost++ Sul", "Loopback 2026",
+            "Loopback Sul", "Fase aa&bb", "Fase aa  bb  cc",
+            "Fase aabb  ccdd", "Fase 0011/2233", "Valores 1000/2000",
+            "Nota 'Sul' Norte", "R&D Sul", "Desconto 50% Sul",
+            "Fases 1 2 3 4", "Fases 1 - - 2 - - 3 - - 4", "Versão 10 0 0 1",
+            "Versão 10.0.1.", "Versão 1.2.3", "Hora 12:30:45",
+            "Hora 12 : 30 : 45", "10:20:30:40", "Placar 10-1",
+            "Placar 10 - 1", "Placar 10--1", "Soma 127+1",
+            "Soma 127 + 1", "Soma 127++1", "Data=2026",
+            "Enumeração 1, 2, 3, 4", "Projeto %40 Sul", "Nota &colon; Sul",
+            "Cursor&#32;Sul", "Nota&TAB;Sul", "Feed!Sul",
+            "Feed+Sul", "Arquivo/Sul", "Git+SSH Sul",
+            "Ano 2026", "Localhost: 2026",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
+    def test_followup16_rejeita_esquema_entidade_e_pontuacao_mista(self):
+        # Correção do revisor, só com sintético: esquema de
+        # produtividade/CRM, terminal, nuvem, mídia, jogo, editor,
+        # carteira, remoto, reunião, backup, navegador e rede/host
+        # local restante, entidade prod/largura zero restante,
+        # "localhost" com pontuação mista repetida e IPv4 privado
+        # com vírgula repetida, cifrão espaçado, separador espaçado
+        # repetido com cifrão/ponto/dois-pontos ou espaço duplo são
+        # a mesma URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "basecamp:exemplo", "wrike:exemplo", "teamwork:exemplo",
+            "podio:exemplo", "nifty:exemplo", "flow:exemplo",
+            "height:exemplo", "cycle:exemplo", "attio:exemplo",
+            "folk:exemplo", "close:exemplo", "pipedrive:exemplo",
+            "hubspot:exemplo", "salesforce:exemplo", "zendesk:exemplo",
+            "intercom:exemplo", "drift:exemplo", "crisp:exemplo",
+            "tawk:exemplo", "freshdesk:exemplo", "helpscout:exemplo",
+            "frontapp:exemplo", "missive:exemplo", "canary:exemplo",
+            "newton:exemplo", "edison:exemplo", "boxer:exemplo",
+            "blue:exemplo", "terminus:exemplo", "electerm:exemplo",
+            "extraterm:exemplo", "blackbox:exemplo", "pantheon:exemplo",
+            "coolretro:exemplo", "appwrite:exemplo", "pocketbase:exemplo",
+            "convex:exemplo", "cockroach:exemplo", "fauna:exemplo",
+            "upstash:exemplo", "deno:exemplo", "bun:exemplo",
+            "bunny:exemplo", "keycdn:exemplo", "stackpath:exemplo",
+            "limelight:exemplo", "funimation:exemplo", "hidive:exemplo",
+            "manga:exemplo", "webtoon:exemplo", "tapas:exemplo",
+            "inkitt:exemplo", "wattpad:exemplo", "radish:exemplo",
+            "dreame:exemplo", "galatea:exemplo", "episode:exemplo",
+            "choices:exemplo", "bitlife:exemplo", "fortnite:exemplo",
+            "genshin:exemplo", "honkai:exemplo", "zenless:exemplo",
+            "wuthering:exemplo", "arknights:exemplo", "azurlane:exemplo",
+            "vis:exemplo", "amp:exemplo", "xi:exemplo",
+            "oni:exemplo", "vico:exemplo", "cudatext:exemplo",
+            "mousepad:exemplo", "pluma:exemplo", "xed:exemplo",
+            "kwrite:exemplo", "leafpad:exemplo", "featherpad:exemplo",
+            "solflare:exemplo", "backpack:exemplo", "frame:exemplo",
+            "tally:exemplo", "xdefi:exemplo", "leap:exemplo",
+            "cosmostation:exemplo", "coinbasewallet:exemplo", "atomic:exemplo",
+            "guarda:exemplo", "bluewallet:exemplo", "sparrow:exemplo",
+            "wasabi:exemplo", "samourai:exemplo", "ninjaone:exemplo",
+            "syncro:exemplo", "kaseya:exemplo", "datto:exemplo",
+            "pulseway:exemplo", "action1:exemplo", "levelio:exemplo",
+            "tacticalrmm:exemplo", "lifesize:exemplo", "starleaf:exemplo",
+            "pexip:exemplo", "enghouse:exemplo", "vidyo:exemplo",
+            "kaltura:exemplo", "brightcove:exemplo", "bitchute:exemplo",
+            "arq:exemplo", "chronosync:exemplo", "goodsync:exemplo",
+            "freefilesync:exemplo", "pydio:exemplo", "filerun:exemplo",
+            "cubby:exemplo", "megasync:exemplo", "dia:exemplo",
+            "comet:exemplo", "perplexity:exemplo", "sidekick:exemplo",
+            "ghost:exemplo", "stack:exemplo", "shift:exemplo",
+            "station:exemplo", "ferdi:exemplo", "choosy:exemplo",
+            "finicky:exemplo", "browsersaurus:exemplo", "switch:exemplo",
+            "hub:exemplo", "bridge:exemplo", "repeater:exemplo",
+            "accesspoint:exemplo", "controller:exemplo", "firewall:exemplo",
+            "vpn:exemplo", "dhcp:exemplo", "samba:exemplo",
+            "iscsi:exemplo", "raid:exemplo", "ups:exemplo",
+            "kvm:exemplo", "ipmi:exemplo", "ilo:exemplo",
+            "idrac:exemplo", "amt:exemplo", "https&prod;exemplo",
+            "https&zwsp;exemplo", "https&zwnbsp;exemplo", "localhost-=8080",
+            "localhost!.8080", "localhost-_8080", "localhost-=:8080",
+            "localhost.-8080", "localhost;-8080", "127,,0,,0,,1",
+            "192,,168,,1,,1", "127 $ 0 $ 0 $ 1", "192 $ 168 $ 1 $ 1",
+            "127 $ $ 0 $ $ 0 $ $ 1", "127 . . 0 . . 0 . . 1", "192 . . 168 . . 1 . . 1",
+            "127 : : 0 : : 0 : : 1", "192 : : 168 : : 1 : : 1", "172 - - 16 - - 0 - - 1",
+            "172 $ $ 16 $ $ 0 $ $ 1", "127  0  0  1", "10   0   0   1",
+            "192  168  1  1", "172  16  0  1",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, nome sozinho,
+        # entidade espaçada ou de rótulo, travessão de ano, versão
+        # inclusive espaçada, hora, ano, enumeração, placar, soma,
+        # atribuição e pontuação de rótulo seguem legítimos.
+        for apelido in (
+            "Basecamp: Sul", "Hubspot: Sul", "Switch: Sul",
+            "Flow: Sul", "Blue: Sul", "Dia: Sul",
+            "Ghost: Sul", "Stack: Sul", "Shift: Sul",
+            "Station: Sul", "Hub: Sul", "Bridge: Sul",
+            "Controller: Sul", "Firewall: Sul", "VPN: Sul",
+            "Basecamp Sul", "Switch Sul", "Nota &prod; Sul",
+            "Feed&prod;Sul", "Nota &zwsp; Sul", "Feed&zwsp;Sul",
+            "Cursor&zwnbsp;Sul", "Localhost—2026", "Localhost–2026",
+            "Localhost- Sul", "Localhost-= Sul", "Localhost!. Sul",
+            "Versão 10  0  0  1", "Versão 10 . . 0 . . 0 . . 1", "Versão 10.0.1.",
+            "Hora 12:30:45", "Hora 12 : 30 : 45", "10:20:30:40",
+            "Localhost 2026", "Localhost: 2026", "Localhost 12",
+            "Fases 1 2 3 4", "Fases 1  2  3  4", "Placar 10-1",
+            "Placar 10--1", "Soma 127 + 1", "Soma 127++1",
+            "Soma 127 $ 1", "Data=2026", "Projeto %40 Sul",
+            "Nota &alpha; Sul", "Cursor&ensp;Sul", "Feed&alpha;Sul",
+            "Feed!Sul", "Arquivo/Sul", "Git+SSH Sul",
+            "Airtable: Sul", "Meet: Sul", "Local: Sul",
+            "Camera: Sul", "Enumeração 127, 0, 0, 1", "Fases 1 $ 2 $ 3 $ 4",
+            "127 1", "10 0 1", "192 168 1",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
 if __name__ == "__main__":
     unittest.main()
