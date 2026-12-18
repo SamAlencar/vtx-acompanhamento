@@ -673,7 +673,8 @@ _RE_ESQUEMA_PALAVRA_COMUM = re.compile(
     r"(?i)\b(?:"
     + _alternancia_esquemas(_ESQUEMAS_PALAVRA_COMUM)
     + r"|web\+[a-z][a-z0-9+.-]*|ms-[a-z][a-z0-9-]*"
-    r"|apple-[a-z][a-z0-9-]*)[:\u2236\ua789;|]\S"
+    r"|apple-[a-z][a-z0-9-]*"
+    r"|(?:git|svn|hg|cvs|bzr|fossil|perforce|p4|rsync)\+[a-z][a-z0-9+.-]*)[:\u2236\ua789;|]\S"
 )
 # Esquema soletrado letra a letra com espaço, hífen ou sublinhado
 # ("m a i l t o:contato", "h-t-t-p-s:exemplo", "f_t_p:exemplo") é a
@@ -726,6 +727,10 @@ _RE_IPV6_COMPLETO = re.compile(
 _RE_IPV6_COLCHETES = re.compile(
     r"(?i)\[(?:[0-9a-f]{1,4}:){2,}[0-9a-f]{1,4}\]"
 )
+# IPvFuture entre colchetes (RFC 3986).
+_RE_IPVFUTURE = re.compile(
+    r"(?i)\[v[0-9a-f]+\.[a-z0-9._~!$&()*+,;=:-]+\]"
+)
 _RE_LOCALHOST = re.compile(
     # "localhost" com pontuação de host colada ou no fim
     # ("localhost.", "localhost:", "localhost/", "localhost?",
@@ -744,8 +749,8 @@ _RE_LOCALHOST = re.compile(
 # legítimas, e IPv4 com ponto espaçado ("8 . 8 . 8 . 8") fecha
 # na cópia sem espaço ao redor do ponto, como o domínio espaçado.
 _RE_IPV4_HEX_OCTETO = re.compile(
-    r"(?i)(?<![\w.])(?:0x[0-9a-f]{1,2}|\d{1,3})"
-    r"(?:\.(?:0x[0-9a-f]{1,2}|\d{1,3})){1,3}(?![\w.])"
+    r"(?i)(?<![\w.])(?:0x[0-9a-f]{1,2}|0b[01]{1,8}|\d{1,3})"
+    r"(?:\.(?:0x[0-9a-f]{1,2}|0b[01]{1,8}|\d{1,3})){1,3}(?![\w.])"
 )
 _RE_IPV4_RESTANTE = re.compile(
     r"(?<![\w.])0[0-7]{2,3}\.\d{1,3}(?![\w.])"
@@ -783,7 +788,7 @@ _ENTIDADES_SEPARADOR = {
 }
 _RE_PERCENTUAL = re.compile(r"%([0-9a-fA-F]{2})")
 _RE_ENTIDADE = re.compile(
-    r"&(?:#([0-9]{1,3})|#[xX]([0-9a-fA-F]{1,2})|"
+    r"&(?:#([0-9]{1,7})|#[xX]([0-9a-fA-F]{1,6})|"
     + "|".join(_ENTIDADES_SEPARADOR)
     + r");"
 )
@@ -796,7 +801,7 @@ def _colado(texto: str, inicio: int, fim: int) -> bool:
 
 
 def _decodificar_separador_colado(texto: str) -> str:
-    for _ in range(3):
+    for _ in range(8):
         def percentual(correspondencia: re.Match[str]) -> str:
             codigo = int(correspondencia.group(1), 16)
             if not _colado(
@@ -1007,6 +1012,7 @@ def _validar_apelido(apelido: Any) -> str:
         or _RE_IPV4_RESTANTE.search(deteccao)
         or _RE_PUNYCODE.search(deteccao)
         or _tem_ipv6_comprimido(deteccao)
+        or _RE_IPVFUTURE.search(deteccao)
         or _RE_LOCALHOST.search(deteccao)
         or re.search(
             r"(?i)(?<![^\W_])(?:(?:www|vvv|vvw|wvv)\d?"
