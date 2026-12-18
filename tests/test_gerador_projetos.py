@@ -3532,5 +3532,88 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+    def test_followup30_rejeita_esquema_e_entidade_restantes(self):
+        # Produtor VTX-097 (watchdog 14:20), só com sintético:
+        # esquema de agendamento, bem-estar/saúde e restaurante
+        # restante e entidade restante cirílica ou matemática
+        # são a mesma URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "schedulicity:exemplo", "vcita:exemplo", "timely:exemplo", "appointy:exemplo",
+            "supersaas:exemplo", "strava:exemplo", "peloton:exemplo", "headspace:exemplo",
+            "calm:exemplo", "betterhelp:exemplo", "opentable:exemplo", "resy:exemplo",
+            "https&Jcy;exemplo", "https&Jsercy;exemplo", "https&Jukcy;exemplo",
+            "https&jcy;exemplo", "https&jmath;exemplo", "https&jsercy;exemplo",
+            "https&jukcy;exemplo", "https&kappav;exemplo", "https&kgreen;exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, nome sozinho,
+        # entidade espaçada ou de rótulo, versão, hora, ano,
+        # enumeração curta, placar, soma, atribuição,
+        # codificação espaçada e espaço codificado seguem
+        # legítimos.
+        for apelido in (
+            "Schedulicity: Sul", "Timely: Sul", "Strava: Sul", "Calm: Sul",
+            "Opentable: Sul", "Resy: Sul", "Strava Sul", "Calm Sul",
+            "Nota &Jcy; Sul", "Feed&Jcy;Sul", "Nota &jmath; Sul", "Feed&jmath;Sul",
+            "Versão 10.0.1.", "Hora 12:30:45", "Localhost 2026", "Localhost: 2026",
+            "Fases 1 2 3 4", "Placar 10-1", "Soma 127 + 1", "Data=2026",
+            "Projeto %40 Sul", "Cursor&ensp;Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
+    def test_followup31_rejeita_esquema_e_entidade_restantes(self):
+        # Revisor VTX-097 (watchdog 14:20), só com sintético:
+        # esquema de restaurante e bem-estar/saúde restante e
+        # entidade restante cirílica, matemática ou de relação
+        # são a mesma URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "sevenrooms:exemplo", "tock:exemplo", "yelp:exemplo", "zomato:exemplo",
+            "noom:exemplo", "myfitnesspal:exemplo", "fitbit:exemplo", "garmin:exemplo",
+            "whoop:exemplo", "oura:exemplo", "zwift:exemplo", "runkeeper:exemplo",
+            "https&Lcy;exemplo", "https&langd;exemplo", "https&lap;exemplo",
+            "https&larrb;exemplo", "https&late;exemplo", "https&lcy;exemplo",
+            "https&leg;exemplo", "https&leq;exemplo", "https&ljcy;exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, nome sozinho,
+        # entidade espaçada ou de rótulo, versão, hora, ano,
+        # enumeração curta, placar, soma, atribuição,
+        # codificação espaçada e espaço codificado seguem
+        # legítimos.
+        for apelido in (
+            "Sevenrooms: Sul", "Yelp: Sul", "Noom: Sul", "Fitbit: Sul",
+            "Oura: Sul", "Zwift: Sul", "Noom Sul", "Yelp Sul",
+            "Nota &Lcy; Sul", "Feed&Lcy;Sul", "Nota &leq; Sul", "Feed&leq;Sul",
+            "Versão 10.0.1.", "Hora 12:30:45", "Localhost 2026", "Localhost: 2026",
+            "Fases 1 2 3 4", "Placar 10-1", "Soma 127 + 1", "Data=2026",
+            "Projeto %40 Sul", "Cursor&ensp;Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 if __name__ == "__main__":
     unittest.main()

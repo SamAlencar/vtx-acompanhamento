@@ -1145,6 +1145,25 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "duda", "glofox", "classpass", "wellhub",
     "gympass", "taskrabbit", "bark", "checkatrade",
     "phorest", "squareup",
+    # Agendamento, bem-estar/saúde e restaurante restantes
+    # também só recusam na forma de esquema
+    # ("schedulicity:exemplo", "strava:exemplo",
+    # "calm:exemplo", "opentable:exemplo"); rótulo com
+    # espaço ("Schedulicity: Sul", "Strava: Sul",
+    # "Calm: Sul", "Opentable: Sul") e nome sozinho seguem
+    # legítimos.
+    "schedulicity", "vcita", "timely", "appointy",
+    "supersaas", "strava", "peloton", "headspace",
+    "calm", "betterhelp", "opentable", "resy",
+    # Revisão follow-up 31: restaurante e bem-estar/saúde
+    # restantes também só recusam na forma de esquema
+    # ("sevenrooms:exemplo", "yelp:exemplo", "noom:exemplo",
+    # "fitbit:exemplo"); rótulo com espaço
+    # ("Sevenrooms: Sul", "Yelp: Sul", "Noom: Sul",
+    # "Fitbit: Sul") e nome sozinho seguem legítimos.
+    "sevenrooms", "tock", "yelp", "zomato",
+    "noom", "myfitnesspal", "fitbit", "garmin",
+    "whoop", "oura", "zwift", "runkeeper",
 )
 
 
@@ -1907,6 +1926,24 @@ _ENTIDADES_SEPARADOR = {
     "Icy": "·", "idcy": "·", "iecy": "·", "imath": "·",
     "inodot": "·", "iprod": "·", "isindot": "·", "isins": "·",
     "isinsv": "·", "iukcy": "·",
+    # Entidade restante cirílica ou matemática
+    # ("https&Jcy;exemplo", "https&jmath;exemplo",
+    # "https&kappav;exemplo") decodifica como separador na
+    # cópia de detecção; espaçada dos dois lados
+    # ("Nota &Jcy; Sul") e pontuação de rótulo colada em
+    # palavra comum ("Feed&Jcy;Sul") seguem legítimas.
+    "Jcy": "·", "Jsercy": "·", "Jukcy": "·", "jcy": "·",
+    "jmath": "·", "jsercy": "·", "jukcy": "·", "kappav": "·",
+    "kgreen": "·",
+    # Revisão follow-up 31: entidade restante cirílica,
+    # matemática ou de relação ("https&Lcy;exemplo",
+    # "https&langd;exemplo", "https&leq;exemplo") decodifica
+    # como separador na cópia de detecção; espaçada dos dois
+    # lados ("Nota &Lcy; Sul") e pontuação de rótulo colada em
+    # palavra comum ("Feed&Lcy;Sul") seguem legítimas.
+    "Lcy": "·", "langd": "·", "lap": "·", "larrb": "·",
+    "late": "·", "lcy": "·", "leg": "·", "leq": "·",
+    "ljcy": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.
