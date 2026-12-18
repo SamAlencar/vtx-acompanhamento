@@ -1345,3 +1345,92 @@ de uso real e decisão continuar/pivotar antes de
 cliente/repositório real. Sem A2 executada, custo,
 publicação, segredo, dado real ou pessoal, ou mudança
 administrativa nem de configuração Cloudflare; só sintético.
+
+Follow-up VTX-097 do produtor Devi, rodada watchdog das
+12:35, só com sintético, sobre a main `bea53a29` (merge do
+PR #43) e nenhum PR aberto reconfirmados pela API antes de
+produzir: sondagem de variantes restantes do mesmo mecanismo
+reproduziu escapes e fechou no mesmo gerador — esquema de
+RH/contratação, atendimento, agendamento/formulário, evento
+e construtor interno restante na forma de esquema
+(`jazzhr:exemplo`, `tidio:exemplo`, `youcanbookme:exemplo`,
+`fillout:exemplo`, `tooljet:exemplo`, `eventbrite:exemplo` e
+afins, na lista de palavra comum) e entidade restante de
+letra matemática (duplo traço, script, fraktur), espaço
+negativo/não separável, ligadura ou forma geométrica
+(`https&Aopf;exemplo`, `https&Ascr;exemplo`,
+`https&Afr;exemplo`, `https&NonBreakingSpace;exemplo`,
+`https&blacksquare;exemplo`), sem sobrebloquear rótulo com
+espaço depois dos dois-pontos (`Jazzhr: Sul`, `Tidio: Sul`,
+`Tooljet: Sul`), nome sozinho, entidade espaçada ou de
+rótulo (`Nota &Aopf; Sul`, `Feed&Aopf;Sul`), versão
+inclusive com ponto misto e ponto final, hora inclusive
+espaçada, ano, enumeração curta, placar, soma de duas
+partes, atribuição, codificação espaçada dos dois lados,
+espaço codificado virando rótulo com espaço nem pontuação
+de rótulo (regressão sintética nova
+`test_followup21_rejeita_esquema_e_entidade_restantes`, 223
+recusadas e 34 legítimas, regra espelhada em
+`gerador/README.md`; suíte `test_gerador_projetos` 55/55
+local em árvore simulada com a biblioteca canônica
+`backlog_lib` da main do `vtx-core`, `py_compile` ok, ruff
+indisponível local declarado, CI é o gate integral na HEAD
+final exata). Reuso: mesmo gerador, fixture sintética
+`demo-org/*`, biblioteca canônica `backlog_lib`, testes
+`unittest` e workflows existentes; nenhuma skill, knowledge,
+script ou template adicional foi necessário e nenhum
+serviço, dependência ou dado novo entrou. Frequência de
+acesso: o registro canônico é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de
+reconciliação VTX-097); este repositório não mantém arquivo
+de frequência próprio, e nenhum registro foi fabricado aqui.
+VTX-097 segue parcial nomeada, não concluída, com
+`em andamento` preservado na reconciliação do core.
+Pendência nomeada inalterada, dono Samuel: VTX-094, semana
+de uso real e decisão continuar/pivotar antes de
+cliente/repositório real. Sem A2 executada, custo,
+publicação, segredo, dado real ou pessoal, ou mudança
+administrativa nem de configuração Cloudflare; só sintético.
+
+Correção do revisor independente VTX-097, rodada watchdog das
+12:35, só com sintético, sobre a HEAD despachada
+`27d8a14580e480475fc403edcb862fa646c757dd`: sondagem limitada
+de variantes restantes do mesmo mecanismo reproduziu escapes
+e fechou no mesmo gerador — esquema de recrutamento,
+avaliação, desenho, projeto, correio, identidade e cofre
+restante na forma de esquema (`bullhorn:exemplo`,
+`figjam:exemplo`, `shortcut:exemplo`, `klaviyo:exemplo`,
+`auth0:exemplo`, `bitwarden:exemplo` e afins, na lista de
+palavra comum) e entidade restante de ligadura, bloco, caixa,
+ângulo, letra hebraica/matemática, número, telefone ou forma
+geométrica (`https&ffilig;exemplo`,
+`https&blacklozenge;exemplo`, `https&angle;exemplo`,
+`https&aleph;exemplo`, `https&numero;exemplo`), sem
+sobrebloquear rótulo com espaço depois dos dois-pontos
+(`Bullhorn: Sul`, `Figjam: Sul`, `Auth0: Sul`), nome
+sozinho, entidade espaçada ou de rótulo (`Nota &ffilig; Sul`,
+`Feed&ffilig;Sul`), versão inclusive com ponto misto e ponto
+final, hora inclusive espaçada, ano, enumeração curta,
+placar, soma de duas partes, atribuição, codificação
+espaçada dos dois lados, espaço codificado virando rótulo
+com espaço nem pontuação de rótulo (regressão sintética nova
+`test_followup22_rejeita_esquema_e_entidade_restantes`,
+99 recusadas e 34 legítimas, regra espelhada em
+`gerador/README.md`; sondagem local direta do validador e
+`py_compile` ok, ruff indisponível local declarado, CI é o
+gate integral na HEAD final exata). Reuso: mesmo gerador,
+fixture sintética `demo-org/*`, biblioteca canônica
+`backlog_lib`, testes `unittest` e workflows existentes;
+nenhuma skill, knowledge, script ou template adicional foi
+necessário e nenhum serviço, dependência ou dado novo
+entrou. Frequência de acesso: o registro canônico é o do
+`vtx-core` (`registro/frequencia-acesso/2026-12.jsonl`, no PR
+de reconciliação VTX-097); este repositório não mantém arquivo
+de frequência próprio, e nenhum registro foi fabricado aqui.
+VTX-097 segue parcial nomeada, não concluída, com
+`em andamento` preservado na reconciliação do core.
+Pendência nomeada inalterada, dono Samuel: VTX-094, semana
+de uso real e decisão continuar/pivotar antes de
+cliente/repositório real. Sem A2 executada, custo,
+publicação, segredo, dado real ou pessoal, ou mudança
+administrativa nem de configuração Cloudflare; só sintético.

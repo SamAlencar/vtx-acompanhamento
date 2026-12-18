@@ -438,3 +438,50 @@ espaçada dos dois lados, espaço codificado virando rótulo
 com espaço nem pontuação de rótulo; a regressão
 `test_followup20_rejeita_esquema_e_entidade_restantes`
 (35 recusadas e 32 legítimas) é exclusivamente sintética.
+
+Follow-up VTX-097 (rodada watchdog das 12:35), só com
+sintético, fechou no mesmo gerador variantes restantes do
+mesmo mecanismo: esquema de RH/contratação, atendimento,
+agendamento/formulário, evento e construtor interno restante
+na forma de esquema (`jazzhr:exemplo`, `tidio:exemplo`,
+`youcanbookme:exemplo`, `fillout:exemplo`,
+`tooljet:exemplo`, `eventbrite:exemplo` e afins, na lista de
+palavra comum) e entidade restante de letra matemática
+(duplo traço, script, fraktur), espaço negativo/não
+separável, ligadura ou forma geométrica
+(`https&Aopf;exemplo`, `https&Ascr;exemplo`,
+`https&Afr;exemplo`, `https&NonBreakingSpace;exemplo`,
+`https&blacksquare;exemplo`), sem sobrebloquear rótulo com
+espaço depois dos dois-pontos (`Jazzhr: Sul`, `Tidio: Sul`,
+`Tooljet: Sul`), nome sozinho, entidade espaçada ou de
+rótulo (`Nota &Aopf; Sul`, `Feed&Aopf;Sul`), versão
+inclusive com ponto misto e ponto final, hora inclusive
+espaçada, ano, enumeração curta, placar, soma de duas
+partes, atribuição, codificação espaçada dos dois lados,
+espaço codificado virando rótulo com espaço nem pontuação
+de rótulo; a regressão
+`test_followup21_rejeita_esquema_e_entidade_restantes`
+(223 recusadas e 34 legítimas) é exclusivamente sintética.
+
+Correção do revisor VTX-097 (rodada watchdog das 12:35), só com
+sintético, fechou no mesmo gerador variantes restantes do
+mesmo mecanismo: esquema de recrutamento, avaliação, desenho,
+projeto, correio, identidade e cofre restante na forma de
+esquema (`bullhorn:exemplo`, `figjam:exemplo`,
+`shortcut:exemplo`, `klaviyo:exemplo`, `auth0:exemplo`,
+`bitwarden:exemplo` e afins, na lista de palavra comum) e
+entidade restante de ligadura, bloco, caixa, ângulo, letra
+hebraica/matemática, número, telefone ou forma geométrica
+(`https&ffilig;exemplo`, `https&blacklozenge;exemplo`,
+`https&angle;exemplo`, `https&aleph;exemplo`,
+`https&numero;exemplo`), sem sobrebloquear rótulo com espaço
+depois dos dois-pontos (`Bullhorn: Sul`, `Figjam: Sul`,
+`Auth0: Sul`), nome sozinho, entidade espaçada ou de rótulo
+(`Nota &ffilig; Sul`, `Feed&ffilig;Sul`), versão inclusive com
+ponto misto e ponto final, hora inclusive espaçada, ano,
+enumeração curta, placar, soma de duas partes, atribuição,
+codificação espaçada dos dois lados, espaço codificado
+virando rótulo com espaço nem pontuação de rótulo; a
+regressão `test_followup22_rejeita_esquema_e_entidade_restantes`
+(99 recusadas e 34 legítimas) é exclusivamente
+sintética.

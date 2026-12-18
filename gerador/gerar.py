@@ -994,6 +994,51 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "acuity", "setmore", "simplybook", "googleforms",
     "paperform", "cognitoforms", "appsheet", "retool",
     "appsmith", "budibase",
+    # RH/contratação, atendimento, agendamento/formulário,
+    # evento e construtor interno restantes também só recusam
+    # na forma de esquema ("jazzhr:exemplo", "tidio:exemplo",
+    # "youcanbookme:exemplo", "fillout:exemplo",
+    # "tooljet:exemplo", "eventbrite:exemplo"); rótulo com
+    # espaço ("Jazzhr: Sul", "Tidio: Sul", "Tooljet: Sul") e
+    # nome sozinho seguem legítimos.
+    "jazzhr", "breezy", "recruitee", "teamtailor",
+    "pinpoint", "homerun", "freshteam", "keka",
+    "olark", "smartsupp", "jivochat", "tidio",
+    "chatwoot", "kayako", "gorgias", "gladly",
+    "kustomer", "youcanbookme", "appointlet", "bookafy",
+    "picktime", "koalendar", "tidycal", "zcal",
+    "fillout", "formstack", "wufoo", "gravityforms",
+    "formidable", "ninjaforms", "microsoftforms", "tooljet",
+    "lowcoder", "jetadmin", "forestadmin", "internalio",
+    "oysterhr", "papayaglobal", "multiplierhr", "velocityglobal",
+    "heydoc", "zocdoc", "doctolib", "calendlyapp",
+    "oncehub", "scheduleonce", "bookwhen", "eventbrite",
+    "meetup", "luma", "partiful", "splash",
+    "hopin", "airmeet", "goldcast",
+    # Recrutamento, avaliação, desenho, projeto, correio,
+    # identidade e cofre restantes também só recusam na forma
+    # de esquema ("bullhorn:exemplo", "figjam:exemplo",
+    # "shortcut:exemplo", "klaviyo:exemplo", "auth0:exemplo",
+    # "bitwarden:exemplo"); rótulo com espaço ("Bullhorn: Sul",
+    # "Figjam: Sul", "Auth0: Sul") e nome sozinho seguem
+    # legítimos.
+    "bullhorn", "jobvite", "wellfound", "crunchbase",
+    "producthunt", "capterra", "trustpilot", "glassdoor",
+    "indeed", "ziprecruiter", "monster", "careerbuilder",
+    "simplyhired", "dice", "flexjobs", "huntr",
+    "teal", "simplify", "jobscan", "kickresume",
+    "novoresume", "figjam", "mural", "excalidraw",
+    "tldraw", "whimsical", "lucidchart", "drawio",
+    "creately", "gliffy", "smartdraw", "cacoo",
+    "shortcut", "clubhouse", "pivotal", "redmine",
+    "bugzilla", "mantis", "youtrack", "polymail",
+    "activecampaign", "drip", "klaviyo", "mailgun",
+    "sparkpost", "mandrill", "customerio", "iterable",
+    "braze", "onesignal", "pusher", "ably",
+    "pubnub", "clerk", "auth0", "okta",
+    "onelogin", "pingidentity", "jumpcloud", "duo",
+    "lastpass", "bitwarden", "dashlane", "keeper",
+    "nordpass", "protonpass", "enpass",
 )
 
 
@@ -1600,6 +1645,73 @@ _ENTIDADES_SEPARADOR = {
     "napos": "·", "Umacr": "·", "umacr": "·", "Udblac": "·",
     "udblac": "·", "Uogon": "·", "uogon": "·", "Ycirc": "·",
     "ycirc": "·",
+    # Entidade restante de letra matemática (duplo traço,
+    # script, fraktur), espaço negativo/não separável, ligadura
+    # ou forma geométrica ("https&Aopf;exemplo",
+    # "https&Ascr;exemplo", "https&Afr;exemplo",
+    # "https&NonBreakingSpace;exemplo",
+    # "https&blacksquare;exemplo") decodifica como separador
+    # na cópia de detecção; espaçada dos dois lados
+    # ("Nota &Aopf; Sul") e pontuação de rótulo colada em
+    # palavra comum ("Feed&Aopf;Sul") seguem legítimas.
+    "Aopf": "·", "Bopf": "·", "Copf": "·", "Dopf": "·",
+    "Eopf": "·", "Fopf": "·", "Gopf": "·", "Hopf": "·",
+    "Iopf": "·", "Jopf": "·", "Kopf": "·", "Lopf": "·",
+    "Mopf": "·", "Nopf": "·", "Oopf": "·", "Popf": "·",
+    "Qopf": "·", "Ropf": "·", "Sopf": "·", "Topf": "·",
+    "Uopf": "·", "Vopf": "·", "Wopf": "·", "Xopf": "·",
+    "Yopf": "·", "Zopf": "·", "aopf": "·", "bopf": "·",
+    "copf": "·", "dopf": "·", "eopf": "·", "fopf": "·",
+    "gopf": "·", "hopf": "·", "iopf": "·", "jopf": "·",
+    "kopf": "·", "lopf": "·", "mopf": "·", "nopf": "·",
+    "oopf": "·", "popf": "·", "qopf": "·", "ropf": "·",
+    "sopf": "·", "topf": "·", "uopf": "·", "vopf": "·",
+    "wopf": "·", "xopf": "·", "yopf": "·", "zopf": "·",
+    "Ascr": "·", "Bscr": "·", "Cscr": "·", "Dscr": "·",
+    "Escr": "·", "Fscr": "·", "Gscr": "·", "Hscr": "·",
+    "Iscr": "·", "Jscr": "·", "Kscr": "·", "Lscr": "·",
+    "Mscr": "·", "Nscr": "·", "Oscr": "·", "Pscr": "·",
+    "Qscr": "·", "Rscr": "·", "Sscr": "·", "Tscr": "·",
+    "Uscr": "·", "Vscr": "·", "Wscr": "·", "Xscr": "·",
+    "Yscr": "·", "Zscr": "·", "ascr": "·", "bscr": "·",
+    "cscr": "·", "dscr": "·", "escr": "·", "fscr": "·",
+    "gscr": "·", "hscr": "·", "iscr": "·", "jscr": "·",
+    "kscr": "·", "lscr": "·", "mscr": "·", "nscr": "·",
+    "oscr": "·", "pscr": "·", "qscr": "·", "rscr": "·",
+    "sscr": "·", "tscr": "·", "uscr": "·", "vscr": "·",
+    "wscr": "·", "xscr": "·", "yscr": "·", "zscr": "·",
+    "Afr": "·", "Bfr": "·", "Cfr": "·", "Dfr": "·",
+    "Efr": "·", "Ffr": "·", "Gfr": "·", "Hfr": "·",
+    "Ifr": "·", "Jfr": "·", "Kfr": "·", "Lfr": "·",
+    "Mfr": "·", "Nfr": "·", "Ofr": "·", "Pfr": "·",
+    "Qfr": "·", "Rfr": "·", "Sfr": "·", "Tfr": "·",
+    "Ufr": "·", "Vfr": "·", "Wfr": "·", "Xfr": "·",
+    "Yfr": "·", "Zfr": "·", "afr": "·", "bfr": "·",
+    "cfr": "·", "dfr": "·", "efr": "·", "ffr": "·",
+    "gfr": "·", "hfr": "·", "ifr": "·", "jfr": "·",
+    "kfr": "·", "lfr": "·", "mfr": "·", "nfr": "·",
+    "ofr": "·", "pfr": "·", "qfr": "·", "rfr": "·",
+    "sfr": "·", "tfr": "·", "ufr": "·", "vfr": "·",
+    "wfr": "·", "xfr": "·", "yfr": "·", "zfr": "·",
+    "NonBreakingSpace": "·", "NegativeVeryThinSpace": "·", "NegativeThinSpace": "·", "NegativeMediumSpace": "·",
+    "NegativeThickSpace": "·", "fjlig": "·", "blacksquare": "·", "whitesquare": "·",
+    "blacktriangle": "·", "whitetriangle": "·", "blackcircle": "·", "whitecircle": "·",
+    # Entidade restante de ligadura, bloco, caixa, ângulo,
+    # letra hebraica/matemática, número, telefone ou forma
+    # geométrica ("https&ffilig;exemplo",
+    # "https&blacklozenge;exemplo", "https&angle;exemplo",
+    # "https&aleph;exemplo", "https&numero;exemplo") decodifica
+    # como separador na cópia de detecção; espaçada dos dois
+    # lados ("Nota &ffilig; Sul") e pontuação de rótulo colada
+    # em palavra comum ("Feed&ffilig;Sul") seguem legítimas.
+    "ffilig": "·", "ffllig": "·", "filig": "·", "fllig": "·",
+    "blacklozenge": "·", "blk12": "·", "blk14": "·", "blk34": "·",
+    "block": "·", "boxH": "·", "boxV": "·", "angle": "·",
+    "angrt": "·", "aleph": "·", "beth": "·", "gimel": "·",
+    "daleth": "·", "wp": "·", "ell": "·", "hbar": "·",
+    "planckh": "·", "numero": "·", "telrec": "·", "blank": "·",
+    "squ": "·", "squf": "·", "triangledown": "·", "lozf": "·",
+    "marker": "·", "target": "·", "Diamond": "·", "diamsuit": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.
