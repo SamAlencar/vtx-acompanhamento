@@ -1164,6 +1164,15 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "sevenrooms", "tock", "yelp", "zomato",
     "noom", "myfitnesspal", "fitbit", "garmin",
     "whoop", "oura", "zwift", "runkeeper",
+    # Viagem/hospedagem e entrega restantes também só recusam
+    # na forma de esquema ("tripadvisor:exemplo",
+    # "booking:exemplo", "airbnb:exemplo", "ifood:exemplo");
+    # rótulo com espaço ("Tripadvisor: Sul", "Booking: Sul",
+    # "Airbnb: Sul", "Ifood: Sul") e nome sozinho seguem
+    # legítimos.
+    "tripadvisor", "booking", "expedia", "airbnb",
+    "vrbo", "skyscanner", "doordash", "grubhub",
+    "deliveroo", "ifood", "rappi", "hostelworld",
 )
 
 
@@ -1944,6 +1953,16 @@ _ENTIDADES_SEPARADOR = {
     "Lcy": "·", "langd": "·", "lap": "·", "larrb": "·",
     "late": "·", "lcy": "·", "leg": "·", "leq": "·",
     "ljcy": "·",
+    # Entidade restante cirílica, matemática ou de relação
+    # ("https&Mcy;exemplo", "https&Map;exemplo",
+    # "https&mcomma;exemplo", "https&mnplus;exemplo")
+    # decodifica como separador na cópia de detecção;
+    # espaçada dos dois lados ("Nota &Mcy; Sul") e pontuação
+    # de rótulo colada em palavra comum ("Feed&Mcy;Sul")
+    # seguem legítimas.
+    "Mcy": "·", "Map": "·", "mcomma": "·", "maltese": "·",
+    "mcy": "·", "midcir": "·", "minusb": "·", "minusd": "·",
+    "mnplus": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.

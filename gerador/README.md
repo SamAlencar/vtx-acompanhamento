@@ -671,3 +671,21 @@ atribuição, codificação espaçada nem espaço codificado; a
 regressão
 `test_followup31_rejeita_esquema_e_entidade_restantes`
 (21 recusadas e 22 legítimas) é exclusivamente sintética.
+
+Follow-up 32 do produtor VTX-097 (rodada watchdog das
+14:20), só com sintético, fechou no mesmo gerador variantes
+restantes do mesmo mecanismo: esquema de viagem/hospedagem
+e entrega restante na forma de esquema
+(`tripadvisor:exemplo`, `booking:exemplo`,
+`airbnb:exemplo`, `ifood:exemplo` e afins, na lista de
+palavra comum) e entidade restante cirílica, matemática ou
+de relação (`https&Mcy;exemplo`, `https&Map;exemplo`,
+`https&mnplus;exemplo`), sem sobrebloquear rótulo com
+espaço depois dos dois-pontos (`Tripadvisor: Sul`,
+`Booking: Sul`, `Airbnb: Sul`, `Ifood: Sul`), nome
+sozinho, entidade espaçada ou de rótulo (`Nota &Mcy; Sul`,
+`Feed&Mcy;Sul`), versão, hora, ano, enumeração curta,
+placar, soma, atribuição, codificação espaçada nem espaço
+codificado; a regressão
+`test_followup32_rejeita_esquema_e_entidade_restantes`
+(21 recusadas e 22 legítimas) é exclusivamente sintética.

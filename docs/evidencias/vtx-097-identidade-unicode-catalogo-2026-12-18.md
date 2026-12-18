@@ -1813,3 +1813,41 @@ antes de cliente/repositório real. Sem A2, custo,
 publicação, segredo, dado real ou pessoal, ou mudança
 administrativa nem de configuração Cloudflare; só
 sintético.
+
+Follow-up 32 do produtor VTX-097, rodada watchdog das
+14:20, frente liberada pelo merge do PR #48 parcial
+nomeada (`37dbb866b5c4f4761571aa65e160a3a8cb7b32ec`), só
+com sintético: sondagem limitada de variantes restantes
+do mesmo mecanismo (43 casos) reproduziu escapes e fechou
+no mesmo gerador — esquema de viagem/hospedagem e entrega
+restante na forma de esquema (`tripadvisor:exemplo`,
+`booking:exemplo`, `airbnb:exemplo`, `ifood:exemplo` e
+afins, na lista de palavra comum) e entidade restante
+cirílica, matemática ou de relação (`https&Mcy;exemplo`,
+`https&Map;exemplo`, `https&mnplus;exemplo`), sem
+sobrebloquear rótulo com espaço depois dos dois-pontos
+(`Tripadvisor: Sul`, `Booking: Sul`, `Airbnb: Sul`,
+`Ifood: Sul`), nome sozinho, entidade espaçada ou de
+rótulo (`Nota &Mcy; Sul`, `Feed&Mcy;Sul`), versão, hora,
+ano, enumeração curta, placar, soma, atribuição,
+codificação espaçada nem espaço codificado (regressão
+sintética nova
+`test_followup32_rejeita_esquema_e_entidade_restantes`, 21
+recusadas e 22 legítimas, regra espelhada em
+`gerador/README.md`). Reuso: mesmo gerador, fixture
+sintética `demo-org/*`, biblioteca canônica `backlog_lib`,
+testes `unittest` e workflows existentes; nenhuma skill,
+knowledge, script ou template adicional foi necessário e
+nenhum serviço, dependência ou dado novo entrou.
+Frequência de acesso: o registro canônico é o do
+`vtx-core` (`registro/frequencia-acesso/2026-12.jsonl`, no
+PR de reconciliação VTX-097); este repositório não mantém
+arquivo de frequência próprio, e nenhum registro foi
+fabricado aqui. VTX-097 segue parcial nomeada, não
+concluída, com `em andamento` preservado na reconciliação
+do core. Pendência nomeada inalterada, dono Samuel:
+VTX-094, semana de uso real e decisão continuar/pivotar
+antes de cliente/repositório real. Sem A2, custo,
+publicação, segredo, dado real ou pessoal, ou mudança
+administrativa nem de configuração Cloudflare; só
+sintético.
