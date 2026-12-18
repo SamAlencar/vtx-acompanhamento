@@ -888,3 +888,125 @@ cliente/repositório real. Sem A2 executada, custo,
 publicação, segredo, dado real ou pessoal, ou mudança
 administrativa nem de configuração Cloudflare; só
 sintético.
+
+## Follow-up do produtor (2026-12-18, rodada das 09:50, pós-PR #39)
+
+Sondagem limitada de variantes restantes do mesmo mecanismo, só
+com sintético, sobre a main pós-PR #39 (`fc157df`, merge do
+follow-up anterior, nenhum PR aberto no `vtx-acompanhamento` ao
+produzir) reproduziu escapes e fechou no mesmo gerador: esquema
+registrado ou de aplicativo restante na forma de esquema,
+dois-pontos colado no valor (`dntp:exemplo`, `vls:exemplo`,
+`safari:exemplo`, `teams:exemplo`, `dropbox:exemplo`,
+`minecraft:exemplo`, `orientdb:exemplo`, `messenger:exemplo`,
+`plex:exemplo`, `mapbox:exemplo`, `zcash:exemplo`,
+`logmein:exemplo` e afins, na lista de palavra comum), entidade
+real restante do mesmo separador (`https&parallel;exemplo`,
+`https&middot;exemplo`, `https&lbrace;exemplo`,
+`https&mdash;exemplo`, `https&prime;exemplo`,
+`mailto&parallel;contato`), `localhost` com outra pontuação na
+porta, colada ou espaçada (`localhost+8080`, `localhost=8080`,
+`localhost~ 8080`, `localhost. 8080`) ou grafia
+`local_host`/`localdomain` (`local_host:8080`,
+`localdomain:8080`), MAC/EUI-64 com hífen ou sublinhado
+(`aa-bb-cc-dd-ee-ff-00-11`, `aa_bb_cc_dd_ee_ff_00_11`) e agrupado
+com hífen ou sublinhado (`aabb-ccdd-eeff`, `aabb_ccdd_eeff`,
+`0011_2233_4455`) e IPv4 privado/loopback com outro separador
+(`127+0+0+1`, `10~0~0~1`, `192*168*1*1`, `127/0/0/1`,
+`10=0=0=1`, curto de três partes `10+0+1`), dois-pontos
+(`127:0:0:1`, `192:168:1:1`, `127:1`) ou separador espaçado
+(`127 - 0 - 0 - 1`, `127 _ 0 _ 0 _ 1`, `127 , 0 , 0 , 1`), sem
+sobreloquear rótulo com espaço depois dos dois-pontos
+(`Safari: Sul`, `Teams: Sul`, `Origin: Sul`, `Mega: Sul`,
+`Localdomain: Sul`), palavra comum ou nome sozinho, versão
+inclusive anunciada com ponto final (`Versão 10.0.1.`), hora
+(`Hora 12:30:45`, `Hora 10:0:1`, `10:20:30:40`), ano (`Localhost: 2026`,
+`Localhost. 2026`, `Localhost+ 2026`), enumeração, placar
+(`Placar 10-1`, `Placar 10 - 1`), soma de duas partes
+(`Soma 127+1`), atribuição (`Data=2026`), codificação espaçada
+dos dois lados (`Projeto %40 Sul`, `Nota &middot; Sul`,
+`Nota &parallel; Sul`), espaço codificado virando rótulo com
+espaço (`Cursor&#32;Sul`, `Nota&TAB;Sul`) nem pontuação de
+rótulo (`Feed&middot;Sul`, `Feed!Sul`, `Feed+Sul`,
+`Arquivo/Sul`, `Git+SSH Sul`) (regressão sintética nova
+`test_followup13_rejeita_esquema_restante_e_separador_host`,
+238 recusadas e 60 legítimas, regra espelhada em
+`gerador/README.md`; suíte `test_gerador_projetos` 47/47 local em
+árvore simulada com a biblioteca canônica, `py_compile` ok,
+ruff indisponível local declarado, CI é o gate integral na
+HEAD final exata). Reuso: mesmo gerador, fixture sintética
+`demo-org/*`, biblioteca canônica `backlog_lib`, testes
+`unittest` e workflows existentes; nenhuma skill, knowledge,
+script ou template adicional foi necessário e nenhum serviço,
+dependência ou dado novo entrou. Frequência de acesso: o
+registro canônico é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de
+reconciliação VTX-097); este repositório não mantém arquivo de
+frequência próprio, e nenhum registro foi fabricado aqui.
+VTX-097 segue parcial nomeada, não concluída, com
+`em andamento` preservado na reconciliação do core. Pendência
+nomeada inalterada, dono Samuel: VTX-094, semana de uso real e
+decisão continuar/pivotar antes de cliente/repositório real.
+Sem A2 executada, custo, publicação, segredo, dado real ou
+pessoal, ou mudança administrativa nem de configuração
+Cloudflare; só sintético.
+
+## Correção do revisor (2026-12-18, rodada das 09:50)
+
+Sondagem limitada de variantes restantes do mesmo mecanismo, só
+com sintético, sobre a HEAD do produtor reproduziu escapes e
+fechou no mesmo gerador: esquema de banco, busca, nuvem, mídia,
+jogo, editor, reunião, carteira e acesso remoto restante na
+forma de esquema, dois-pontos colado no valor
+(`couchbase:exemplo`, `box:exemplo`, `stremio:exemplo`,
+`kate:exemplo`, `zoomus:exemplo` e afins, na lista de palavra
+comum), entidade real de símbolo, matemática ou moeda
+(`https&infin;exemplo`, `https&ne;exemplo`,
+`https&times;exemplo`, `https&copy;exemplo`,
+`https&euro;exemplo`, `mailto&infin;contato`), `localhost` com
+fechamento ou separador repetido na porta ou antes dos
+dois-pontos (`localhost)8080`, `localhost] 8080`,
+`localhost--8080`, `localhost..8080`, `localhost..:8080`,
+`localhost-:8080`) e nome `loopback` com porta
+(`loopback:8080`), MAC/EUI-64 e agrupado com mais ou espaço
+entre os grupos (`aa+bb+cc+dd+ee+ff`, `aa bb cc dd ee ff`,
+`aabb+ccdd+eeff`, `aabb ccdd eeff`) e IPv4 privado/loopback com
+colchete ou aspas colados (`127(0(0(1`, `127[0[0[1`,
+`127'0'0'1`) ou separador espaçado (`127 + 0 + 0 + 1`,
+`127 / 0 / 0 / 1`, `127 * 0 * 0 * 1`, `127 = 0 = 0 = 1`,
+dois-pontos espaçados só no privado não-hora
+`127 : 0 : 0 : 1`, `192 : 168 : 1 : 1`), sem sobrebloquear
+rótulo com espaço depois dos dois-pontos (`Box: Sul`,
+`Spark: Sul`, `Kate: Sul`, `Chime: Sul`, `Loopback: Sul`),
+palavra comum ou nome sozinho, versão inclusive anunciada com
+ponto final (`Versão 10.0.1.`), hora inclusive espaçada
+(`Hora 12:30:45`, `Hora 10:0:1`, `10:20:30:40`,
+`Hora 12 : 30 : 45`, `10 : 20 : 30 : 40`), ano
+(`Localhost: 2026`, `Localhost) 2026`, `Loopback: 2026`),
+enumeração, placar (`Placar 10-1`, `Placar 10 - 1`), soma de
+duas partes (`Soma 127+1`, `Soma 127 + 1`), atribuição
+(`Data=2026`), codificação espaçada dos dois lados
+(`Projeto %40 Sul`, `Nota &infin; Sul`), espaço codificado
+virando rótulo com espaço (`Cursor&#32;Sul`, `Nota&TAB;Sul`)
+nem pontuação de rótulo (`Feed&infin;Sul`, `Feed!Sul`,
+`Feed+Sul`, `Arquivo/Sul`, `Git+SSH Sul`) (regressão sintética
+nova `test_followup14_rejeita_esquema_entidade_e_separador_host`,
+148 recusadas e 53 legítimas, regra espelhada em
+`gerador/README.md`; sondagem local e `py_compile` ok, ruff
+indisponível local declarado, CI é o gate integral na HEAD
+final exata). Reuso: mesmo gerador, fixture sintética
+`demo-org/*`, biblioteca canônica `backlog_lib`, testes
+`unittest` e workflows existentes; nenhuma skill, knowledge,
+script ou template adicional foi necessário e nenhum serviço,
+dependência ou dado novo entrou. Frequência de acesso: o
+registro canônico é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de
+reconciliação VTX-097); este repositório não mantém arquivo de
+frequência próprio, e nenhum registro foi fabricado aqui.
+VTX-097 segue parcial nomeada, não concluída, com
+`em andamento` preservado na reconciliação do core. Pendência
+nomeada inalterada, dono Samuel: VTX-094, semana de uso real e
+decisão continuar/pivotar antes de cliente/repositório real.
+Sem A2 executada, custo, publicação, segredo, dado real ou
+pessoal, ou mudança administrativa nem de configuração
+Cloudflare; só sintético.
