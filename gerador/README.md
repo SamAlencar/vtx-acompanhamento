@@ -114,3 +114,26 @@ codificação espaçada dos dois lados (`Projeto %40 Sul`,
 palavra que começa como entidade (`&colonial`) e `www`/`localhost`
 com dígito sozinhos ou no fim seguem legítimos; a regressão é
 exclusivamente sintética.
+
+### Follow-up sintético — entidade restante e espaço codificado
+
+O mesmo bloqueio também cobre esquema restante de editor, mensagem,
+mídia, mapa, proxy/VPN, carteira, banco e acesso remoto na forma de
+esquema (`atom:`, `telegram:`, `wireguard:`), caminho ou separador
+raro colado em esquema de palavra comum (`file/documento`,
+`file~documento`, `file*documento`, `file..:documento`), entidade
+nomeada restante (`https&equals;exemplo`, `https&Tab;exemplo`),
+espaço codificado colado (`https&#32;exemplo`, `https%20exemplo`),
+escape octal (`\100`, `\072`), percentual unicode (`%u0040`),
+`localhost` com hífen e porta (`localhost-8080`, `local-host:8080`)
+e `www` grafado com v seguido de valor (`wvw exemplo`), transporte
+VCS extensível (`git+foo:exemplo`), percentual aninhado em várias
+camadas (`contato%25252540exemplo`), octeto binário
+(`127.0b0.0.1`) e IPvFuture entre colchetes (`[v1.exemplo]`). Rótulo com
+espaço depois dos dois-pontos (`Cursor: Sul`, `Atom: Sul`,
+`Feed..: Sul`), palavra comum ou nome sozinho, versão, hora,
+enumeração, atribuição (`Data=2026`), codificação espaçada dos dois
+lados (`Projeto %40 Sul`, `Nota &colon; Sul`), espaço codificado
+virando rótulo com espaço (`Cursor&#32;Sul`) e pontuação de rótulo
+(`Feed!Sul`, `Feed+Sul`, `Feed_Sul`, `Arquivo/Sul`) seguem
+legítimos; a regressão é exclusivamente sintética.

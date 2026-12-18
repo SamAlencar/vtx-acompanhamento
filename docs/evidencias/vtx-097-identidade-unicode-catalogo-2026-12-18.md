@@ -723,3 +723,58 @@ decisão continuar/pivotar antes de cliente/repositório real.
 Sem A2 executada, custo, publicação, segredo, dado real ou
 pessoal, ou mudança administrativa nem de configuração
 Cloudflare; só sintético.
+
+## Correção do revisor corretor independente (2026-12-18, rodada das 09:50)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com sintético,
+reproduziu escapes da HEAD do produtor e fechou no mesmo gerador:
+esquema restante de editor, mensagem, mídia, mapa, proxy/VPN,
+carteira, banco e acesso remoto na forma de esquema
+(`atom:exemplo`, `telegram:contato`, `wireguard:exemplo` e afins,
+na lista de palavra comum), caminho ou separador raro colado em
+esquema de palavra comum (`file/documento`, `file\documento`,
+`file~documento`, `file^documento`, `file*documento`,
+`file..:documento`, inclusive via entidade `file&ast;documento` e
+`file&sol;documento`), entidade nomeada restante
+(`https&equals;exemplo`, `https&lpar;exemplo`,
+`https&Tab;exemplo`, `https&NewLine;exemplo`), espaço codificado
+colado (`https&#32;exemplo`, `https%20exemplo`, `https%09exemplo`,
+`www&#32;exemplo`, escape literal de espaço), escape octal
+(`\100`, `\072`, `\056`), percentual unicode (`%u0040`, `%u003a`),
+`localhost` com hífen e porta (`localhost-8080`,
+`localhost6-8080`, `local-host:8080`) e `www` grafado com v
+seguido de valor (`wvw exemplo`, `vwv exemplo`), transporte VCS
+extensível (`git+foo:exemplo`, `svn+foo:exemplo`), percentual
+aninhado em várias camadas (`contato%25252540exemplo`), octeto
+binário (`127.0b0.0.1`) e IPvFuture entre colchetes
+(`[v1.exemplo]`) — casos da frente concorrente do PR #38,
+fechado sem merge, reconciliados sem duplicar —, sem sobrebloquear
+rótulo com espaço depois dos dois-pontos (`Cursor: Sul`,
+`Atom: Sul`, `Telegram: Sul`, `Feed..: Sul`), palavra comum ou
+nome sozinho (`Podcast Sul`, `SQLite Sul`), versão, hora,
+enumeração, atribuição (`Data=2026`, `file&equals;documento`),
+codificação espaçada dos dois lados (`Projeto %40 Sul`,
+`Nota &colon; Sul`), espaço codificado virando rótulo com espaço
+(`Cursor&#32;Sul`, `Nota&Tab;Sul` — a sintaxe da entidade não vira
+separador repetido na cópia de detecção) nem pontuação de rótulo
+(`Feed!Sul`, `Feed+Sul`, `Feed_Sul`, `Arquivo/Sul`) (regressão
+sintética nova
+`test_followup10_rejeita_entidade_restante_e_espaco_codificado`,
+87 recusadas e 54 legítimas, regra espelhada em
+`gerador/README.md`; sondagem local do validador e `py_compile`
+ok, ruff indisponível local declarado, CI é o gate integral na
+HEAD final exata). Reuso: mesmo gerador, fixture sintética
+`demo-org/*`, biblioteca canônica `backlog_lib`, testes `unittest`
+e workflows existentes; nenhuma skill, knowledge, script ou
+template adicional foi necessário e nenhum serviço, dependência
+ou dado novo entrou. Frequência de acesso: o registro canônico é
+o do `vtx-core` (`registro/frequencia-acesso/2026-12.jsonl`, no PR
+de reconciliação VTX-097); este repositório não mantém arquivo de
+frequência próprio, e nenhum registro foi fabricado aqui.
+VTX-097 segue parcial nomeada, não concluída, com
+`em andamento` preservado na reconciliação do core. Pendência
+nomeada inalterada, dono Samuel: VTX-094, semana de uso real e
+decisão continuar/pivotar antes de cliente/repositório real.
+Sem A2 executada, custo, publicação, segredo, dado real ou
+pessoal, ou mudança administrativa nem de configuração
+Cloudflare; só sintético.

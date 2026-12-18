@@ -1863,6 +1863,87 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+    def test_followup10_rejeita_entidade_restante_e_espaco_codificado(self):
+        # Correção do revisor corretor independente, só com
+        # sintético: esquema restante de editor/mensagem/mídia/
+        # mapa/proxy/VPN/carteira/banco/acesso remoto, caminho ou
+        # separador raro colado em esquema de palavra comum,
+        # entidade nomeada restante, espaço codificado colado,
+        # escape octal, percentual unicode e aninhado, localhost com
+        # hífen, www grafado com v, transporte VCS extensível,
+        # octeto binário e IPvFuture são a mesma URL/contato
+        # ofuscado (casos da frente concorrente reconciliados).
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "atom:exemplo", "sublime:exemplo", "vim:exemplo",
+            "nvim:exemplo", "emacs:exemplo", "idea:exemplo",
+            "grpc:exemplo", "kafka:exemplo", "telegram:contato",
+            "youtube:canal", "twitch:canal", "googlemaps:exemplo",
+            "applemaps:exemplo", "osm:exemplo", "shadowsocks:exemplo",
+            "ss:exemplo", "vmess:exemplo", "vless:exemplo",
+            "wireguard:exemplo", "openvpn:exemplo", "cardano:exemplo",
+            "walletconnect:exemplo", "coinbase:exemplo", "firebase:exemplo",
+            "supabase:exemplo", "elasticsearch:exemplo", "memcached:exemplo",
+            "splashtop:exemplo", "remmina:exemplo", "file/documento",
+            "file\\documento", "file~documento", "file^documento",
+            "file`documento", "file*documento", "cursor/exemplo",
+            "sqlite/exemplo", "feed/exemplo", "file..:documento",
+            "file&ast;documento", "file&sol;documento", "file&bsol;documento",
+            "https&equals;exemplo", "https&lpar;exemplo", "https&rpar;exemplo",
+            "https&lsqb;exemplo", "https&lcub;exemplo", "https&dollar;exemplo",
+            "https&percnt;exemplo", "https&excl;exemplo", "https&tilde;exemplo",
+            "https&grave;exemplo", "https&quot;exemplo", "https&lt;exemplo",
+            "https&gt;exemplo", "https&Hat;exemplo", "https&Tab;exemplo",
+            "https&NewLine;exemplo", "mailto&Tab;contato", "https&#32;exemplo",
+            "https&#x20;exemplo", "https%20exemplo", "https%09exemplo",
+            "mailto&#9;contato", "www&#32;exemplo", "www%20exemplo",
+            "https\\u0020exemplo", "https\\x20exemplo", "contato\\100exemplo",
+            "https\\072exemplo", "exemplo\\056com", "contato%u0040exemplo",
+            "https%u003aexemplo", "https%u0020exemplo", "localhost-8080",
+            "localhost6-8080", "local-host:8080", "wvw exemplo",
+            "vwv exemplo", "git+foo:exemplo", "svn+foo:exemplo",
+            "hg+foo:exemplo", "rsync+foo:exemplo", "contato%25252540exemplo",
+            "127.0b0.0.1", "0b1.0.0.1", "[v1.exemplo]",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço depois dos
+        # dois-pontos, palavra comum/nome sozinho, versão, hora,
+        # enumeração, atribuição, codificação espaçada dos dois
+        # lados, espaço codificado virando rótulo com espaço e
+        # pontuação de rótulo seguem legítimos.
+        for apelido in (
+            "Cursor: Sul", "Maps: Sul", "Feed.: Sul",
+            "Feed..: Sul", "Atom: Sul", "Telegram: Sul",
+            "YouTube: Sul", "Grpc: Sul", "Kafka: Sul",
+            "Firebase: Sul", "WireGuard: Sul", "Podcast Sul",
+            "SQLite Sul", "Versão 1.2.3", "Hora 12:30:45",
+            "Data=2026", "file&equals;documento", "Nota&equals;Sul",
+            "Nota&plus;Sul", "Nota&comma;Sul", "Nota&hyphen;Sul",
+            "O'Brien", "Jean-Luc Picard", "Projeto %40 Sul",
+            "Projeto %20 Sul", "Nota &colon; Sul", "Nota &#32; Sul",
+            "Cursor&#32;Sul", "Nota&#x20;Sul", "Nota&Tab;Sul",
+            "Nota%09Sul", "Nota\\u0020Sul", "Nota\\040Sul",
+            "Projeto \\040 Sul", "Feed!Sul", "Feed+Sul",
+            "Feed=Sul", "Feed_Sul", "Arquivo/Sul",
+            "Arquivo / Sul", "Localhost: Sul", "Local-Host: Sul",
+            "localhost6 Sul", "www2026", "Projeto WVW",
+            "&colonial", "Fases 1;2;3;4", "Aurora:Sul",
+            "Nota..:Sul", "Git+Foo Sul", "Git+SSH Sul",
+            "[v1.2] Sul", "0b1010 Sul", "Projeto %252540 Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 
 if __name__ == "__main__":
     unittest.main()
