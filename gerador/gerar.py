@@ -292,15 +292,6 @@ def _sanitizar_tarefas(tarefas: Any) -> list[dict[str, Any]]:
     ids = [tarefa["id"].casefold() for tarefa in resultado]
     if len(set(ids)) != len(ids):
         raise ErroGeracao("id de tarefa duplicado no backlog")
-    # Referência tem de casar exatamente: dependência inexistente ou
-    # em caixa divergente viraria elo quebrado no painel em silêncio.
-    existentes = {tarefa["id"] for tarefa in resultado}
-    for tarefa in resultado:
-        for dependencia in tarefa.get("depende_de") or []:
-            if dependencia not in existentes:
-                raise ErroGeracao(
-                    f"depende_de sem tarefa correspondente: {tarefa['id']}"
-                )
     return resultado
 
 
@@ -580,6 +571,17 @@ def _validar_snapshot(backlog: Path, modulo: Any, identificador: str) -> None:
             raise ErroGeracao("status inválido no snapshot: " + identificador)
     _sanitizar_tarefas(tarefas)
     ids_mestre = {tarefa["id"] for tarefa in tarefas}
+    # No snapshot do catálogo a referência tem de casar exatamente:
+    # dependência inexistente ou em caixa divergente viraria elo
+    # quebrado no painel em silêncio. O documento base admite
+    # dependência externa ao recorte, por isso a exigência é daqui.
+    for tarefa in tarefas:
+        for dependencia in tarefa.get("depende_de") or []:
+            if dependencia not in ids_mestre:
+                raise ErroGeracao(
+                    "depende_de sem tarefa correspondente no snapshot: "
+                    + identificador
+                )
     for diario in sorted(
         backlog.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].yaml")
     ):
