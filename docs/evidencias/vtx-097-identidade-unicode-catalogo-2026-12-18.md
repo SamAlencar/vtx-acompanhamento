@@ -92,3 +92,45 @@ o CI do PR é a evidência integral na HEAD final exata. Reuso: mesmo
 gerador, fixture sintética e biblioteca canônica; nenhum serviço,
 dependência ou dado novo. Pendência nomeada inalterada, dono Samuel:
 VTX-094, semana de uso real e decisão continuar/pivotar.
+
+## Follow-up nomeado (revisão do PR #757 do vtx-core)
+
+Sondagem do revisor corretor independente do PR #757 do `vtx-core`
+(HEAD `ce5c644407ce65caad2162c4a7827640e56423d1`, CI 20/22 com
+`qualidade`/`ci-required` vermelhos só no gitleaks cross-branch) só
+com sintético reproduziu variantes do mesmo mecanismo fora da HEAD
+mesclada deste PR #28 (`de6f61c0ff0248735f2f6638da3bd3bf9f305895`,
+merge `478850424a83e7fcbf337ec081505a0ce6b3b73b`): domínio com
+operador bullet (U+2219), vírgula ideográfica (U+3001)/fullwidth e
+elipse entre letras, contato ofuscado `{at}`/`<at>`/`[a t]`/`℀`
+(U+2100) de rótulo único e apelido em small caps duplicando o comum.
+Fechadas no mesmo gerador sem sobrebloquear vírgula espaçada
+(`Aurora, Sul`), apelido com versão nem `Projeto Arroba`; regressão
+sintética nova e regra no `gerador/README.md`. Reuso: mesmo gerador,
+fixture sintética, biblioteca canônica `backlog_lib` e workflows
+existentes; nenhum serviço, dependência ou dado novo. Pendência
+nomeada inalterada, dono Samuel: VTX-094, semana de uso real e
+decisão continuar/pivotar antes de cliente/repositório real. Sem A2
+executada, custo, publicação, segredo, dado real ou pessoal, ou
+mudança administrativa; só sintético. Produtor do follow-up não
+revisa nem mescla o próprio PR.
+
+## Correção do revisor corretor independente do PR #29
+
+Sondagem só com sintético na HEAD despachada
+`71ce162c28f00c79d9e8ef0f47b74837de09cbe6` (CI 2/2 verde, 0
+comentários e 0 reviews) reproduziu variantes do mesmo mecanismo:
+domínio com vírgula árabe (U+060C)/baixa (U+201A)/armênia
+(U+055D)/invertida (U+2E41/U+2E32) e ponto acima (U+02D9) entre
+letras, contato ofuscado `at`/`a t`/`-at-`/`_at_`/`℁` (U+2101) e
+`[at]` em colchetes `【】`/`⟦⟧`/`«»`/`‹›` de rótulo único e
+apelido em small caps X (U+AB53) duplicando o comum. Fechadas no
+mesmo gerador pelo revisor, sem sobrebloquear vírgula espaçada
+(`Aurora, Sul`), apelido com versão nem `Projeto Arroba`; regressão
+sintética nova e regra no `gerador/README.md`. Reuso: mesmo gerador,
+fixture sintética, biblioteca canônica `backlog_lib` e workflows
+existentes; nenhum serviço, dependência ou dado novo. Pendência
+nomeada inalterada, dono Samuel: VTX-094, semana de uso real e
+decisão continuar/pivotar antes de cliente/repositório real. Sem A2
+executada, custo, publicação, segredo, dado real ou pessoal, ou
+mudança administrativa; só sintético.

@@ -432,16 +432,19 @@ def _validar_apelido(apelido: Any) -> str:
     # ideográfico/meio-largo (U+3002/U+FF61), que o NFKC não converte,
     # vira ponto comum — "cliente。exemplo。com" é o mesmo domínio.
     deteccao = (
-        unicodedata.normalize("NFKC", apelido)
+        unicodedata.normalize("NFKC", apelido.replace("\u2100", "@").replace("\u2101", "@").replace("\u02d9", "."))
         .replace("\u3002", ".")
         .replace("\uff61", ".")
     )
-    # Ponto médio/grego/katakana/rúnico/bullet entre letras é o mesmo
+    # Ponto médio/grego/katakana/rúnico/bullet/operador, vírgula
+    # ideográfica/fullwidth/árabe/baixa/armênia/invertida, ponto
+    # acima e elipse entre letras são o mesmo
     # separador de domínio ("cliente·exemplo·com"); espaçado
     # ("Aurora · Sul") segue separador legítimo de rótulo. Barras de
     # fração/divisão e contrabarra de operador são a mesma barra.
     deteccao = re.sub(
-        r"(?<=[^\W_])[\u00b7\u0387\u2027\u22c5\u30fb\u16eb\u2022]"
+        r"(?<=[^\W_])[\u00b7\u0387\u2027\u22c5\u30fb\u16eb\u2022"
+        r"\u2219\u3001\u2026\u2025\u060c\u201a\u055d\u2e41\u2e32,]"
         r"(?=[^\W_])",
         ".",
         deteccao,
@@ -454,12 +457,17 @@ def _validar_apelido(apelido: Any) -> str:
         or deteccao.casefold().startswith("www.")
         # Esquema com uma barra/contrabarra ou protocol-relative
         # ("https:/exemplo", "https:\\exemplo", "//exemplo") e
-        # contato ofuscado de rótulo único ("contato [at] exemplo",
+        # contato ofuscado de rótulo único ("contato [at]/{at}/<at> exemplo",
         # "contato arroba exemplo") são o mesmo contato/URL.
         or re.search(r"(?i)\b[a-z][a-z0-9+.-]*\s*:\s*[/\\]", deteccao)
         or deteccao.startswith(("//", "\\\\"))
         or re.search(
-            r"(?i)\S\s*(?:\[at\]|\(at\)|\barroba\b)\s*\S", deteccao
+            r"(?i)\S\s*(?:[\[\(\{<\u3010\u27e6\u00ab\u2039]\s*a\s*t"
+            r"\s*[\]\)\}>\u3011\u27e7\u00bb\u203a]"
+            r"|[\[\(\{<\u3010\u27e6\u00ab\u2039]\s*arroba"
+            r"\s*[\]\)\}>\u3011\u27e7\u00bb\u203a]"
+            r"|\barroba\b|\bat\b|\ba\s+t\b|[-_]at[-_]|\u2100)\s*\S",
+            deteccao,
         )
     ):
         raise ErroGeracao("apelido não pode ser contato nem URL")
@@ -467,6 +475,9 @@ def _validar_apelido(apelido: Any) -> str:
     # "cliente.exemplo.com", "cliente . exemplo . com",
     # "cliente_exemplo.com" e domínio unicode não passam. A cópia
     # normalizada fecha o espaço ao redor do ponto antes da busca.
+    # Elipse entre letras vira "..." no NFKC: colapsa para o ponto
+    # do domínio sem tocar elipse espaçada de rótulo.
+    deteccao = re.sub(r"(?<=[^\W_])\.{2,}(?=[^\W_])", ".", deteccao)
     sem_espaco_ponto = re.sub(r"\s*\.\s*", ".", deteccao)
     if re.search(r"(?i)\bwww\s*\.", deteccao) or re.search(
         r"(?i)(?<![^\W_])[^\W_](?:[^\W_]|-(?=[^\W_]))*"
@@ -499,6 +510,14 @@ _HOMOGLIFOS = str.maketrans(
         "\u039d": "N", "\u039f": "O", "\u03bf": "o", "\u03a1": "P",
         "\u03c1": "p", "\u03a4": "T", "\u03c4": "t", "\u03a7": "X",
         "\u03c7": "x", "\u0396": "Z",
+        # Small caps: "\u1d00urora" é o mesmo apelido que "Aurora".
+        "\u1d00": "A", "\u0299": "B", "\u1d04": "C", "\u1d05": "D",
+        "\u1d07": "E", "\ua730": "F", "\u0262": "G", "\u029c": "H",
+        "\u026a": "I", "\u1d0a": "J", "\u1d0b": "K", "\u029f": "L",
+        "\u1d0d": "M", "\u0274": "N", "\u1d0f": "O", "\u1d18": "P",
+        "\ua7af": "Q", "\u0280": "R", "\ua731": "S", "\u1d1b": "T",
+        "\u1d1c": "U", "\u1d20": "V", "\u1d21": "W", "\u028f": "Y",
+        "\u1d22": "Z", "\uab53": "X",
     }
 )
 
