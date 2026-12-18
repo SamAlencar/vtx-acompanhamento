@@ -652,6 +652,18 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "vnc", "rdp", "telnet", "rlogin", "rsh", "socks", "socks4", "socks5",
     "svn", "svn+ssh", "hg", "hg+ssh", "cvs", "rsync", "bzr", "fossil",
     "perforce", "p4", "git+ssh", "git+https",
+    # Variante de proxy, banco, mensagem, mídia, mapa, editor e
+    # acesso remoto também só recusa na forma de esquema
+    # ("socks5h:exemplo", "sqlite:exemplo", "cursor:exemplo",
+    # "anydesk:exemplo"); nome sozinho ou rótulo com espaço
+    # ("Cursor: Sul", "Maps: Sul", "Spice: Sul") segue legítimo.
+    "socks5h", "socks4a", "podcast", "sqlite", "cassandra",
+    "neo4j", "clickhouse", "mariadb", "mssql", "sqlserver",
+    "couchdb", "influxdb", "duckdb", "oracle", "snowflake",
+    "jdbc", "nostr", "litecoin", "dogecoin", "solana",
+    "metamask", "cursor", "jetbrains", "zed", "anydesk",
+    "rustdesk", "teamviewer", "citrix", "parsec", "nomachine",
+    "spice", "waze", "maps", "tidal", "deezer", "soundcloud",
 )
 
 
@@ -673,7 +685,12 @@ _RE_ESQUEMA_PALAVRA_COMUM = re.compile(
     r"(?i)\b(?:"
     + _alternancia_esquemas(_ESQUEMAS_PALAVRA_COMUM)
     + r"|web\+[a-z][a-z0-9+.-]*|ms-[a-z][a-z0-9-]*"
-    r"|apple-[a-z][a-z0-9-]*)[:\u2236\ua789;|]\S"
+    # Fragmento/consulta colados ("file#documento",
+    # "feed?exemplo") e ponto antes dos dois-pontos
+    # ("file.:documento") são a mesma forma de esquema; rótulo
+    # com espaço depois do separador ("Feed: Sul", "Feed.: Sul")
+    # e atribuição ("Data=2026") seguem legítimos.
+    r"|apple-[a-z][a-z0-9-]*)\.?[:\u2236\ua789;|#?]\S"
 )
 # Esquema soletrado letra a letra com espaço, hífen ou sublinhado
 # ("m a i l t o:contato", "h-t-t-p-s:exemplo", "f_t_p:exemplo") é a
@@ -730,9 +747,10 @@ _RE_LOCALHOST = re.compile(
     # "localhost" com pontuação de host colada ou no fim
     # ("localhost.", "localhost:", "localhost/", "localhost?",
     # "localhost,8080", "localhost_8080") e nome de host local
-    # conhecido ("ip6-localhost", "broadcasthost") são o mesmo
+    # conhecido ("ip6-localhost", "broadcasthost") e a forma
+    # com dígito ("localhost6:8080") são o mesmo
     # host; "Localhost Sul" e "Localhost: Sul" seguem legítimos.
-    r"(?i)(?<!\w)(?:localhost(?:\.\d|[,_]\d"
+    r"(?i)(?<!\w)(?:localhost\d*(?:\.\d|[,_]\d"
     r"|\.?(?:[:;|]\S|[?#]\S|/\S|[:;|/?#.]$))"
     r"|(?:ip6-localhost|ip6-loopback|broadcasthost)(?![\w-]))"
 )
@@ -779,20 +797,35 @@ def _tem_ipv4_hex_octeto(texto: str) -> bool:
 _ENTIDADES_SEPARADOR = {
     "colon": ":", "commat": "@", "period": ".", "sol": "/",
     "bsol": "\\", "semi": ";", "vert": "|", "num": "#",
-    "quest": "?", "amp": "&",
+    "quest": "?", "amp": "&", "lowbar": "_", "ast": "*",
 }
 _RE_PERCENTUAL = re.compile(r"%([0-9a-fA-F]{2})")
+# Entidade numérica com zeros à esquerda ("&#0058;",
+# "&#x003a;") e sem ponto-e-vírgula ("&#58documento",
+# "&colon exemplo") é o mesmo separador codificado; nomeada sem
+# ponto-e-vírgula só fecha quando o que segue não é letra/dígito,
+# para não comer palavra comum ("&colonial", "&ampersand").
 _RE_ENTIDADE = re.compile(
-    r"&(?:#([0-9]{1,3})|#[xX]([0-9a-fA-F]{1,2})|"
+    r"&(?:#([0-9]{1,7});?|#[xX]([0-9a-fA-F]{1,6});?|("
     + "|".join(_ENTIDADES_SEPARADOR)
-    + r");"
+    + r")(?:;|(?![0-9A-Za-z=]))"
+    + r")"
+)
+# Escape literal de separador ("\\u0040", "\\x3a", "\\u002e")
+# colado em pelo menos um lado é o mesmo separador codificado.
+_RE_ESCAPE_LITERAL = re.compile(
+    r"\\(?:u([0-9a-fA-F]{4})|x([0-9a-fA-F]{2}))"
 )
 
 
 def _colado(texto: str, inicio: int, fim: int) -> bool:
-    antes = inicio == 0 or not texto[inicio - 1].isspace()
-    depois = fim == len(texto) or not texto[fim].isspace()
-    return antes and depois and (inicio > 0 or fim < len(texto))
+    # Colado em pelo menos um lado ("contato%40 exemplo",
+    # "contato %40exemplo", "https&colon; exemplo") já é o
+    # separador codificado; espaçado dos dois lados
+    # ("Projeto %40 Sul", "Nota &colon; Sul") segue legítimo.
+    antes = inicio > 0 and not texto[inicio - 1].isspace()
+    depois = fim < len(texto) and not texto[fim].isspace()
+    return antes or depois
 
 
 def _decodificar_separador_colado(texto: str) -> str:
@@ -832,11 +865,25 @@ def _decodificar_separador_colado(texto: str) -> str:
                 if 0x21 <= codigo <= 0x7E:
                     return chr(codigo)
                 return correspondencia.group(0)
-            nome = correspondencia.group(0)[1:-1]
-            return _ENTIDADES_SEPARADOR[nome]
+            return _ENTIDADES_SEPARADOR[correspondencia.group(3)]
 
-        decodificado = _RE_ENTIDADE.sub(
-            entidade, _RE_PERCENTUAL.sub(percentual, texto)
+        def escape_literal(correspondencia: re.Match[str]) -> str:
+            if not _colado(
+                texto, correspondencia.start(), correspondencia.end()
+            ):
+                return correspondencia.group(0)
+            codigo = int(
+                correspondencia.group(1) or correspondencia.group(2), 16
+            )
+            if 0x21 <= codigo <= 0x7E:
+                return chr(codigo)
+            return correspondencia.group(0)
+
+        decodificado = _RE_ESCAPE_LITERAL.sub(
+            escape_literal,
+            _RE_ENTIDADE.sub(
+                entidade, _RE_PERCENTUAL.sub(percentual, texto)
+            ),
         )
         if decodificado == texto:
             break
@@ -1009,7 +1056,7 @@ def _validar_apelido(apelido: Any) -> str:
         or _tem_ipv6_comprimido(deteccao)
         or _RE_LOCALHOST.search(deteccao)
         or re.search(
-            r"(?i)(?<![^\W_])(?:(?:www|vvv|vvw|wvv)\d?"
+            r"(?i)(?<![^\W_])(?:(?:www|vvv|vvw|wvv)\d*"
             r"|w(?:\s+|[-_.])w(?:\s+|[-_.])w"
             r"|v(?:\s+|[-_.])v(?:\s+|[-_.])v)"
             r"(?:\s*[^\w\s]\s*|_+|\s+)[^\W_]",

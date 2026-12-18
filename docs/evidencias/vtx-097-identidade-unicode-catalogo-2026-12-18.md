@@ -670,3 +670,56 @@ e decisão continuar/pivotar antes de cliente/repositório
 real. Sem A2 executada, custo, publicação, segredo, dado real
 ou pessoal, ou mudança administrativa nem de configuração
 Cloudflare; só sintético.
+
+## Follow-up do produtor (2026-12-18, rodada das 09:50)
+
+Sondagem limitada de variantes restantes do mesmo mecanismo, só
+com sintético, sobre a main pós-PR #36 reproduziu escapes e fechou
+no mesmo gerador: esquema de proxy, banco, mensagem, mídia, mapa,
+editor e acesso remoto na forma de esquema, dois-pontos colado no
+valor (`socks5h:exemplo`, `socks4a:exemplo`, `sqlite:exemplo`,
+`cassandra:exemplo`, `cursor:exemplo`, `anydesk:exemplo`,
+`maps:exemplo`, `podcast:exemplo` e afins, na lista de palavra
+comum), esquema de palavra comum com fragmento ou consulta
+colados ou ponto antes dos dois-pontos (`file#documento`,
+`feed?exemplo`, `file.:documento`), entidade HTML com zeros à
+esquerda (`exemplo&#0046;com`, `localhost&#0058;8080`,
+`contato&#x0040;exemplo`) ou sem ponto-e-vírgula
+(`https&colon exemplo`, `file&#58documento`,
+`contato&#64exemplo`, nomeada só quando o que segue não é
+letra/dígito, para não comer `&colonial`/`&ampersand`) e entidade
+de sublinhado/asterisco (`mailto&lowbar;contato`,
+`https&ast;exemplo`), separador codificado colado em um só lado
+(`contato%40 exemplo`, `contato %40exemplo`,
+`https&colon; exemplo`; espaçado dos dois lados segue legítimo),
+escape literal de separador colado (`\u0040`, `\x3a`, `\u002e`),
+`www` com vários dígitos seguido de valor (`www22 exemplo`,
+`www2026 exemplo`) e `localhost` com dígito
+(`localhost6:8080`, `localhost6.`), sem sobrebloquear rótulo com
+espaço depois dos dois-pontos (`Cursor: Sul`, `Maps: Sul`,
+`Feed.: Sul`, `Localhost6: Sul`), nome sozinho ou palavra comum
+(`Podcast Sul`, `SQLite Sul`), versão, hora, enumeração,
+codificação espaçada dos dois lados (`Projeto %40 Sul`,
+`Nota &colon; Sul`), percentual comum, atribuição
+(`Data=2026`) nem `www`/`localhost` com dígito sozinhos ou no fim
+(regressão sintética nova
+`test_followup9_rejeita_esquema_restante_e_entidade_sem_ponto_virgula`,
+79 recusadas e 47 legítimas, regra espelhada em
+`gerador/README.md`; suíte `test_gerador_projetos` 43/43 local em
+árvore simulada com a biblioteca canônica, `py_compile` ok, ruff
+indisponível local declarado, CI é o gate integral na HEAD final
+exata). Reuso: mesmo gerador, fixture sintética `demo-org/*`,
+biblioteca canônica `backlog_lib`, testes `unittest` e workflows
+existentes; nenhuma skill, knowledge, script ou template
+adicional foi necessário e nenhum serviço, dependência ou dado
+novo entrou. Frequência de acesso: o registro canônico é o do
+`vtx-core` (`registro/frequencia-acesso/2026-12.jsonl`, no PR de
+reconciliação VTX-097); este repositório não mantém arquivo de
+frequência próprio, e nenhum registro foi fabricado aqui.
+VTX-097 segue parcial nomeada, não concluída, com
+`em andamento` preservado na reconciliação do core. Pendência
+nomeada inalterada, dono Samuel: VTX-094, semana de uso real e
+decisão continuar/pivotar antes de cliente/repositório real.
+Sem A2 executada, custo, publicação, segredo, dado real ou
+pessoal, ou mudança administrativa nem de configuração
+Cloudflare; só sintético.
