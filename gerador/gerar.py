@@ -1127,6 +1127,15 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "hygraph", "datocms", "buttercms", "cal",
     "acuityscheduling", "chilipiper", "reclaim", "motion",
     "sunsama", "akiflow",
+    # CMS/construtor, agendamento, bem-estar e serviços locais
+    # restantes também só recusam na forma de esquema
+    # ("builder:exemplo", "fresha:exemplo", "houzz:exemplo",
+    # "booksy:exemplo"); rótulo com espaço ("Builder: Sul",
+    # "Fresha: Sul", "Houzz: Sul", "Booksy: Sul") e nome
+    # sozinho seguem legítimos.
+    "builder", "tina", "when2meet", "fresha",
+    "vagaro", "mindbody", "zenoti", "houzz",
+    "thumbtack", "angi", "booksy", "treatwell",
 )
 
 
@@ -1870,6 +1879,16 @@ _ENTIDADES_SEPARADOR = {
     "gammad": "·", "gap": "·", "gescc": "·", "gesdot": "·",
     "gesdoto": "·", "gesdotol": "·", "gesl": "·", "gesles": "·",
     "gjcy": "·",
+    # Entidade restante cirílica, diacrítica, matemática ou de
+    # relação ("https&HARDcy;exemplo", "https&Hacek;exemplo",
+    # "https&half;exemplo", "https&homtht;exemplo") decodifica
+    # como separador na cópia de detecção; espaçada dos dois
+    # lados ("Nota &HARDcy; Sul") e pontuação de rótulo colada
+    # em palavra comum ("Feed&HARDcy;Sul") seguem legítimas.
+    "HARDcy": "·", "Hacek": "·", "HilbertSpace": "·", "HorizontalLine": "·",
+    "HumpDownHump": "·", "HumpEqual": "·", "half": "·", "hamilt": "·",
+    "hardcy": "·", "harrcir": "·", "hksearow": "·", "hkswarow": "·",
+    "hoarr": "·", "homtht": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.
