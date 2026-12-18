@@ -670,3 +670,14 @@ e decisão continuar/pivotar antes de cliente/repositório
 real. Sem A2 executada, custo, publicação, segredo, dado real
 ou pessoal, ou mudança administrativa nem de configuração
 Cloudflare; só sintético.
+
+
+## Follow-up do produtor — transportes VCS, hosts e codificação aninhada (2026-12-18)
+
+Sondagem delimitada, somente com apelidos sintéticos, encontrou variantes restantes do mesmo mecanismo: transportes VCS URI adicionais (git+http:, git+file:, svn+https:, hg+https:, rsync+ssh:, bzr+ssh:, p4+ssl:); codificação percentual aninhada além de três camadas; referências numéricas HTML com zeros à esquerda; IPv4 com octetos binários e IPvFuture entre colchetes. O gerador fecha essas formas apenas na cópia de detecção, mantendo o valor original do rótulo; os esquemas VCS só recusam quando o valor está colado ao separador.
+
+Foram acrescentadas duas regressões sintéticas: test_followup9_transportes_vcs_estendidos_e_host_binario e test_followup9_codificacao_aninhada_e_entidade_numerica. Controles legítimos cobrem rótulos com espaço após dois-pontos (Git+HTTP: Projeto, SVN+HTTPS: Projeto), texto com percentual/entidade espaçados, versão, hora, enumeração e percentual comum. A regra está espelhada em gerador/README.md.
+
+Reuso: mesmo gerador, fixture sintética demo-org/*, biblioteca canônica backlog_lib, testes unittest e workflows existentes; nenhuma skill, knowledge, script ou template adicional foi consultado ou necessário. Frequência de acesso: referenciada no registro canônico do vtx-core (registro/frequencia-acesso/2026-12.jsonl); este repositório não mantém arquivo próprio e nenhum evento foi fabricado. Sem clone nem execução local de testes nesta rodada; CI do PR é o gate integral na HEAD exata, e nenhum teste é declarado como executado localmente.
+
+VTX-097 permanece parcial nomeada, não concluída, com em andamento preservado na reconciliação do core. Pendência nomeada inalterada, dono Samuel: VTX-094, semana de uso real e decisão continuar/pivotar antes de cliente/repositório real. Somente dados sintéticos; sem A2, custo, publicação, segredo, dado real/pessoal, mudança administrativa ou configuração Cloudflare. Produtor não revisa nem mescla o próprio PR.
