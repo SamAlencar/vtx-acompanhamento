@@ -574,3 +574,38 @@ VTX-094, semana de uso real e decisão continuar/pivotar antes de
 cliente/repositório real. Sem A2 executada, custo, publicação,
 segredo, dado real ou pessoal, ou mudança administrativa nem de
 configuração Cloudflare; só sintético.
+
+
+## Follow-up do produtor — esquemas de acesso remoto, VCS e proxy (2026-12-18)
+
+A leitura da implementação atualizada após o PR #35 identificou um
+grupo delimitado de esquemas URI ainda ausentes na lista explícita:
+protocolos de acesso remoto (vnc:, rdp:, telnet:, rlogin:, rsh:),
+proxy (socks:, socks4:, socks5:) e controle de versão/transferência
+(svn:, svn+ssh:, hg:, hg+ssh:, cvs:, rsync:, bzr:, fossil:,
+perforce:, p4:, git+ssh:, git+https:). A alteração estende a allowlist
+negativa de esquemas do mesmo validador; não introduz mecanismo,
+dependência, serviço ou dado novo.
+
+Foi acrescentada a regressão sintética
+test_followup8_rejeita_esquemas_acesso_remoto_vcs_e_proxy: 20
+formas de esquema com valor colado devem ser recusadas e 12 rótulos
+com espaço após dois-pontos ou sem dois-pontos devem continuar aceitos.
+Os casos estão no manifesto temporário já usado pela suíte e não
+contêm nomes, URLs ou conteúdo de clientes.
+
+Reuso: mesmo gerador, fixture sintética demo-org/*, biblioteca
+canônica backlog_lib, unittest e workflow existente; nenhuma skill,
+knowledge, script ou template adicional foi necessário. A frequência
+de acesso permanece no registro canônico do vtx-core
+(registro/frequencia-acesso/2026-12.jsonl); este repositório não
+mantém registro próprio e nenhum evento foi fabricado. Sem clone:
+nenhum teste local foi executado nesta rodada; CI do PR é necessário
+para validar a suíte integral na HEAD exata. A declaração de teste
+não é apresentada como resultado executado.
+
+VTX-097 permanece parcial nomeada, não concluída. Pendência inalterada,
+dono Samuel: VTX-094, semana de uso real e decisão continuar/pivotar
+antes de qualquer cliente ou repositório real. Sem A2, custo,
+publicação, segredo, dado real/pessoal, mudança administrativa ou
+alteração de configuração Cloudflare; somente dados sintéticos.
