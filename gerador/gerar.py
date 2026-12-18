@@ -714,6 +714,29 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "tox", "jami", "nextcloud", "owncloud", "seafile",
     "syncthing", "resilio", "hyper", "ed2k", "g2", "gnutella",
     "kazaa", "dcpp", "adc", "dchub",
+    # Esquema registrado restante e aplicativo de navegador,
+    # editor, banco, contêiner e VPN também só recusam na forma
+    # de esquema ("acct:exemplo", "weather:exemplo",
+    # "firefox:exemplo", "tailscale:exemplo"); rótulo com espaço
+    # ("Acct: Sul", "Weather: Sul", "Warp: Sul") e nome sozinho
+    # seguem legítimos.
+    "acct", "adiumxtra", "afs", "aw", "bolo", "coaps", "dis",
+    "dlna-playcontainer", "dvb", "gizmoproject", "hydrazone",
+    "iotdisco", "mailserver", "moz", "mss", "rtp",
+    "applenews", "applenewss", "books", "ibooks", "shortcuts",
+    "workflow", "weather", "comgooglemaps", "googlechrome",
+    "googlechromes", "firefox", "vivaldi", "arc", "windsurf",
+    "pycharm", "webstorm", "goland", "rider", "clion", "phpstorm",
+    "rubymine", "datagrip", "android-studio", "xcode", "eclipse",
+    "netbeans", "brackets", "textmate", "nova", "tableplus",
+    "dbeaver", "pgadmin", "sequelpro", "redisinsight", "postman",
+    "insomnia", "rapidapi", "podman", "rancher", "lens", "k9s",
+    "minikube", "vagrant", "virtualbox", "vmware", "parallels",
+    "qemu", "tailscale", "zerotier", "nebula", "headscale",
+    "netbird", "cloudflare", "warp", "protonvpn", "nordvpn",
+    "expressvpn", "mullvad", "surfshark", "cyberghost",
+    "ipvanish", "hotspotshield", "trojan", "hysteria",
+    "hysteria2", "tuic", "naive",
 )
 
 
@@ -829,6 +852,13 @@ _RE_LOCALHOST = re.compile(
     # seguem legítimos.
     r"|(?:localhost|local-host)\d*\s*:\s*"
     r"(?:\d{1,3}|1[0-8]\d{2}|2[1-9]\d{2}|[3-9]\d{3}"
+    r"|[1-6]\d{4})(?![\w])"
+    # Mesma porta espaçada com outra pontuação de host
+    # ("localhost; 8080", "localhost, 8080", "localhost_ 8080");
+    # ano ("Localhost, 2026") e rótulo ("Localhost; Sul")
+    # seguem legítimos.
+    r"|(?:localhost|local-host)\d*\s*[,;|/?#_-]\s*"
+    r"(?:\d{1,3}|1[0-8]\d{2}|2[1-9]\d{2}|[3-9]\d{3}"
     r"|[1-6]\d{4})(?![\w]))"
 )
 # Endereço MAC ("00:11:22:33:44:55", "aa-bb-cc-dd-ee-ff") é
@@ -837,6 +867,11 @@ _RE_LOCALHOST = re.compile(
 # legítimas.
 _RE_MAC = re.compile(
     r"(?i)(?<![\w:-])(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}(?![\w:-])"
+    # Mesmo endereço com sublinhado ("00_11_22_33_44_55") ou
+    # agrupado de quatro ("0011:2233:4455"); enumeração curta
+    # ("Fase 0011:2233") segue legítima.
+    r"|(?<![\w:-])(?:[0-9a-f]{2}_){5}[0-9a-f]{2}(?![\w:-])"
+    r"|(?<![\w:-])(?:[0-9a-f]{4}:){2}[0-9a-f]{4}(?![\w:-])"
 )
 # IPv4 restante do mesmo mecanismo: octeto hexadecimal ou
 # binário ("0x7f.0.0.1", "127.0x0.0.1", "0x7f.1",
@@ -859,7 +894,12 @@ _RE_IPV4_RESTANTE = re.compile(
     # ("2026-12-18") e enumeração comum seguem legítimas.
     r"|(?<![\w.])(?:(?:10|127)[;|_-]\d{1,3}[;|_-]\d{1,3}[;|_-]\d{1,3}"
     r"|(?:192[;|_-]168|169[;|_-]254|172[;|_-](?:1[6-9]|2\d|3[01]))"
-    r"[;|_-]\d{1,3}(?:[;|_-]\d{1,3})?)(?![\w])"
+    r"[;|_-]\d{1,3}(?:[;|_-]\d{1,3})?"
+    # Curto de duas/três partes ("127_1", "10_0_1", "127-0-1",
+    # "10-0-1"); placar com hífen de duas partes ("Placar 10-1")
+    # segue legítimo.
+    r"|(?:10|127)[;|_]\d{1,3}(?:[;|_]\d{1,3})?"
+    r"|(?:10|127)-\d{1,3}-\d{1,3})(?![\w])"
 )
 # Rótulo punycode ("xn--exemplo") é nome de host codificado, não
 # rótulo; "xn--" sozinho segue símbolo legítimo.
@@ -906,6 +946,14 @@ _ENTIDADES_SEPARADOR = {
     # legítima.
     "verbar": "|", "horbar": "-", "UnderBar": "_",
     "midast": "*", "star": "*",
+    # Entidade real restante do mesmo separador
+    # ("https&frasl;exemplo", "https&setminus;exemplo",
+    # "https&ratio;exemplo"); espaçada dos dois lados
+    # ("Nota &frasl; Sul", "Nota &ratio; Sul") segue legítima.
+    "frasl": "/", "setminus": "\\", "smallsetminus": "\\",
+    "ssetmn": "\\", "bsolhsub": "\\", "suphsol": "/",
+    "solbar": "/", "solb": "/", "bsolb": "\\",
+    "ratio": ":", "proportion": "::",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.

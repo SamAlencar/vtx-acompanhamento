@@ -837,3 +837,54 @@ decisão continuar/pivotar antes de cliente/repositório real.
 Sem A2 executada, custo, publicação, segredo, dado real ou
 pessoal, ou mudança administrativa nem de configuração
 Cloudflare; só sintético.
+
+## Correção do revisor independente (2026-12-18, rodada das 09:50)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, sobre a HEAD do produtor reproduziu escapes e
+fechou no mesmo gerador: esquema registrado ou de aplicativo
+restante na forma de esquema (`acct:exemplo`,
+`coaps:exemplo`, `rtp:exemplo`, `weather:exemplo`,
+`firefox:exemplo`, `tailscale:exemplo`, `warp:exemplo` e
+afins, na lista de palavra comum), entidade real restante do
+mesmo separador (`https&frasl;exemplo`,
+`https&setminus;exemplo`, `https&ratio;exemplo`,
+`https&proportion;exemplo`), `localhost` com pontuação e
+porta espaçada (`localhost; 8080`, `localhost, 8080`,
+`localhost_ 8080`), IPv4 curto com sublinhado ou hífen
+(`127_1`, `10_0_1`, `127-0-1`, `10-0-1`) e endereço MAC com
+sublinhado ou agrupado (`00_11_22_33_44_55`,
+`0011:2233:4455`), sem sobrebloquear rótulo com espaço
+depois dos dois-pontos (`Acct: Sul`, `Weather: Sul`,
+`Warp: Sul`, `Content: Sul`, `Max: Sul`, `Wire: Sul`),
+palavra comum ou nome sozinho, versão inclusive anunciada
+com ponto final (`Versão 10.0.1.`), hora (`Hora 12:30:45`),
+ano (`Localhost: 2026`, `Localhost, 2026`), enumeração,
+placar (`Placar 10-1`), atribuição (`Data=2026`),
+codificação espaçada dos dois lados (`Projeto %40 Sul`,
+`Nota &frasl; Sul`, `Nota &colon; Sul`), espaço codificado
+virando rótulo com espaço (`Cursor&#32;Sul`,
+`Nota&TAB;Sul`) nem pontuação de rótulo (`Feed!Sul`,
+`Feed+Sul`, `Arquivo/Sul`, `Git+SSH Sul`) (regressão
+sintética nova
+`test_followup12_rejeita_esquema_restante_e_entidade_real`,
+107 recusadas e 42 legítimas, regra espelhada em
+`gerador/README.md`; sondagem local e `py_compile` ok, ruff
+indisponível local declarado, CI é o gate integral na HEAD
+final exata). Reuso: mesmo gerador, fixture sintética
+`demo-org/*`, biblioteca canônica `backlog_lib`, testes
+`unittest` e workflows existentes; nenhuma skill,
+knowledge, script ou template adicional foi necessário e
+nenhum serviço, dependência ou dado novo entrou. Frequência
+de acesso: o registro canônico é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de
+reconciliação VTX-097); este repositório não mantém arquivo
+de frequência próprio, e nenhum registro foi fabricado
+aqui. VTX-097 segue parcial nomeada, não concluída, com
+`em andamento` preservado na reconciliação do core.
+Pendência nomeada inalterada, dono Samuel: VTX-094, semana
+de uso real e decisão continuar/pivotar antes de
+cliente/repositório real. Sem A2 executada, custo,
+publicação, segredo, dado real ou pessoal, ou mudança
+administrativa nem de configuração Cloudflare; só
+sintético.

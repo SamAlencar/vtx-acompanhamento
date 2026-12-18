@@ -2049,5 +2049,67 @@ tarefas:
         self._agregar()
 
 
+
+    def test_followup12_rejeita_esquema_restante_e_entidade_real(self):
+        # Correção do revisor, só com sintético: esquema
+        # registrado/aplicativo restante, entidade real restante
+        # ("&frasl;", "&ratio;"), "localhost" com pontuação e
+        # porta espaçada, IPv4 curto com sublinhado/hífen e MAC
+        # com sublinhado/agrupado são a mesma URL/contato.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "acct:exemplo", "adiumxtra:exemplo", "afs:exemplo", "aw:exemplo", "bolo:exemplo",
+            "coaps:exemplo", "dis:exemplo", "dlna-playcontainer:exemplo", "dvb:exemplo", "gizmoproject:exemplo",
+            "hydrazone:exemplo", "iotdisco:exemplo", "mailserver:exemplo", "moz:exemplo", "mss:exemplo",
+            "rtp:exemplo", "applenews:exemplo", "books:exemplo", "shortcuts:exemplo", "workflow:exemplo",
+            "weather:exemplo", "comgooglemaps:exemplo", "googlechrome:exemplo", "firefox:exemplo", "vivaldi:exemplo",
+            "arc:exemplo", "windsurf:exemplo", "pycharm:exemplo", "webstorm:exemplo", "xcode:exemplo",
+            "eclipse:exemplo", "netbeans:exemplo", "brackets:exemplo", "textmate:exemplo", "nova:exemplo",
+            "tableplus:exemplo", "dbeaver:exemplo", "pgadmin:exemplo", "postman:exemplo", "insomnia:exemplo",
+            "rapidapi:exemplo", "podman:exemplo", "rancher:exemplo", "lens:exemplo", "k9s:exemplo",
+            "minikube:exemplo", "vagrant:exemplo", "virtualbox:exemplo", "vmware:exemplo", "parallels:exemplo",
+            "qemu:exemplo", "tailscale:exemplo", "zerotier:exemplo", "nebula:exemplo", "headscale:exemplo",
+            "netbird:exemplo", "cloudflare:exemplo", "warp:exemplo", "protonvpn:exemplo", "nordvpn:exemplo",
+            "expressvpn:exemplo", "mullvad:exemplo", "surfshark:exemplo", "cyberghost:exemplo", "ipvanish:exemplo",
+            "hotspotshield:exemplo", "trojan:exemplo", "hysteria:exemplo", "hysteria2:exemplo", "tuic:exemplo",
+            "naive:exemplo", "https&frasl;exemplo", "https&setminus;exemplo", "https&smallsetminus;exemplo", "https&ssetmn;exemplo",
+            "https&bsolhsub;exemplo", "https&suphsol;exemplo", "https&solbar;exemplo", "https&solb;exemplo", "https&bsolb;exemplo",
+            "https&ratio;exemplo", "https&proportion;exemplo", "file&frasl;documento", "https&FRASL;exemplo", "https&Ratio;exemplo",
+            "localhost; 8080", "localhost, 8080", "localhost| 8080", "localhost/ 8080", "localhost? 8080",
+            "localhost# 8080", "localhost_ 8080", "localhost- 8080", "localhost6; 8080", "local-host, 443",
+            "127_1", "10_1", "10_0_1", "127_0_1", "127-0-1",
+            "10-0-1", "127;1", "10|0|1", "00_11_22_33_44_55", "AA_BB_CC_DD_EE_FF",
+            "0011:2233:4455", "aabb:ccdd:eeff",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, palavra comum/
+        # nome sozinho, versão, hora, ano, enumeração, placar,
+        # atribuição, codificação espaçada e pontuação de
+        # rótulo seguem legítimos.
+        for apelido in (
+            "Acct: Sul", "Weather: Sul", "Firefox: Sul", "Warp: Sul", "Trojan: Sul",
+            "Tailscale: Sul", "Books: Sul", "Shortcuts: Sul", "Arc: Sul", "Nova: Sul",
+            "Lens: Sul", "Cloudflare: Sul", "Acct Sul", "Weather Sul", "Firefox Sul",
+            "Warp Sul", "Versão 10.0.1.", "Versão 1.2.3", "Hora 12:30:45", "Localhost: 2026",
+            "Localhost, 2026", "Localhost; Sul", "Localhost Sul", "Data=2026", "Nota &frasl; Sul",
+            "Nota &ratio; Sul", "Projeto %40 Sul", "Nota &colon; Sul", "Cursor&#32;Sul", "Nota&TAB;Sul",
+            "Feed!Sul", "Feed+Sul", "Arquivo/Sul", "Git+SSH Sul", "Placar 10-1",
+            "Fase 0011:2233", "Fase 01:02:03:04", "Content: Sul", "Max: Sul", "Wire: Sul",
+            "https-exemplo", "Nota&horbar;Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
 if __name__ == "__main__":
     unittest.main()
