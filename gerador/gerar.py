@@ -428,6 +428,31 @@ _PONTUACAO_NAO_FRASE = set(
 )
 
 
+def _eh_separador_dominio(caractere: str) -> bool:
+    if caractere in _PONTUACAO_NAO_FRASE:
+        return False
+    codigo = ord(caractere)
+    if unicodedata.category(caractere) == "Po" and (
+        codigo >= 0x037E or caractere in "\u00a1\u00a7\u00b6\u00bf"
+    ):
+        return True
+    # Bullet geométrico/estrela e operador de ponto/anel/losango
+    # entre letras são o mesmo separador que o bullet comum
+    # ("cliente\u25cfexemplo\u25cfcom", "cliente\u2605exemplo\u2605com"),
+    # assim como barra partida, dois-pontos modificador e ponto
+    # triangular; espaçados seguem separador legítimo de rótulo.
+    return (
+        caractere in "\u00a6\u2218\u22c4\u22c6\u02d0\u02d1\u02f8"
+        or 0x25A0 <= codigo <= 0x25FF
+        or 0x2B1B <= codigo <= 0x2B2E
+        or codigo in {0x2605, 0x2606, 0x2B50}
+        or 0x2726 <= codigo <= 0x2727
+        or 0x2736 <= codigo <= 0x274B
+        or 0x1F532 <= codigo <= 0x1F53D
+        or 0x1F7E0 <= codigo <= 0x1F7EB
+    )
+
+
 def _separador_dominio_outro_alfabeto(texto: str) -> str:
     # Qualquer pontuação (categoria Po) de outro alfabeto entre
     # letras/dígitos é o mesmo separador de domínio, sem enumerar
@@ -438,9 +463,7 @@ def _separador_dominio_outro_alfabeto(texto: str) -> str:
     caracteres = list(texto)
     for indice, caractere in enumerate(caracteres):
         if (
-            unicodedata.category(caractere) != "Po"
-            or ord(caractere) < 0x037E
-            or caractere in _PONTUACAO_NAO_FRASE
+            not _eh_separador_dominio(caractere)
             or indice == 0
             or indice == len(caracteres) - 1
         ):
@@ -707,6 +730,24 @@ _HOMOGLIFOS = str.maketrans(
         "\ua4f2": "I", "\ua4f3": "O", "\ua4f4": "U",
         "\u03fd": "C", "\u03f0": "k", "\u03f1": "p",
         "\u03fa": "M", "\u0544": "M", "\u0556": "F",
+        # Caixa oposta do mesmo homóglifo: a chave é sem caixa, então
+        # mapear só uma caixa deixava a outra duplicar o comum
+        # (cherokee minúsculo, grego/cirílico/armênio minúsculo,
+        # alfa maiúsculo, script G e chi maiúsculos).
+        "\u2c6d": "A", "\ua7ac": "G", "\ua7ae": "I",
+        "\u01a6": "R", "\ua7b3": "X",
+        "\u03b2": "b", "\u03b5": "e", "\u03b6": "z",
+        "\u03b7": "h", "\u03b9": "i", "\u03ba": "k",
+        "\u03bc": "m", "\u03a5": "U", "\u03a9": "W",
+        "\u037f": "J", "\u03fb": "m", "\u037b": "c",
+        "\u0432": "b", "\u043c": "m", "\u043d": "h",
+        "\u0423": "Y", "\u0574": "m", "\u0586": "f",
+        "\uab70": "d", "\uab71": "r", "\uab73": "o",
+        "\uab75": "v", "\uab7a": "a", "\uab7c": "e",
+        "\uab7d": "h", "\uab83": "w", "\uab8b": "h",
+        "\uab9d": "s", "\uaba4": "w", "\uaba8": "j",
+        "\uaba9": "v", "\uabad": "l", "\uabb2": "p",
+        "\uabb3": "g", "\uabb6": "k", "\u13fc": "b",
     }
 )
 

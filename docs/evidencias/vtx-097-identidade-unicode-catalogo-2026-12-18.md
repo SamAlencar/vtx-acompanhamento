@@ -297,3 +297,36 @@ executada, custo, publicação, segredo, dado real ou pessoal, ou
 mudança administrativa nem de configuração Cloudflare; só
 sintético. Produtor deste follow-up não revisa nem mescla o
 próprio PR.
+
+## Correção do revisor corretor (PR #32)
+
+Sondagem limitada de variantes do mesmo mecanismo só com sintético
+sobre a HEAD despachada (`9dd4f29eb0682177a530c8dab685254de393f209`,
+CI 2/2 verde, sem comentários) reproduziu escapes e fechou no mesmo
+gerador: domínio com bullet geométrico/estrela (círculo, quadrado,
+losango, triângulo, estrela e formas coloridas), operador de
+anel/losango/estrela, barra partida, seção/parágrafo, exclamação/
+interrogação invertidas e dois-pontos modificador/triangular entre
+letras; contato com A alfa maiúsculo (U+2C6D) ou cherokee minúsculo
+(U+AB7A) e marca envolvente combinante sem espaço; e duplicidade
+pela caixa oposta do homóglifo já mapeado (cherokee minúsculo,
+grego/cirílico/armênio minúsculo, alfa/script G/chi maiúsculos),
+pois a chave é sem caixa e só uma caixa estava mapeada — restam só
+pares de visual distinto já mapeados nas duas caixas (nu, palochka,
+vo, seh). Sem sobrebloquear separador geométrico espaçado,
+apóstrofo nem e-comercial sem espaço (sondagem local sintética:
+40/40 separadores recusados, 14/14 legítimos aceitos, duplicidades
+na mesma chave; `py_compile` ok, ruff indisponível local declarado,
+CI é o gate integral na HEAD final exata). Reuso: mesmo gerador,
+fixture sintética `demo-org/*`, biblioteca canônica `backlog_lib`,
+testes `unittest` e workflows existentes; nenhum serviço,
+dependência ou dado novo. Frequência de acesso: o registro
+canônico desta execução é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de reconciliação
+VTX-097); este repositório não mantém arquivo de frequência próprio,
+e nenhum registro foi fabricado aqui. Pendência nomeada inalterada,
+dono Samuel: VTX-094, semana de uso real e decisão
+continuar/pivotar antes de cliente/repositório real. Sem A2
+executada, custo, publicação, segredo, dado real ou pessoal, ou
+mudança administrativa nem de configuração Cloudflare; só
+sintético.
