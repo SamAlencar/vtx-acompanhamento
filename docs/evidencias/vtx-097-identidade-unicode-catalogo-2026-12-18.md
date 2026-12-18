@@ -224,3 +224,34 @@ decisão continuar/pivotar antes de cliente/repositório real. Sem A2
 executada, custo, publicação, segredo, dado real ou pessoal, ou
 mudança administrativa; só sintético. Produtor deste follow-up não
 revisa nem mescla o próprio PR.
+
+## Correção do revisor independente (PR #31)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, reproduziu na HEAD despachada
+`39d8d5eb082f44740c5e3a13e12de7dc644b2c8d` escapes ainda aceitos e
+fechou no mesmo gerador: domínio com pontuação de frase dos
+alfabetos restantes sondados (canadense U+166E, limbu
+U+1944/U+1945, buginês U+1A1E, lepcha U+1C3B–U+1C3F, ol chiki
+U+1C7E/U+1C7F, cingalês U+0DF4, copta antigo U+2CF9/U+2CFA, lisu
+U+A4FE/U+A4FF, vai U+A60F, bamum U+A6F2–U+A6F7, phags-pa
+U+A874–U+A877, saurastra U+A8CE/U+A8CF, kayah li U+A92F, rejang
+U+A95F, javanês U+A9C1, tai viet U+AADE/U+AADF, meetei
+U+AAF0/U+AAF1) entre letras, contato com A/a e envolvente
+círculo-com-barra/tela/keycap (U+20E0/U+20E2/U+20E3) sem espaço e
+apelido com homóglifo copta duplicando o comum, sem sobrebloquear
+pontuação/A envolvente espaçados, enumeração nem vírgula espaçada
+(sondagem local sintética do revisor; regressão nova no mesmo
+arquivo de testes, CI é o gate integral na HEAD final exata, ruff
+indisponível local declarado). Reuso: mesmo gerador, fixture
+sintética, biblioteca canônica, testes `unittest` e workflows
+existentes; nenhum serviço, dependência ou dado novo. Frequência
+de acesso: o registro canônico desta execução é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de
+reconciliação VTX-097); este repositório não mantém arquivo de
+frequência próprio, e nenhum registro foi fabricado aqui.
+Pendência nomeada inalterada, dono Samuel: VTX-094, semana de uso
+real e decisão continuar/pivotar antes de cliente/repositório
+real. Sem A2 executada, custo, publicação, segredo, dado real ou
+pessoal, ou mudança administrativa nem de configuração
+Cloudflare; só sintético.
