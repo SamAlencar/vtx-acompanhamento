@@ -2218,6 +2218,99 @@ tarefas:
         self._agregar()
 
 
+    def test_followup14_rejeita_esquema_entidade_e_separador_host(self):
+        # Correção do revisor, só com sintético: esquema de
+        # banco/busca/nuvem/mídia/jogo/editor/reunião/carteira
+        # restante, entidade real de símbolo/matemática/moeda
+        # ("&infin;", "&ne;", "&times;", "&copy;"), "localhost"
+        # com fechamento/separador repetido ou nome "loopback",
+        # MAC com mais ou espaço e IPv4 privado com
+        # colchete/aspas ou separador espaçado são a mesma
+        # URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "couchbase:exemplo", "dynamodb:exemplo", "firestore:exemplo",
+            "bigquery:exemplo", "opensearch:exemplo", "solr:exemplo",
+            "typesense:exemplo", "meilisearch:exemplo", "algolia:exemplo",
+            "trino:exemplo", "presto:exemplo", "hive:exemplo", "spark:exemplo",
+            "box:exemplo", "tresorit:exemplo", "protondrive:exemplo",
+            "stremio:exemplo", "infuse:exemplo", "bandcamp:exemplo",
+            "mixcloud:exemplo", "gog:exemplo", "xbox:exemplo", "playstation:exemplo",
+            "nintendo:exemplo", "itch:exemplo", "dwservice:exemplo", "supremo:exemplo",
+            "ultraviewer:exemplo", "exodus:exemplo", "electrum:exemplo",
+            "keplr:exemplo", "rabby:exemplo", "fleet:exemplo", "lapce:exemplo",
+            "helix:exemplo", "geany:exemplo", "kate:exemplo", "gedit:exemplo",
+            "bbedit:exemplo", "zoomus:exemplo", "webexteams:exemplo",
+            "gotowebinar:exemplo", "joinme:exemplo", "bluejeans:exemplo",
+            "chime:exemplo", "ringcentral:exemplo", "dialpad:exemplo",
+            "aircall:exemplo", "https&infin;exemplo", "https&ne;exemplo",
+            "https&le;exemplo", "https&ge;exemplo", "https&times;exemplo",
+            "https&divide;exemplo", "https&minus;exemplo", "https&plusmn;exemplo",
+            "https&brvbar;exemplo", "https&copy;exemplo", "https&reg;exemplo",
+            "https&trade;exemplo", "https&euro;exemplo", "https&pound;exemplo",
+            "https&yen;exemplo", "https&cent;exemplo", "https&curren;exemplo",
+            "https&iexcl;exemplo", "https&iquest;exemplo", "https&not;exemplo",
+            "https&shy;exemplo", "https&forall;exemplo", "https&exist;exemplo",
+            "https&empty;exemplo", "https&nabla;exemplo", "https&isin;exemplo",
+            "https&notin;exemplo", "https&ni;exemplo", "https&lowast;exemplo",
+            "https&prop;exemplo", "https&ang;exemplo", "https&and;exemplo",
+            "https&or;exemplo", "https&cap;exemplo", "https&cup;exemplo",
+            "https&there4;exemplo", "https&cong;exemplo", "https&sub;exemplo",
+            "https&sup;exemplo", "https&nsub;exemplo", "https&sube;exemplo",
+            "https&supe;exemplo", "https&ominus;exemplo", "https&lceil;exemplo",
+            "https&rceil;exemplo", "https&lfloor;exemplo", "https&rfloor;exemplo",
+            "https&loz;exemplo", "https&spades;exemplo", "https&clubs;exemplo",
+            "https&hearts;exemplo", "https&diams;exemplo", "https&sum;exemplo",
+            "https&radic;exemplo", "https&int;exemplo", "https&asymp;exemplo",
+            "https&equiv;exemplo", "https&oplus;exemplo", "https&otimes;exemplo",
+            "https&perp;exemplo", "mailto&infin;contato", "https&INFIN;exemplo",
+            "localhost)8080", "localhost]8080", "localhost}8080", "localhost) 8080",
+            "localhost] 8080", "loopback:8080", "loopback; 8080", "localhost..:8080",
+            "localhost-:8080", "localhost_:8080", "localhost--8080", "localhost__8080",
+            "localhost..8080", "aa+bb+cc+dd+ee+ff", "aa bb cc dd ee ff",
+            "aabb+ccdd+eeff", "aabb ccdd eeff", "aa+bb+cc+dd+ee+ff+00+11",
+            "aa bb cc dd ee ff 00 11", "127(0(0(1", "127[0[0[1", "127{0{0{1",
+            "127'0'0'1", '127"0"0"1', "127`0`0`1", "127)0)0)1", "127]0]0]1",
+            "127}0}0}1", "10(0(1", "127 + 0 + 0 + 1", "127 / 0 / 0 / 1",
+            "127 * 0 * 0 * 1", "127 : 0 : 0 : 1", "192 + 168 + 1 + 1",
+            "192 : 168 : 1 : 1", "127 = 0 = 0 = 1", "127 ~ 0 ~ 0 ~ 1",
+            "10 + 0 + 0 + 1",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, palavra comum/
+        # nome sozinho, versão, hora inclusive espaçada, ano,
+        # enumeração, placar, soma de duas partes, atribuição,
+        # codificação espaçada e pontuação de rótulo seguem
+        # legítimos.
+        for apelido in (
+            "Safari: Sul", "Box: Sul", "Spark: Sul", "Kate: Sul", "Chime: Sul",
+            "Fleet: Sul", "Hive Sul", "Box Sul", "Nota &infin; Sul", "Nota &copy; Sul",
+            "Feed&infin;Sul", "Feed&copy;Sul", "Versão 10.0.1.", "Versão 1.2.3",
+            "Hora 12:30:45", "Hora 10:0:1", "10:20:30:40", "Hora 12 : 30 : 45",
+            "10 : 20 : 30 : 40", "Localhost: 2026", "Localhost. 2026",
+            "Localhost+ 2026", "Localhost) 2026", "Localhost) Sul", "Localhost-: Sul",
+            "Localhost_: Sul", "Localhost..: Sul", "Loopback: Sul", "Loopback Sul",
+            "Loopback: 2026", "Loopback. 2026", "Placar 10-1", "Placar 10 - 1",
+            "Soma 127+1", "Soma 127 + 1", "Data=2026", "Enumeração 1, 2, 3, 4",
+            "Enumeração (1) (2) (3)", "Nota 'Sul' Norte", 'Nota "Sul" Norte',
+            "Fases 1 + 2 + 3 + 4", "Fase aa+bb", "Fase aa bb cc", "Fase aabb ccdd",
+            "Codigo aabbccddeeff", "Projeto %40 Sul", "Nota &colon; Sul",
+            "Cursor&#32;Sul", "Nota&TAB;Sul", "Feed!Sul", "Feed+Sul", "Arquivo/Sul",
+            "Git+SSH Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -215,3 +215,31 @@ codificado virando rótulo com espaço (`Cursor&#32;Sul`,
 `Nota&TAB;Sul`) e pontuação de rótulo (`Feed!Sul`, `Feed+Sul`,
 `Arquivo/Sul`, `Git+SSH Sul`) seguem legítimos; a regressão é
 exclusivamente sintética.
+
+### Follow-up sintético — esquema, entidade e separador de host restantes
+
+O mesmo bloqueio também cobre esquema de banco, busca, nuvem,
+mídia, jogo, editor, reunião, carteira e acesso remoto restante
+na forma de esquema (`couchbase:`, `box:`, `stremio:`, `kate:`,
+`zoomus:`), entidade real de símbolo, matemática ou moeda
+(`https&infin;exemplo`, `https&ne;exemplo`,
+`https&times;exemplo`, `https&copy;exemplo`), `localhost` com
+fechamento ou separador repetido na porta e nome `loopback` com
+porta (`localhost)8080`, `localhost--8080`, `localhost..:8080`,
+`loopback:8080`), MAC com mais ou espaço entre os grupos
+(`aa+bb+cc+dd+ee+ff`, `aa bb cc dd ee ff`, `aabb ccdd eeff`) e
+IPv4 privado/loopback com colchete ou aspas colados ou separador
+espaçado (`127(0(0(1`, `127[0[0[1`, `127 + 0 + 0 + 1`,
+`127 : 0 : 0 : 1`). Rótulo com espaço depois dos dois-pontos
+(`Box: Sul`, `Spark: Sul`, `Kate: Sul`, `Loopback: Sul`), palavra
+comum ou nome sozinho, versão inclusive com ponto final anunciado
+(`Versão 10.0.1.`), hora inclusive espaçada (`Hora 12:30:45`,
+`Hora 12 : 30 : 45`, `10 : 20 : 30 : 40`), ano
+(`Localhost: 2026`, `Localhost) 2026`, `Loopback: 2026`),
+enumeração, placar (`Placar 10-1`), soma de duas partes
+(`Soma 127 + 1`), atribuição (`Data=2026`), codificação espaçada
+dos dois lados (`Projeto %40 Sul`, `Nota &infin; Sul`), espaço
+codificado virando rótulo com espaço (`Cursor&#32;Sul`,
+`Nota&TAB;Sul`) e pontuação de rótulo (`Feed&infin;Sul`,
+`Feed!Sul`, `Arquivo/Sul`, `Git+SSH Sul`) seguem legítimos; a
+regressão é exclusivamente sintética.

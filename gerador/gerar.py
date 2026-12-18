@@ -761,6 +761,23 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "logmein", "gotomypc", "screenconnect", "connectwise",
     "atera", "dameware", "remotepc", "moonlight", "sunshine",
     "steamlink",
+    # Banco/busca, nuvem, mídia, jogo, editor, reunião, carteira
+    # e acesso remoto restantes também só recusam na forma de
+    # esquema ("couchbase:exemplo", "box:exemplo",
+    # "stremio:exemplo", "kate:exemplo", "zoomus:exemplo");
+    # rótulo com espaço ("Box: Sul", "Spark: Sul", "Kate: Sul",
+    # "Chime: Sul", "Fleet: Sul") e nome sozinho seguem
+    # legítimos.
+    "couchbase", "dynamodb", "firestore", "bigquery",
+    "opensearch", "solr", "typesense", "meilisearch", "algolia",
+    "trino", "presto", "hive", "spark", "box", "tresorit",
+    "protondrive", "stremio", "infuse", "bandcamp", "mixcloud",
+    "gog", "xbox", "playstation", "nintendo", "itch",
+    "dwservice", "supremo", "ultraviewer", "exodus", "electrum",
+    "keplr", "rabby", "fleet", "lapce", "helix", "geany",
+    "kate", "gedit", "bbedit", "zoomus", "webexteams",
+    "gotowebinar", "joinme", "bluejeans", "chime",
+    "ringcentral", "dialpad", "aircall",
 )
 
 
@@ -866,21 +883,31 @@ _RE_LOCALHOST = re.compile(
     # hifenizada ("local-host:8080") são o mesmo host;
     # "Localhost Sul", "Localhost: Sul" e "Local-Host: Sul"
     # seguem legítimos.
-    r"(?i)(?<!\w)(?:(?:localhost|local-host|local_host|localdomain)\d*"
-    r"(?:\.\d|[,_-]\d"
+    r"(?i)(?<!\w)(?:(?:localhost|local-host|local_host|localdomain"
+    r"|loopback)\d*"
+    r"(?:\.\d|[,_-]\d|[-_.]{2,}\d"
     # Outra pontuação colada na porta ("localhost+8080",
     # "localhost=8080", "localhost~8080") e grafia com
     # sublinhado ou domínio local ("local_host:8080",
     # "localdomain:8080") são o mesmo host; rótulo com espaço
     # ("Localdomain: Sul", "Localhost+ Sul") segue legítimo.
-    r"|[+=~*!$%^&([{<\\'\"`>]\d"
-    r"|\.?(?:[:;|]\S|[?#]\S|/\S|[:;|/?#.]$))"
+    # Fechamento colado na porta ("localhost)8080",
+    # "localhost]8080"), separador repetido antes da porta
+    # ("localhost--8080", "localhost..8080") ou dos dois-pontos
+    # ("localhost..:8080", "localhost-:8080") e nome "loopback"
+    # com porta ("loopback:8080") são o mesmo host; rótulo com
+    # espaço ("Loopback: Sul", "Localhost-: Sul",
+    # "Localhost..: Sul", "Localhost) Sul"), nome sozinho e ano
+    # ("Loopback: 2026", "Localhost) 2026") seguem legítimos.
+    r"|[+=~*!$%^&([{<\\'\"`>)\]}]\d"
+    r"|[-_.]*(?:[:;|]\S|[?#]\S|/\S|[:;|/?#.]$))"
     r"|(?:ip6-localhost|ip6-loopback|broadcasthost)(?![\w-])"
     # Porta espaçada depois dos dois-pontos ("localhost: 8080",
     # "localhost :443") é o mesmo host; ano de quatro dígitos
     # ("Localhost: 2026") e rótulo com espaço ("Localhost: Sul")
     # seguem legítimos.
-    r"|(?:localhost|local-host|local_host|localdomain)\d*\s*:\s*"
+    r"|(?:localhost|local-host|local_host|localdomain|loopback)"
+    r"\d*\s*:\s*"
     r"(?:\d{1,3}|1[0-8]\d{2}|2[1-9]\d{2}|[3-9]\d{3}"
     r"|[1-6]\d{4})(?![\w])"
     # Mesma porta espaçada com outra pontuação de host
@@ -892,8 +919,8 @@ _RE_LOCALHOST = re.compile(
     # "localhost= 8080"); ano ("Localhost. 2026",
     # "Localhost+ 2026") e rótulo ("Localhost+ Sul") seguem
     # legítimos.
-    r"|(?:localhost|local-host|local_host|localdomain)\d*"
-    r"\s*[,;|/?#_.\-+=~*!$%^&([{<\\'\"`>]\s*"
+    r"|(?:localhost|local-host|local_host|localdomain|loopback)\d*"
+    r"\s*[,;|/?#_.\-+=~*!$%^&([{<\\'\"`>)\]}]\s*"
     r"(?:\d{1,3}|1[0-8]\d{2}|2[1-9]\d{2}|[3-9]\d{3}"
     r"|[1-6]\d{4})(?![\w]))"
 )
@@ -911,7 +938,15 @@ _RE_MAC = re.compile(
     # "aabb-ccdd-eeff", "aabb_ccdd_eeff"); enumeração curta
     # ("Fase 0011:2233", "Fase aabb-ccdd") segue legítima.
     r"|(?<![\w:-])(?:[0-9a-f]{2}_){5,7}[0-9a-f]{2}(?![\w:-])"
-    r"|(?<![\w:-])(?:[0-9a-f]{4}[:\-_]){2}[0-9a-f]{4}(?![\w:-])"
+    r"|(?<![\w:-])(?:[0-9a-f]{4}[:\-_+]){2}[0-9a-f]{4}(?![\w:-])"
+    # Mesmo endereço com mais ou espaço entre os grupos
+    # ("aa+bb+cc+dd+ee+ff", "aa bb cc dd ee ff",
+    # "aabb+ccdd+eeff", "aabb ccdd eeff"); enumeração curta
+    # ("Fase aa+bb", "Fase aa bb cc", "Fase aabb ccdd") segue
+    # legítima.
+    r"|(?<![\w:-])(?:[0-9a-f]{2}\+){5,7}[0-9a-f]{2}(?![\w:-])"
+    r"|(?<![\w:-])(?:[0-9a-f]{2} ){5,7}[0-9a-f]{2}(?![\w:-])"
+    r"|(?<![\w:-])(?:[0-9a-f]{4} ){2}[0-9a-f]{4}(?![\w:-])"
 )
 # IPv4 restante do mesmo mecanismo: octeto hexadecimal ou
 # binário ("0x7f.0.0.1", "127.0x0.0.1", "0x7f.1",
@@ -936,13 +971,13 @@ _RE_IPV4_RESTANTE = re.compile(
     # ("Placar 10-1"), soma de duas partes ("Soma 127+1"),
     # atribuição ("Data=2026") e enumeração comum seguem
     # legítimos.
-    r"|(?<![\w.])(?:(?:10|127)[;|_+~*!$%^&/\\?#=<>-]\d{1,3}"
-    r"(?:[;|_+~*!$%^&/\\?#=<>-]\d{1,3}){1,2}"
-    r"|(?:192[;|_+~*!$%^&/\\?#=<>-]168"
-    r"|169[;|_+~*!$%^&/\\?#=<>-]254"
-    r"|172[;|_+~*!$%^&/\\?#=<>-](?:1[6-9]|2\d|3[01]))"
-    r"[;|_+~*!$%^&/\\?#=<>-]\d{1,3}"
-    r"(?:[;|_+~*!$%^&/\\?#=<>-]\d{1,3})?"
+    r"|(?<![\w.])(?:(?:10|127)[;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]\d{1,3}"
+    r"(?:[;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]\d{1,3}){1,2}"
+    r"|(?:192[;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]168"
+    r"|169[;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]254"
+    r"|172[;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`](?:1[6-9]|2\d|3[01]))"
+    r"[;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]\d{1,3}"
+    r"(?:[;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]\d{1,3})?"
     # Curto de duas partes só com separador de host
     # ("127_1", "127;1"); placar/soma ("Placar 10-1",
     # "Soma 127+1") seguem legítimos.
@@ -959,10 +994,29 @@ _RE_IPV4_RESTANTE = re.compile(
     # "127 , 0 , 0 , 1"); enumeração espaçada comum
     # ("Fases 1 - 2 - 3 - 4") e placar ("Placar 10 - 1")
     # seguem legítimos.
-    r"|(?:(?:10|127)(?:\s+[-_,;|]\s+\d{1,3}){3}"
-    r"|(?:192\s+[-_,;|]\s+168|169\s+[-_,;|]\s+254"
-    r"|172\s+[-_,;|]\s+(?:1[6-9]|2\d|3[01]))"
-    r"(?:\s+[-_,;|]\s+\d{1,3}){1,2}))(?![\w])"
+    # Idem com outro separador espaçado
+    # ("127 + 0 + 0 + 1", "127 / 0 / 0 / 1",
+    # "127 * 0 * 0 * 1", "127 = 0 = 0 = 1") e dois-pontos
+    # espaçados só no privado não-hora
+    # ("127 : 0 : 0 : 1", "192 : 168 : 1 : 1"); soma de duas
+    # partes ("Soma 127 + 1"), enumeração espaçada comum
+    # ("Fases 1 + 2 + 3 + 4") e hora espaçada
+    # ("Hora 12 : 30 : 45", "10 : 20 : 30 : 40") seguem
+    # legítimas. Colchete/aspas colados também são o mesmo
+    # separador ("127(0(0(1", "127[0[0[1", "127'0'0'1");
+    # enumeração com parênteses e aspas de rótulo seguem
+    # legítimas.
+    r"|(?:(?:10|127)(?:\s+[-_,;|+/\\*~!=<>?#%^&()\[\]{}'\"`]"
+    r"\s+\d{1,3}){3}"
+    r"|(?:192\s+[-_,;|+/\\*~!=<>?#%^&()\[\]{}'\"`]\s+168"
+    r"|169\s+[-_,;|+/\\*~!=<>?#%^&()\[\]{}'\"`]\s+254"
+    r"|172\s+[-_,;|+/\\*~!=<>?#%^&()\[\]{}'\"`]"
+    r"\s+(?:1[6-9]|2\d|3[01]))"
+    r"(?:\s+[-_,;|+/\\*~!=<>?#%^&()\[\]{}'\"`]\s+\d{1,3}){1,2}"
+    r"|127(?:\s+:\s+\d{1,3}){3}"
+    r"|(?:192\s+:\s+168|169\s+:\s+254"
+    r"|172\s+:\s+(?:1[6-9]|2\d|3[01]))"
+    r"(?:\s+:\s+\d{1,3}){1,2}))(?![\w])"
 )
 # Rótulo punycode ("xn--exemplo") é nome de host codificado, não
 # rótulo; "xn--" sozinho segue símbolo legítimo.
@@ -1042,6 +1096,29 @@ _ENTIDADES_SEPARADOR = {
     "acute": "´", "cedil": "¸", "uml": "¨",
     "breve": "˘", "dot": "˙",
     "die": "¨",
+    # Entidade real restante de símbolo/matemática/moeda
+    # ("https&infin;exemplo", "https&ne;exemplo",
+    # "https&times;exemplo", "https&copy;exemplo",
+    # "https&euro;exemplo", "mailto&infin;contato"); espaçada
+    # dos dois lados ("Nota &infin; Sul", "Nota &copy; Sul") e
+    # pontuação de rótulo colada em palavra comum
+    # ("Feed&infin;Sul", "Feed&copy;Sul") seguem legítimas.
+    "infin": "∞", "ne": "≠", "le": "≤", "ge": "≥",
+    "times": "×", "divide": "÷", "minus": "−", "plusmn": "±",
+    "brvbar": "¦", "copy": "©", "reg": "®", "trade": "™",
+    "euro": "€", "pound": "£", "yen": "¥", "cent": "¢",
+    "curren": "¤", "iexcl": "¡", "iquest": "¿", "not": "¬",
+    "shy": "\u00ad", "forall": "∀", "exist": "∃",
+    "empty": "∅", "nabla": "∇", "isin": "∈", "notin": "∉",
+    "ni": "∋", "lowast": "∗", "prop": "∝", "ang": "∠",
+    "and": "∧", "or": "∨", "cap": "∩", "cup": "∪",
+    "there4": "∴", "cong": "≅", "sub": "⊂", "sup": "⊃",
+    "nsub": "⊄", "sube": "⊆", "supe": "⊇", "ominus": "⊖",
+    "lceil": "⌈", "rceil": "⌉", "lfloor": "⌊", "rfloor": "⌋",
+    "loz": "◊", "spades": "♠", "clubs": "♣", "hearts": "♥",
+    "diams": "♦", "sum": "∑", "radic": "√", "int": "∫",
+    "asymp": "≈", "equiv": "≡", "oplus": "⊕", "otimes": "⊗",
+    "perp": "⊥",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.
