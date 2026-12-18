@@ -403,3 +403,43 @@ dono Samuel: VTX-094, semana de uso real e decisão continuar/pivotar
 antes de cliente/repositório real. Sem A2 executada, custo,
 publicação, segredo, dado real ou pessoal, ou mudança administrativa
 nem de configuração Cloudflare; só sintético.
+
+## Follow-up do produtor (rodada watchdog das 08:05, pós-PR #33)
+
+Sondagem só com sintético sobre a `main` pós-PR #33
+(`7b2f4a9baa1038bb32cd32418bc1ece096a640ee`, sem PR aberto no
+`vtx-acompanhamento` ao conferir) reproduziu variantes restantes do
+mesmo mecanismo: separador repetido em forma de apresentação que o
+NFKC dobra em letra/dígito comum antes da detecção (sobrescrito,
+subscrito, dígito circulado, numeral romano, letra
+circulada/quadrada/parentesada e letra modificadora entre
+segmentos), esquema conhecido sem barra (`https:exemplo`,
+`mailto:contato`, `tel:1234`), `www` com espaço ou outro separador
+(`www exemplo`, `www-exemplo`, `www:exemplo`) e contato `atsign`/
+`at_sign`. Fechadas no mesmo gerador: a detecção de separador
+repetido também roda sobre o apelido original, antes da dobra, com
+glifo numérico de apresentação (No/Nl) e letra modificadora (Lm)
+como separador — dígito comum e acento seguem parte do segmento —,
+esquema conhecido com dois-pontos e `www` seguido de espaço ou
+separador viram URL ofuscada, e `at[\s_-]?sign` entra no contato
+ofuscado, sem sobrebloquear apresentação única ou espaçada,
+enumeração, hora, versão, símbolo espaçado, `Projeto WWW`, `www`
+sozinho nem rótulo com dois-pontos de palavra comum (`Nota: Sul`,
+`Data: 2026`) (sondagem local sintética 28/28 recusadas, 30/30
+legítimas aceitas; regressão sintética nova no mesmo arquivo de
+testes, regra espelhada em `gerador/README.md`; suíte
+`test_gerador_projetos` 37/37 local em árvore simulada com a
+biblioteca canônica, `py_compile` ok,
+ruff indisponível local declarado, CI é o gate integral na HEAD
+exata). Reuso: mesmo gerador, fixture sintética `demo-org/*`,
+biblioteca canônica `backlog_lib`, testes `unittest` e workflows
+existentes; nenhum serviço, dependência ou dado novo. Frequência de
+acesso: o registro canônico desta execução é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de reconciliação
+VTX-097); este repositório não mantém arquivo de frequência próprio,
+e nenhum registro foi fabricado aqui. Pendência nomeada inalterada,
+dono Samuel: VTX-094, semana de uso real e decisão continuar/pivotar
+antes de cliente/repositório real. Sem A2 executada, custo,
+publicação, segredo, dado real ou pessoal, ou mudança administrativa
+nem de configuração Cloudflare; só sintético. Produtor deste
+follow-up não revisa nem mescla o próprio PR.
