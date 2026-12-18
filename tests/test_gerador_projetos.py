@@ -3219,5 +3219,65 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+
+    def test_followup24_rejeita_esquema_e_entidade_restantes(self):
+        # Revisão VTX-097, só com sintético: esquema de
+        # identidade, recrutamento/HR e correio/CRM restante e
+        # entidade restante cirílica, matemática, diacrítica ou
+        # de seta são a mesma URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "kinde:exemplo", "magic:exemplo", "privy:exemplo", "dynamic:exemplo",
+            "lucia:exemplo", "betterauth:exemplo", "nextauth:exemplo", "authjs:exemplo",
+            "scalekit:exemplo", "propelauth:exemplo", "oyster:exemplo", "papaya:exemplo",
+            "safeguardglobal:exemplo", "multiplier:exemplo", "innovay:exemplo", "hireology:exemplo",
+            "pinpointhq:exemplo", "breezyhr:exemplo", "applicantpro:exemplo", "clearcompany:exemplo",
+            "hiringthing:exemplo", "mightyrecruiter:exemplo", "recruiterbox:exemplo", "hiretual:exemplo",
+            "hireflow:exemplo", "fetcher:exemplo", "sugarcrm:exemplo", "vtiger:exemplo",
+            "bitrix24:exemplo", "streak:exemplo", "nutshell:exemplo", "capsule:exemplo",
+            "lessannoyingcrm:exemplo", "constantcontact:exemplo", "icontact:exemplo", "verticalresponse:exemplo",
+            "benchmarkemail:exemplo", "mailerlite:exemplo", "sendfox:exemplo", "flodesk:exemplo",
+            "convertflow:exemplo", "optinmonster:exemplo", "leadpages:exemplo", "unbounce:exemplo",
+            "instapage:exemplo", "clickfunnels:exemplo", "https&Dashv;exemplo", "https&dashv;exemplo",
+            "https&dbkarow;exemplo", "https&dblac;exemplo", "https&Dcy;exemplo", "https&dcy;exemplo",
+            "https&DD;exemplo", "https&dd;exemplo", "https&ddagger;exemplo", "https&ddarr;exemplo",
+            "https&DDotrahd;exemplo", "https&ddotseq;exemplo", "https&Del;exemplo", "https&demptyv;exemplo",
+            "https&dfisht;exemplo", "https&dHar;exemplo", "https&dharl;exemplo", "https&dharr;exemplo",
+            "https&DiacriticalAcute;exemplo", "https&DiacriticalDot;exemplo", "https&DiacriticalDoubleAcute;exemplo", "https&DiacriticalGrave;exemplo",
+            "https&DiacriticalTilde;exemplo", "https&diam;exemplo", "https&DifferentialD;exemplo", "https&digamma;exemplo",
+            "https&disin;exemplo", "https&div;exemplo", "https&divideontimes;exemplo", "https&divonx;exemplo",
+            "https&DJcy;exemplo", "https&djcy;exemplo", "https&dlcorn;exemplo", "https&dlcrop;exemplo",
+            "https&DotDot;exemplo", "https&doteq;exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, nome sozinho,
+        # entidade espaçada ou de rótulo, versão, hora, ano,
+        # enumeração curta, placar, soma, atribuição,
+        # codificação espaçada, espaço codificado e pontuação
+        # de rótulo seguem legítimos.
+        for apelido in (
+            "Kinde: Sul", "Magic: Sul", "Privy: Sul", "Dynamic: Sul",
+            "Oyster: Sul", "Papaya: Sul", "Sugarcrm: Sul", "Capsule: Sul",
+            "Kinde Sul", "Magic Sul", "Nota &Dcy; Sul", "Feed&Dcy;Sul",
+            "Nota &Dashv; Sul", "Feed&Dashv;Sul", "Nota &DiacriticalAcute; Sul", "Feed&DiacriticalAcute;Sul",
+            "Versão 10 ., 0 ., 0 ., 1", "Versão 10.0.1.", "Hora 12:30:45", "Hora 12 : 30 : 45",
+            "Localhost - - 2026", "Localhost 2026", "Localhost: 2026", "Localhost 12",
+            "Fases 1 2 3 4", "Fase aa ., bb ., cc", "Placar 10-1", "Soma 127 + 1",
+            "Data=2026", "Projeto %40 Sul", "Nota &alpha; Sul", "Cursor&ensp;Sul",
+            "Feed&alpha;Sul", "Feed!Sul", "Arquivo/Sul", "Git+SSH Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 if __name__ == "__main__":
     unittest.main()

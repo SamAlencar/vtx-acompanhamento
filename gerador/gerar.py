@@ -1063,6 +1063,24 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "paymo", "azendoo", "ntask", "teamworkdesk",
     "freshsales", "copper", "insightly", "nimble",
     "salesflare",
+    # Identidade, recrutamento/HR e correio/CRM restantes
+    # também só recusam na forma de esquema
+    # ("kinde:exemplo", "magic:exemplo", "oyster:exemplo",
+    # "sugarcrm:exemplo", "capsule:exemplo"); rótulo com
+    # espaço ("Kinde: Sul", "Magic: Sul", "Oyster: Sul",
+    # "Capsule: Sul") e nome sozinho seguem legítimos.
+    "kinde", "magic", "privy", "dynamic",
+    "lucia", "betterauth", "nextauth", "authjs",
+    "scalekit", "propelauth", "oyster", "papaya",
+    "safeguardglobal", "multiplier", "innovay", "hireology",
+    "pinpointhq", "breezyhr", "applicantpro", "clearcompany",
+    "hiringthing", "mightyrecruiter", "recruiterbox", "hiretual",
+    "hireflow", "fetcher", "sugarcrm", "vtiger",
+    "bitrix24", "streak", "nutshell", "capsule",
+    "lessannoyingcrm", "constantcontact", "icontact", "verticalresponse",
+    "benchmarkemail", "mailerlite", "sendfox", "flodesk",
+    "convertflow", "optinmonster", "leadpages", "unbounce",
+    "instapage", "clickfunnels",
 )
 
 
@@ -1752,6 +1770,22 @@ _ENTIDADES_SEPARADOR = {
     "boxDL": "·", "boxDR": "·", "boxUL": "·", "boxUR": "·",
     "caret": "·", "caron": "·", "Cedilla": "·", "circledR": "·",
     "circledS": "·", "copysr": "·", "coprod": "·", "ContourIntegral": "·",
+    # Entidade restante cirílica, matemática, diacrítica ou
+    # de seta ("https&Dcy;exemplo", "https&Dashv;exemplo",
+    # "https&DiacriticalAcute;exemplo",
+    # "https&ddarr;exemplo") decodifica como separador na
+    # cópia de detecção; espaçada dos dois lados
+    # ("Nota &Dcy; Sul") e pontuação de rótulo colada em
+    # palavra comum ("Feed&Dcy;Sul") seguem legítimas.
+    "Dashv": "·", "dashv": "·", "dbkarow": "·", "dblac": "·",
+    "Dcy": "·", "dcy": "·", "DD": "·", "dd": "·",
+    "ddagger": "·", "ddarr": "·", "DDotrahd": "·", "ddotseq": "·",
+    "Del": "·", "demptyv": "·", "dfisht": "·", "dHar": "·",
+    "dharl": "·", "dharr": "·", "DiacriticalAcute": "·", "DiacriticalDot": "·",
+    "DiacriticalDoubleAcute": "·", "DiacriticalGrave": "·", "DiacriticalTilde": "·", "diam": "·",
+    "DifferentialD": "·", "digamma": "·", "disin": "·", "div": "·",
+    "divideontimes": "·", "divonx": "·", "DJcy": "·", "djcy": "·",
+    "dlcorn": "·", "dlcrop": "·", "DotDot": "·", "doteq": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.

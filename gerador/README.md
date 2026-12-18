@@ -507,3 +507,25 @@ espaçada dos dois lados, espaço codificado virando rótulo
 com espaço nem pontuação de rótulo; a regressão
 `test_followup23_rejeita_esquema_e_entidade_restantes`
 (97 recusadas e 34 legítimas) é exclusivamente sintética.
+
+Correção do revisor VTX-097 (rodada watchdog das 12:35), só
+com sintético, fechou no mesmo gerador variantes restantes
+do mesmo mecanismo: esquema de identidade, recrutamento/HR
+e correio/CRM restante na forma de esquema
+(`kinde:exemplo`, `magic:exemplo`, `oyster:exemplo`,
+`sugarcrm:exemplo`, `capsule:exemplo` e afins, na lista de
+palavra comum) e entidade restante cirílica, matemática,
+diacrítica ou de seta (`https&Dcy;exemplo`,
+`https&Dashv;exemplo`, `https&DiacriticalAcute;exemplo`,
+`https&ddarr;exemplo`), sem sobrebloquear rótulo com espaço
+depois dos dois-pontos (`Kinde: Sul`, `Magic: Sul`,
+`Oyster: Sul`, `Capsule: Sul`), nome sozinho, entidade
+espaçada ou de rótulo (`Nota &Dcy; Sul`, `Feed&Dcy;Sul`),
+versão inclusive com ponto misto e ponto final, hora
+inclusive espaçada, ano, enumeração curta, placar, soma de
+duas partes, atribuição, codificação espaçada dos dois
+lados, espaço codificado virando rótulo com espaço nem
+pontuação de rótulo; a regressão
+`test_followup24_rejeita_esquema_e_entidade_restantes`
+(82 recusadas e 36 legítimas) é
+exclusivamente sintética.
