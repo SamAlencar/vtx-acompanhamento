@@ -239,6 +239,12 @@ def _sanitizar_tarefa(tarefa: Any) -> dict[str, Any]:
     for campo in ("fase", "area", "tamanho", "responsavel", "notas"):
         if campo in resultado and not isinstance(resultado[campo], str):
             raise ErroGeracao(f"tarefa.{campo} deve ser texto")
+    # Campo curto é rótulo de uma linha no painel: controle, quebra de
+    # linha ou invisível (bidi/zero-width) não pode injetar linha falsa
+    # nem embaralhar a leitura. Notas livres seguem multilinha.
+    for campo in ("titulo", "fase", "area", "tamanho", "responsavel"):
+        if campo in resultado and _tem_caractere_oculto(resultado[campo]):
+            raise ErroGeracao(f"tarefa.{campo} contém caractere de controle")
     for campo in ("fase", "area"):
         if campo in resultado:
             _texto_obrigatorio(resultado[campo], f"tarefa.{campo}")
@@ -259,8 +265,11 @@ def _sanitizar_tarefa(tarefa: Any) -> dict[str, Any]:
             not isinstance(item, str) or not item.strip() for item in dependencias
         ):
             raise ErroGeracao(f"depende_de inválido na tarefa {identificador}")
-        if len(set(dependencias)) != len(dependencias):
+        chaves = [item.casefold() for item in dependencias]
+        if len(set(chaves)) != len(chaves):
             raise ErroGeracao(f"depende_de duplicado na tarefa {identificador}")
+        if identificador.casefold() in chaves:
+            raise ErroGeracao(f"tarefa depende de si mesma: {identificador}")
     resultado = _redigir_pessoal(resultado)
     _validar_texto(resultado, f"tarefa[{identificador}]")
     return resultado
@@ -270,7 +279,9 @@ def _sanitizar_tarefas(tarefas: Any) -> list[dict[str, Any]]:
     if not isinstance(tarefas, list) or len(tarefas) > 10_000:
         raise ErroGeracao("lista de tarefas inválida ou grande demais")
     resultado = [_sanitizar_tarefa(tarefa) for tarefa in tarefas]
-    ids = [tarefa["id"] for tarefa in resultado]
+    # Sem distinguir caixa: APP-1 e app-1 colidem no painel e nos ids
+    # de evento derivados em minúsculas.
+    ids = [tarefa["id"].casefold() for tarefa in resultado]
     if len(set(ids)) != len(ids):
         raise ErroGeracao("id de tarefa duplicado no backlog")
     return resultado
@@ -286,9 +297,15 @@ def _sanitizar_fases(fases: Any) -> list[dict[str, Any]]:
             raise ErroGeracao("fase do backlog deve ser um objeto")
         identificador = _texto_obrigatorio(fase.get("id"), "fase.id")
         _texto_obrigatorio(fase.get("nome"), "fase.nome")
-        if identificador in ids:
+        if (
+            any(c.isspace() for c in identificador)
+            or _tem_caractere_oculto(identificador)
+            or _tem_caractere_oculto(fase["nome"])
+        ):
+            raise ErroGeracao("fase contém espaço ou caractere de controle")
+        if identificador.casefold() in ids:
             raise ErroGeracao("id de fase duplicado no backlog")
-        ids.add(identificador)
+        ids.add(identificador.casefold())
         limpa = _redigir_pessoal({"id": identificador, "nome": fase["nome"]})
         _validar_texto(limpa, f"fase[{identificador}]")
         resultado.append(limpa)
@@ -408,6 +425,14 @@ def _validar_apelido(apelido: Any) -> str:
     minusculo = apelido.casefold()
     if "@" in apelido or "://" in apelido or minusculo.startswith("www."):
         raise ErroGeracao("apelido não pode ser contato nem URL")
+    # Domínio nu ou www espaçado também é contato/URL, não rótulo:
+    # "cliente.exemplo.com" e "www . exemplo . com" não passam.
+    if re.search(r"(?i)\bwww\s*\.", apelido) or re.search(
+        r"(?i)\b[a-z0-9](?:[a-z0-9-]*[a-z0-9])?"
+        r"(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*\.[a-z]{2,}\b",
+        apelido,
+    ):
+        raise ErroGeracao("apelido não pode ser contato nem URL")
     for sequencia in re.findall(r"\d[\d\s().-]*\d|\d", apelido):
         if sum(c.isdigit() for c in sequencia) >= 8:
             raise ErroGeracao("apelido não pode conter documento nem telefone")
@@ -482,6 +507,11 @@ def _ler_yaml_snapshot(arquivo: Path, modulo: Any, identificador: str) -> Any:
     Hardlink para fora do snapshot escaparia da contenção que o symlink já
     respeita: o conteúdo viria de fora sem o caminho sair da raiz.
     """
+    # Link simbólico é recusado mesmo apontando para dentro do
+    # snapshot: diário linkado duplica o dia e mestre linkado troca a
+    # fonte sem o caminho declarado mudar.
+    if arquivo.is_symlink():
+        raise ErroGeracao("arquivo de backlog inválido no snapshot: " + identificador)
     try:
         info = arquivo.stat()
     except OSError as erro:
@@ -531,14 +561,40 @@ def _validar_snapshot(backlog: Path, modulo: Any, identificador: str) -> None:
             continue
         if not isinstance(documento_dia, dict):
             raise ErroGeracao("diário inválido no snapshot: " + identificador)
-        entradas = documento_dia.get("tarefas") if documento_dia.get("tarefas") is not None else []
-        if not isinstance(entradas, list) or any(
-            not isinstance(entrada, dict)
-            or not isinstance(entrada.get("id"), str)
-            or not entrada["id"].strip()
-            for entrada in entradas
-        ):
+        # A data declarada é a do nome do arquivo: diário retrodatado
+        # ou pós-datado mudaria a precedência temporal da consolidação.
+        data = documento_dia.get("data")
+        try:
+            data_valida = (
+                isinstance(data, str)
+                and data == diario.stem
+                and dt.date.fromisoformat(data).isoformat() == data
+            )
+        except ValueError:
+            data_valida = False
+        if not data_valida:
             raise ErroGeracao("diário malformado no snapshot: " + identificador)
+        entradas = documento_dia.get("tarefas") if documento_dia.get("tarefas") is not None else []
+        if not isinstance(entradas, list):
+            raise ErroGeracao("diário malformado no snapshot: " + identificador)
+        vistos: set[str] = set()
+        for entrada in entradas:
+            # Status ausente/inválido no diário sobrescreveria o mestre
+            # e a biblioteca canônica coagiria para "a fazer",
+            # mascarando tarefa concluída; duplicado no mesmo dia
+            # faria o último vencer em silêncio.
+            if (
+                not isinstance(entrada, dict)
+                or not isinstance(entrada.get("id"), str)
+                or not entrada["id"].strip()
+                or any(c.isspace() for c in entrada["id"])
+                or _tem_caractere_oculto(entrada["id"])
+                or not isinstance(entrada.get("status"), str)
+                or entrada["status"].strip().lower() not in STATUS_VALIDOS
+                or entrada["id"].casefold() in vistos
+            ):
+                raise ErroGeracao("diário malformado no snapshot: " + identificador)
+            vistos.add(entrada["id"].casefold())
 
 
 def agregar_repositorios(
@@ -610,6 +666,16 @@ def agregar_repositorios(
             if nome.casefold() in nomes_repos:
                 raise ErroGeracao("repositório duplicado no manifesto: " + nome)
             relativo = _validar_caminho_relativo(caminho_relativo)
+            # Link simbólico em qualquer componente é recusado mesmo
+            # dentro da raiz: caminho declarado leria outro snapshot e
+            # atribuiria as tarefas ao repositório errado.
+            acumulado = raiz
+            for parte in relativo.parts:
+                acumulado = acumulado / parte
+                if acumulado.is_symlink():
+                    raise ErroGeracao(
+                        "caminho local contém link simbólico: " + identificador
+                    )
             pasta = (raiz / relativo).resolve()
             try:
                 pasta.relative_to(raiz)
@@ -621,7 +687,7 @@ def agregar_repositorios(
             if pasta in caminhos or chave_caminho in caminhos_chaves:
                 raise ErroGeracao("caminho local de repositório duplicado")
             backlog_dir = pasta / "backlog"
-            if not backlog_dir.is_dir():
+            if backlog_dir.is_symlink() or not backlog_dir.is_dir():
                 raise ErroGeracao("backlog ausente no snapshot local: " + identificador)
             # Symlink em backlog/ ou nos YAML lidos não pode escapar do snapshot.
             backlog_resolvido = backlog_dir.resolve()
