@@ -3155,5 +3155,129 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+    def test_followup23_rejeita_esquema_e_entidade_restantes(self):
+        # Follow-up VTX-097, só com sintético: esquema de
+        # identidade, cofre, desenho, recrutamento, correio,
+        # projeto e CRM restante e entidade restante cirílica,
+        # matemática, de caixa, triângulo, circulada ou cópia
+        # são a mesma URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "keycloak:exemplo", "authentik:exemplo", "authelia:exemplo", "zitadel:exemplo",
+            "fusionauth:exemplo", "supertokens:exemplo", "stytch:exemplo", "workos:exemplo",
+            "frontegg:exemplo", "cognito:exemplo", "forgerock:exemplo", "pingone:exemplo",
+            "wso2:exemplo", "gluu:exemplo", "kanidm:exemplo", "logto:exemplo",
+            "descope:exemplo", "hanko:exemplo", "ory:exemplo", "roboform:exemplo",
+            "passbolt:exemplo", "vaultwarden:exemplo", "1password:exemplo", "sketch:exemplo",
+            "invision:exemplo", "zeplin:exemplo", "abstract:exemplo", "marvel:exemplo",
+            "axure:exemplo", "balsamiq:exemplo", "uizard:exemplo", "visily:exemplo",
+            "avature:exemplo", "phenom:exemplo", "eightfold:exemplo", "beamery:exemplo",
+            "loxo:exemplo", "manatal:exemplo", "hireez:exemplo", "seekout:exemplo",
+            "brevo:exemplo", "mailjet:exemplo", "elasticemail:exemplo", "smtp2go:exemplo",
+            "sendinblue:exemplo", "mailersend:exemplo", "mailtrap:exemplo", "sendpulse:exemplo",
+            "moosend:exemplo", "omnisend:exemplo", "getresponse:exemplo", "aweber:exemplo",
+            "campaignmonitor:exemplo", "emarsys:exemplo", "sailthru:exemplo", "proofhub:exemplo",
+            "paymo:exemplo", "azendoo:exemplo", "ntask:exemplo", "teamworkdesk:exemplo",
+            "freshsales:exemplo", "copper:exemplo", "insightly:exemplo", "nimble:exemplo",
+            "salesflare:exemplo", "https&Acy;exemplo", "https&acy;exemplo", "https&Bcy;exemplo",
+            "https&bcy;exemplo", "https&angst;exemplo", "https&approx;exemplo", "https&Assign;exemplo",
+            "https&Backslash;exemplo", "https&Barwed;exemplo", "https&because;exemplo", "https&between;exemplo",
+            "https&bigcap;exemplo", "https&bigcup;exemplo", "https&bigoplus;exemplo", "https&bigotimes;exemplo",
+            "https&blacktriangledown;exemplo", "https&blacktriangleleft;exemplo", "https&blacktriangleright;exemplo", "https&bot;exemplo",
+            "https&bowtie;exemplo", "https&boxDL;exemplo", "https&boxDR;exemplo", "https&boxUL;exemplo",
+            "https&boxUR;exemplo", "https&caret;exemplo", "https&caron;exemplo", "https&Cedilla;exemplo",
+            "https&circledR;exemplo", "https&circledS;exemplo", "https&copysr;exemplo", "https&coprod;exemplo",
+            "https&ContourIntegral;exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, nome sozinho,
+        # entidade espaçada ou de rótulo, versão, hora, ano,
+        # enumeração curta, placar, soma, atribuição,
+        # codificação espaçada, espaço codificado e pontuação
+        # de rótulo seguem legítimos.
+        for apelido in (
+            "Keycloak: Sul", "Sketch: Sul", "Brevo: Sul", "Proofhub: Sul",
+            "1Password: Sul", "Authentik: Sul", "Keycloak Sul", "Sketch Sul",
+            "Nota &Acy; Sul", "Feed&Acy;Sul", "Nota &bigcap; Sul", "Feed&bigcap;Sul",
+            "Nota &boxDL; Sul", "Feed&boxDL;Sul", "Versão 10 ., 0 ., 0 ., 1", "Versão 10.0.1.",
+            "Hora 12:30:45", "Hora 12 : 30 : 45", "Localhost - - 2026", "Localhost 2026",
+            "Localhost: 2026", "Localhost 12", "Fases 1 2 3 4", "Fase aa ., bb ., cc",
+            "Placar 10-1", "Soma 127 + 1", "Data=2026", "Projeto %40 Sul",
+            "Nota &alpha; Sul", "Cursor&ensp;Sul", "Feed&alpha;Sul", "Feed!Sul",
+            "Arquivo/Sul", "Git+SSH Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
+    def test_followup24_rejeita_esquema_e_entidade_restantes(self):
+        # Revisão VTX-097, só com sintético: esquema de
+        # identidade, recrutamento/HR e correio/CRM restante e
+        # entidade restante cirílica, matemática, diacrítica ou
+        # de seta são a mesma URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "kinde:exemplo", "magic:exemplo", "privy:exemplo", "dynamic:exemplo",
+            "lucia:exemplo", "betterauth:exemplo", "nextauth:exemplo", "authjs:exemplo",
+            "scalekit:exemplo", "propelauth:exemplo", "oyster:exemplo", "papaya:exemplo",
+            "safeguardglobal:exemplo", "multiplier:exemplo", "innovay:exemplo", "hireology:exemplo",
+            "pinpointhq:exemplo", "breezyhr:exemplo", "applicantpro:exemplo", "clearcompany:exemplo",
+            "hiringthing:exemplo", "mightyrecruiter:exemplo", "recruiterbox:exemplo", "hiretual:exemplo",
+            "hireflow:exemplo", "fetcher:exemplo", "sugarcrm:exemplo", "vtiger:exemplo",
+            "bitrix24:exemplo", "streak:exemplo", "nutshell:exemplo", "capsule:exemplo",
+            "lessannoyingcrm:exemplo", "constantcontact:exemplo", "icontact:exemplo", "verticalresponse:exemplo",
+            "benchmarkemail:exemplo", "mailerlite:exemplo", "sendfox:exemplo", "flodesk:exemplo",
+            "convertflow:exemplo", "optinmonster:exemplo", "leadpages:exemplo", "unbounce:exemplo",
+            "instapage:exemplo", "clickfunnels:exemplo", "https&Dashv;exemplo", "https&dashv;exemplo",
+            "https&dbkarow;exemplo", "https&dblac;exemplo", "https&Dcy;exemplo", "https&dcy;exemplo",
+            "https&DD;exemplo", "https&dd;exemplo", "https&ddagger;exemplo", "https&ddarr;exemplo",
+            "https&DDotrahd;exemplo", "https&ddotseq;exemplo", "https&Del;exemplo", "https&demptyv;exemplo",
+            "https&dfisht;exemplo", "https&dHar;exemplo", "https&dharl;exemplo", "https&dharr;exemplo",
+            "https&DiacriticalAcute;exemplo", "https&DiacriticalDot;exemplo", "https&DiacriticalDoubleAcute;exemplo", "https&DiacriticalGrave;exemplo",
+            "https&DiacriticalTilde;exemplo", "https&diam;exemplo", "https&DifferentialD;exemplo", "https&digamma;exemplo",
+            "https&disin;exemplo", "https&div;exemplo", "https&divideontimes;exemplo", "https&divonx;exemplo",
+            "https&DJcy;exemplo", "https&djcy;exemplo", "https&dlcorn;exemplo", "https&dlcrop;exemplo",
+            "https&DotDot;exemplo", "https&doteq;exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, nome sozinho,
+        # entidade espaçada ou de rótulo, versão, hora, ano,
+        # enumeração curta, placar, soma, atribuição,
+        # codificação espaçada, espaço codificado e pontuação
+        # de rótulo seguem legítimos.
+        for apelido in (
+            "Kinde: Sul", "Magic: Sul", "Privy: Sul", "Dynamic: Sul",
+            "Oyster: Sul", "Papaya: Sul", "Sugarcrm: Sul", "Capsule: Sul",
+            "Kinde Sul", "Magic Sul", "Nota &Dcy; Sul", "Feed&Dcy;Sul",
+            "Nota &Dashv; Sul", "Feed&Dashv;Sul", "Nota &DiacriticalAcute; Sul", "Feed&DiacriticalAcute;Sul",
+            "Versão 10 ., 0 ., 0 ., 1", "Versão 10.0.1.", "Hora 12:30:45", "Hora 12 : 30 : 45",
+            "Localhost - - 2026", "Localhost 2026", "Localhost: 2026", "Localhost 12",
+            "Fases 1 2 3 4", "Fase aa ., bb ., cc", "Placar 10-1", "Soma 127 + 1",
+            "Data=2026", "Projeto %40 Sul", "Nota &alpha; Sul", "Cursor&ensp;Sul",
+            "Feed&alpha;Sul", "Feed!Sul", "Arquivo/Sul", "Git+SSH Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 if __name__ == "__main__":
     unittest.main()
