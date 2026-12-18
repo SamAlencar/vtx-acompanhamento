@@ -920,6 +920,45 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "fiber", "ont", "onu", "firestick",
     "shield", "homepod", "googlehome", "appletvplus",
     "starplus", "telecine",
+    # Gestão/RH, pagamento, comércio, produto/dados,
+    # observabilidade, IA, conteúdo e correio restantes também
+    # só recusam na forma de esquema ("netsuite:exemplo",
+    # "square:exemplo", "shopify:exemplo", "sentry:exemplo",
+    # "openai:exemplo", "gmail:exemplo"); rótulo com espaço
+    # ("Square: Sul", "Front: Sul", "Mode: Sul", "Heap: Sul")
+    # e nome sozinho seguem legítimos.
+    "netsuite", "bamboohr", "greenhouse", "lever",
+    "ashby", "rippling", "gusto", "deel",
+    "plaid", "mercury", "ramp", "brex",
+    "n26", "bunq", "starling", "qonto",
+    "sumup", "square", "lightspeed", "toast",
+    "clover", "shopify", "woocommerce", "magento",
+    "bigcommerce", "wix", "squarespace", "webflow",
+    "framer", "bubble", "glide", "softr",
+    "productboard", "amplitude", "mixpanel", "heap",
+    "fullstory", "hotjar", "logrocket", "sentry",
+    "datadog", "newrelic", "splunk", "pagerduty",
+    "opsgenie", "launchdarkly", "optimizely", "segment",
+    "rudderstack", "hightouch", "census", "mode",
+    "sigma", "preset", "lightdash", "redash",
+    "snowplow", "posthog", "pendo", "appcues",
+    "affinity", "clay", "apollo", "outreach",
+    "salesloft", "gong", "chorus", "fireflies",
+    "otter", "fathom", "grain", "loom",
+    "vidyard", "wistia", "mux", "cloudinary",
+    "imgix", "uploadcare", "filestack", "apify",
+    "modal", "replicate", "huggingface", "openai",
+    "anthropic", "cohere", "mistral", "groq",
+    "pinecone", "weaviate", "qdrant", "chroma",
+    "milvus", "langchain", "wandb", "mlflow",
+    "prefect", "dagster", "temporal", "inngest",
+    "hasura", "directus", "strapi", "sanity",
+    "contentful", "storyblok", "prismic", "payload",
+    "keystone", "workable", "smartrecruiters", "icims",
+    "taleo", "successfactors", "oraclecloud", "dynamics",
+    "powerapps", "sharepoint", "outlook", "gmail",
+    "yahoo", "icloudmail", "proton", "tuta",
+    "freshworks", "front",
 )
 
 
@@ -1142,6 +1181,23 @@ _RE_MAC = re.compile(
     r"[0-9a-f]{2}(?![\w:-])"
     r"|(?<![\w:-])(?:[0-9a-f]{4}(?:--|__|\+\+|_ | - | : |[-_ ]|  )){2}"
     r"[0-9a-f]{4}(?![\w:-])"
+    # Mesmo endereço com outra pontuação espaçada, mista ou
+    # repetida ("aa , bb , cc , dd , ee , ff",
+    # "aa | bb | cc | dd | ee | ff",
+    # "aa . . bb . . cc . . dd . . ee . . ff",
+    # "aa - . bb - . cc - . dd - . ee - . ff",
+    # "aabb , ccdd , eeff", "aabb . . ccdd . . eeff");
+    # enumeração curta ("Fase aa , bb , cc",
+    # "Fase aabb , ccdd") e hora ("Hora 12 , 30 , 45")
+    # seguem legítimas.
+    r"|(?<![\w:-])(?:[0-9a-f]{2} [.,;|/\\*~!=<>?#$%^&()\[\]{}'\"`+:-] ){5,7}"
+    r"[0-9a-f]{2}(?![\w:-])"
+    r"|(?<![\w:-])(?:[0-9a-f]{2}(?: [.,;|/\\*~!=<>?#$%^&()\[\]{}'\"`+:-]){2,} ){5,7}"
+    r"[0-9a-f]{2}(?![\w:-])"
+    r"|(?<![\w:-])(?:[0-9a-f]{4} [.,;|/\\*~!=<>?#$%^&()\[\]{}'\"`+:-] ){2}"
+    r"[0-9a-f]{4}(?![\w:-])"
+    r"|(?<![\w:-])(?:[0-9a-f]{4}(?: [.,;|/\\*~!=<>?#$%^&()\[\]{}'\"`+:-]){2,} ){2}"
+    r"[0-9a-f]{4}(?![\w:-])"
 )
 # IPv4 restante do mesmo mecanismo: octeto hexadecimal ou
 # binário ("0x7f.0.0.1", "127.0x0.0.1", "0x7f.1",
@@ -1250,10 +1306,24 @@ _RE_IPV4_RESTANTE = re.compile(
     # ("Fases 1 -. 2 -. 3 -. 4"), placar ("Placar 10-.1") e
     # soma de duas partes ("Soma 127 -. 1") seguem legítimos.
     r"|(?<!vers\u00e3o )(?<!versao )(?<!version )(?<!v )"
-    r"(?:(?:10|127)(?:\s+(?:[-.]\s*){2,}\d{1,3}){3}"
-    r"|(?:192\s+(?:[-.]\s*){2,}168|169\s+(?:[-.]\s*){2,}254"
-    r"|172\s+(?:[-.]\s*){2,}(?:1[6-9]|2\d|3[01]))"
-    r"(?:\s+(?:[-.]\s*){2,}\d{1,3}){2})"
+    r"(?:(?:10|127)(?:\s+(?:[-.,;|_+/\\\\*~!=<>?#$%^&()\[\]{}'\"`:]\s*){2,}\d{1,3}){3}"
+    r"|(?:192\s+(?:[-.,;|_+/\\\\*~!=<>?#$%^&()\[\]{}'\"`:]\s*){2,}168"
+    r"|169\s+(?:[-.,;|_+/\\\\*~!=<>?#$%^&()\[\]{}'\"`:]\s*){2,}254"
+    r"|172\s+(?:[-.,;|_+/\\\\*~!=<>?#$%^&()\[\]{}'\"`:]\s*){2,}"
+    r"(?:1[6-9]|2\d|3[01]))"
+    r"(?:\s+(?:[-.,;|_+/\\\\*~!=<>?#$%^&()\[\]{}'\"`:]\s*){2,}\d{1,3}){2})"
+    # Ponto misto colado ("127-.0-.0-.1", "127.-0.-0.-1",
+    # "127;.0;.0;.1", "192-.168-.1-.1") é o mesmo separador;
+    # versão anunciada ("Versão 10-.0-.0-.1"), placar
+    # ("Placar 10-.1") e soma de duas partes ("Soma 127-.1")
+    # seguem legítimos.
+    r"|(?<!vers\u00e3o )(?<!versao )(?<!version )(?<!v )"
+    r"(?:(?:10|127)(?:[-.;,|_+/\\\\*~!=<>?#$%^&()\[\]{}'\"`:]{2,}\d{1,3}){3}"
+    r"|(?:192[-.;,|_+/\\\\*~!=<>?#$%^&()\[\]{}'\"`:]{2,}168"
+    r"|169[-.;,|_+/\\\\*~!=<>?#$%^&()\[\]{}'\"`:]{2,}254"
+    r"|172[-.;,|_+/\\\\*~!=<>?#$%^&()\[\]{}'\"`:]{2,}"
+    r"(?:1[6-9]|2\d|3[01]))"
+    r"(?:[-.;,|_+/\\\\*~!=<>?#$%^&()\[\]{}'\"`:]{2,}\d{1,3}){2})"
     r"|(?<!vers\u00e3o )(?<!versao )(?<!version )(?<!v )"
     r"(?:(?:10|127)(?: +\d{1,3}){3}"
     r"|(?:192 +168|169 +254|172 +(?:1[6-9]|2\d|3[01]))"
@@ -1421,6 +1491,26 @@ _ENTIDADES_SEPARADOR = {
     "agrave": "·", "eacute": "·", "ccedil": "·", "atilde": "·",
     "ouml": "·", "szlig": "·", "aelig": "·", "oslash": "·",
     "aring": "·", "eth": "·", "thorn": "·", "yuml": "·",
+    # Entidade restante de aspas, ligadura ou letra latina
+    # acentuada ("https&lsquo;exemplo", "https&OElig;exemplo",
+    # "https&aacute;exemplo") decodifica como separador na
+    # cópia de detecção; espaçada dos dois lados
+    # ("Nota &lsquo; Sul", "Nota &aacute; Sul") e pontuação
+    # de rótulo colada em palavra comum ("Feed&lsquo;Sul",
+    # "Feed&aacute;Sul") seguem legítimas.
+    "lsquo": "·", "rsquo": "·", "sbquo": "·", "ldquo": "·",
+    "rdquo": "·", "bdquo": "·", "OElig": "·", "oelig": "·",
+    "Scaron": "·", "scaron": "·", "fnof": "·", "Aacute": "·",
+    "aacute": "·", "Acirc": "·", "acirc": "·", "Auml": "·",
+    "auml": "·", "Egrave": "·", "egrave": "·", "Ecirc": "·",
+    "ecirc": "·", "Euml": "·", "euml": "·", "Igrave": "·",
+    "igrave": "·", "Iacute": "·", "iacute": "·", "Icirc": "·",
+    "icirc": "·", "Iuml": "·", "iuml": "·", "Ntilde": "·",
+    "ntilde": "·", "Ograve": "·", "ograve": "·", "Oacute": "·",
+    "oacute": "·", "Ocirc": "·", "ocirc": "·", "Otilde": "·",
+    "otilde": "·", "Ugrave": "·", "ugrave": "·", "Uacute": "·",
+    "uacute": "·", "Ucirc": "·", "ucirc": "·", "Uuml": "·",
+    "uuml": "·", "Yacute": "·", "yacute": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.

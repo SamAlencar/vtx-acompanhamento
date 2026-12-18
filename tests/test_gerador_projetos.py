@@ -2746,5 +2746,114 @@ tarefas:
         self._agregar()
 
 
+    def test_followup18_rejeita_esquema_entidade_e_host_misto(self):
+        # Correção do revisor independente, só com sintético:
+        # esquema de gestão/RH, pagamento, comércio,
+        # produto/dados, observabilidade, IA, conteúdo e
+        # correio restante, entidade de aspas, ligadura ou
+        # letra latina acentuada restante, IPv4 privado/
+        # loopback com ponto misto espaçado ou colado e MAC
+        # com outra pontuação espaçada, mista ou repetida são
+        # a mesma URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "netsuite:exemplo", "bamboohr:exemplo", "greenhouse:exemplo", "lever:exemplo",
+            "ashby:exemplo", "rippling:exemplo", "gusto:exemplo", "deel:exemplo", "plaid:exemplo",
+            "mercury:exemplo", "ramp:exemplo", "brex:exemplo", "n26:exemplo", "bunq:exemplo",
+            "starling:exemplo", "qonto:exemplo", "sumup:exemplo", "square:exemplo",
+            "lightspeed:exemplo", "toast:exemplo", "clover:exemplo", "shopify:exemplo",
+            "woocommerce:exemplo", "magento:exemplo", "bigcommerce:exemplo", "wix:exemplo",
+            "squarespace:exemplo", "webflow:exemplo", "framer:exemplo", "bubble:exemplo",
+            "glide:exemplo", "softr:exemplo", "productboard:exemplo", "amplitude:exemplo",
+            "mixpanel:exemplo", "heap:exemplo", "fullstory:exemplo", "hotjar:exemplo",
+            "logrocket:exemplo", "sentry:exemplo", "datadog:exemplo", "newrelic:exemplo",
+            "splunk:exemplo", "pagerduty:exemplo", "opsgenie:exemplo", "launchdarkly:exemplo",
+            "optimizely:exemplo", "segment:exemplo", "rudderstack:exemplo", "hightouch:exemplo",
+            "census:exemplo", "mode:exemplo", "sigma:exemplo", "preset:exemplo",
+            "lightdash:exemplo", "redash:exemplo", "snowplow:exemplo", "posthog:exemplo",
+            "pendo:exemplo", "appcues:exemplo", "affinity:exemplo", "clay:exemplo",
+            "apollo:exemplo", "outreach:exemplo", "salesloft:exemplo", "gong:exemplo",
+            "chorus:exemplo", "fireflies:exemplo", "otter:exemplo", "fathom:exemplo",
+            "grain:exemplo", "loom:exemplo", "vidyard:exemplo", "wistia:exemplo", "mux:exemplo",
+            "cloudinary:exemplo", "imgix:exemplo", "uploadcare:exemplo", "filestack:exemplo",
+            "apify:exemplo", "modal:exemplo", "replicate:exemplo", "huggingface:exemplo",
+            "openai:exemplo", "anthropic:exemplo", "cohere:exemplo", "mistral:exemplo",
+            "groq:exemplo", "pinecone:exemplo", "weaviate:exemplo", "qdrant:exemplo",
+            "chroma:exemplo", "milvus:exemplo", "langchain:exemplo", "wandb:exemplo",
+            "mlflow:exemplo", "prefect:exemplo", "dagster:exemplo", "temporal:exemplo",
+            "inngest:exemplo", "hasura:exemplo", "directus:exemplo", "strapi:exemplo",
+            "sanity:exemplo", "contentful:exemplo", "storyblok:exemplo", "prismic:exemplo",
+            "payload:exemplo", "keystone:exemplo", "workable:exemplo", "smartrecruiters:exemplo",
+            "icims:exemplo", "taleo:exemplo", "successfactors:exemplo", "oraclecloud:exemplo",
+            "dynamics:exemplo", "powerapps:exemplo", "sharepoint:exemplo", "outlook:exemplo",
+            "gmail:exemplo", "yahoo:exemplo", "icloudmail:exemplo", "proton:exemplo",
+            "tuta:exemplo", "freshworks:exemplo", "front:exemplo", "https&lsquo;exemplo",
+            "https&rsquo;exemplo", "https&sbquo;exemplo", "https&ldquo;exemplo",
+            "https&rdquo;exemplo", "https&bdquo;exemplo", "https&OElig;exemplo",
+            "https&oelig;exemplo", "https&Scaron;exemplo", "https&scaron;exemplo",
+            "https&fnof;exemplo", "https&Aacute;exemplo", "https&Acirc;exemplo",
+            "https&Auml;exemplo", "https&Egrave;exemplo", "https&Ecirc;exemplo",
+            "https&Euml;exemplo", "https&Igrave;exemplo", "https&Iacute;exemplo",
+            "https&Icirc;exemplo", "https&Iuml;exemplo", "https&Ntilde;exemplo",
+            "https&Ograve;exemplo", "https&Oacute;exemplo", "https&Ocirc;exemplo",
+            "https&Otilde;exemplo", "https&Ugrave;exemplo", "https&Uacute;exemplo",
+            "https&Ucirc;exemplo", "https&Uuml;exemplo", "https&Yacute;exemplo",
+            "https&aacute;exemplo", "https&acirc;exemplo", "https&auml;exemplo",
+            "https&ecirc;exemplo", "https&euml;exemplo", "https&igrave;exemplo",
+            "https&iacute;exemplo", "https&icirc;exemplo", "https&iuml;exemplo",
+            "https&ntilde;exemplo", "https&ograve;exemplo", "https&oacute;exemplo",
+            "https&ocirc;exemplo", "https&otilde;exemplo", "https&ugrave;exemplo",
+            "https&uacute;exemplo", "https&ucirc;exemplo", "https&uuml;exemplo",
+            "https&yacute;exemplo", "127 ,. 0 ,. 0 ,. 1", "127 ., 0 ., 0 ., 1",
+            "127 ;. 0 ;. 0 ;. 1", "127 :. 0 :. 0 :. 1", "127 _. 0 _. 0 _. 1", "127 /. 0 /. 0 /. 1",
+            "127 |. 0 |. 0 |. 1", "127 +. 0 +. 0 +. 1", "127 =. 0 =. 0 =. 1", "127 ~. 0 ~. 0 ~. 1",
+            "127 *. 0 *. 0 *. 1", "127 !. 0 !. 0 !. 1", "127 $. 0 $. 0 $. 1", "127 %. 0 %. 0 %. 1",
+            "127 ^. 0 ^. 0 ^. 1", "127 &. 0 &. 0 &. 1", "192 ,. 168 ,. 1 ,. 1", "127-.0-.0-.1",
+            "127.-0.-0.-1", "127;.0;.0;.1", "192-.168-.1-.1", "172-.16-.0-.1", "169-.254-.1-.1",
+            "aa , bb , cc , dd , ee , ff", "aa ; bb ; cc ; dd ; ee ; ff",
+            "aa | bb | cc | dd | ee | ff", "aa / bb / cc / dd / ee / ff",
+            "aa ~ bb ~ cc ~ dd ~ ee ~ ff", "aa * bb * cc * dd * ee * ff",
+            "aa + bb + cc + dd + ee + ff", "aa = bb = cc = dd = ee = ff",
+            "aa . . bb . . cc . . dd . . ee . . ff", "aa - . bb - . cc - . dd - . ee - . ff",
+            "aa , , bb , , cc , , dd , , ee , , ff", "aabb , ccdd , eeff",
+            "aabb . . ccdd . . eeff",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, nome sozinho,
+        # entidade espaçada ou de rótulo, versão inclusive com
+        # ponto misto e ponto final, hora inclusive espaçada,
+        # ano espaçado, enumeração curta, placar, soma de duas
+        # partes, atribuição, codificação espaçada dos dois
+        # lados, espaço codificado virando rótulo com espaço e
+        # pontuação de rótulo seguem legítimos.
+        for apelido in (
+            "Square: Sul", "Front: Sul", "Mode: Sul", "Heap: Sul", "Clay: Sul", "Lever: Sul",
+            "Toast: Sul", "Bubble: Sul", "Sigma: Sul", "Census: Sul", "Segment: Sul",
+            "Temporal: Sul", "Sanity: Sul", "Payload: Sul", "Outlook: Sul", "Gmail: Sul",
+            "Shopify Sul", "Sentry Sul", "Nota &lsquo; Sul", "Feed&lsquo;Sul", "Nota &aacute; Sul",
+            "Feed&aacute;Sul", "Nota &OElig; Sul", "Feed&OElig;Sul", "Versão 10 ,. 0 ,. 0 ,. 1",
+            "Versão 10-.0-.0-.1", "Versão 10 -. 0 -. 0 -. 1", "Versão 10.0.1.",
+            "Fases 1 ,. 2 ,. 3 ,. 4", "Placar 10-.1", "Placar 10-1", "Soma 127-.1", "Soma 127 + 1",
+            "Hora 12 :. 30 :. 45", "Hora 12:30:45", "Hora 12 : 30 : 45", "Hora 12 , 30 , 45",
+            "Fase aa , bb , cc", "Fase aabb , ccdd", "Fase aa bb-cc", "Localhost - - 2026",
+            "Localhost . . 2026", "Localhost 2026", "Localhost: 2026", "Localhost 12",
+            "Fases 1 2 3 4", "Data=2026", "Projeto %40 Sul", "Nota &alpha; Sul", "Cursor&ensp;Sul",
+            "Feed&alpha;Sul", "Feed!Sul", "Arquivo/Sul", "Git+SSH Sul", "Enumeração 127, 0, 0, 1",
+            "127 1", "10 0 1", "192 168 1", "Wise: Sul", "Echo: Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
 if __name__ == "__main__":
     unittest.main()
