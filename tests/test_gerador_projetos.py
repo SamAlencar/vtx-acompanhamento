@@ -1663,5 +1663,112 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+
+    def test_followup8_rejeita_esquemas_acesso_remoto_vcs_e_proxy(self):
+        # Variantes restantes do mesmo mecanismo, só com apelidos
+        # sintéticos: protocolos de acesso remoto, proxy e VCS podem
+        # aparecer como URI sem barra; rótulos comuns com espaço após
+        # dois-pontos ou sem dois-pontos continuam legítimos.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "vnc:exemplo", "rdp:exemplo", "telnet:exemplo",
+            "rlogin:exemplo", "rsh:exemplo", "socks:exemplo",
+            "socks4:exemplo", "socks5:exemplo", "svn:exemplo",
+            "svn+ssh:exemplo", "hg:exemplo", "hg+ssh:exemplo",
+            "cvs:exemplo", "rsync:exemplo", "bzr:exemplo",
+            "fossil:exemplo", "perforce:exemplo", "p4:exemplo",
+            "git+ssh:exemplo", "git+https:exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for apelido in (
+            "VNC: Sala", "RDP: Sala", "Telnet: Sala",
+            "SVN: Projeto", "HG: Projeto", "CVS: Projeto",
+            "RSync: pasta", "Proxy: Sala", "Git+SSH Sul",
+            "Perforce Sul", "P4: Sala", "Fossil: Projeto",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+    def test_followup8_rejeita_separador_codificado_e_host_restante(self):
+        # Variantes restantes do mesmo mecanismo sondadas só com
+        # sintético sobre a main pós-PR #35: separador codificado
+        # colado no valor (percentual, inclusive duplo, e entidade
+        # HTML nomeada), "www" com dígito, domínio com hífen na
+        # borda do segmento, rótulo punycode, IPv4 com octeto
+        # hexadecimal/octal curto/ponto espaçado/ponto-e-vírgula ou
+        # pipe, IPv6 comprimido só de letras ou completo de oito
+        # grupos e "localhost" com pontuação de host colada ou no
+        # fim são a mesma URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "contato%40exemplo", "file%3adocumento", "data%3atexto",
+            "feed%3aexemplo", "geo%3a-23,-46", "tv%3acanal",
+            "zoom%3aexemplo", "tg%3acontato", "exemplo%2ecom",
+            "exemplo%2ecom%2ebr", "contato%2540exemplo",
+            "exemplo%252ecom", "https&colon;exemplo",
+            "mailto&colon;contato", "file&colon;documento",
+            "file&semi;documento", "contato&commat;exemplo",
+            "exemplo&period;com", "contato&amp;commat;exemplo",
+            "www2 exemplo", "www3 exemplo", "www1 exemplo",
+            "exemplo-.com", "-exemplo-.com", "Aurora-.Sul",
+            "xn--exemplo", "xn--bcher-kva", "Projeto xn--exemplo",
+            "0x7f.0.0.1", "127.0x0.0.1", "0x7f.1", "0177.1",
+            "127;0;0;1", "10|0|0|1", "192;168;0;1",
+            "8 . 8 . 8 . 8", "127 . 0 . 0 . 1",
+            "dead::beef", "abcd::ef", "::ffff", "ffff::",
+            "[::]", "[a::b]", "1:2:3:4:5:6:7:8",
+            "localhost.", "localhost:", "localhost/",
+            "localhost?", "localhost#", "localhost,8080",
+            "localhost_8080", "meu-localhost:8080",
+            "ip6-localhost", "ip6-loopback", "broadcasthost",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço depois dos
+        # dois-pontos, palavra comum ou nome de aplicativo
+        # sozinho, versão (inclusive espaçada), hora, enumeração,
+        # codificação espaçada, percentual comum, e-comercial de
+        # rótulo e "www2"/"xn--" sozinhos ou no fim seguem
+        # legítimos.
+        for apelido in (
+            "Nota: Sul", "Data: 2026", "Feed: Sul", "Zoom: Sul",
+            "Discord: Canal", "Call: Sul", "Aurora:Sul",
+            "Vers\u00e3o 1.2.3", "Vers\u00e3o 1.2.3.4",
+            "Vers\u00e3o 8 . 8 . 8 . 8", "Hora 12:30:45",
+            "10:20:30:40", "1\u00aa Fase", "2\u00ba Lugar",
+            "Projeto WWW", "Projeto WWW2", "www2", "Feed Sul",
+            "Git Sul", "SSH Sul", "Localhost Sul",
+            "Localhost: Sul", "Projeto Localhost",
+            "Localhost 2026", "Aurora \u00b7 Sul", "Aurora::Sul",
+            "Fase A::B", "Jean-Luc Picard", "O'Brien",
+            "Aurora&Sul&Norte", "R&D Sul", "AT&T",
+            "Desconto 50%", "Taxa 10% Sul", "Projeto %40 Sul",
+            "Nota &colon; Sul", "Fases 1;2;3;4", "xn--",
+            "Dead Beef", "Cafe Sul", "M A I L T O Sul",
+            "S S H Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
 if __name__ == "__main__":
     unittest.main()

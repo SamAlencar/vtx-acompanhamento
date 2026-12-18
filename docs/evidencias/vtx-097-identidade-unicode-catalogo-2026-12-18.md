@@ -574,3 +574,99 @@ VTX-094, semana de uso real e decisão continuar/pivotar antes de
 cliente/repositório real. Sem A2 executada, custo, publicação,
 segredo, dado real ou pessoal, ou mudança administrativa nem de
 configuração Cloudflare; só sintético.
+
+
+## Follow-up do produtor — esquemas de acesso remoto, VCS e proxy (2026-12-18)
+
+A leitura da implementação atualizada após o PR #35 identificou um
+grupo delimitado de esquemas URI ainda ausentes na lista explícita:
+protocolos de acesso remoto (vnc:, rdp:, telnet:, rlogin:, rsh:),
+proxy (socks:, socks4:, socks5:) e controle de versão/transferência
+(svn:, svn+ssh:, hg:, hg+ssh:, cvs:, rsync:, bzr:, fossil:,
+perforce:, p4:, git+ssh:, git+https:). A alteração estende a allowlist
+negativa de esquemas do mesmo validador; não introduz mecanismo,
+dependência, serviço ou dado novo.
+
+Foi acrescentada a regressão sintética
+test_followup8_rejeita_esquemas_acesso_remoto_vcs_e_proxy: 20
+formas de esquema com valor colado devem ser recusadas e 12 rótulos
+com espaço após dois-pontos ou sem dois-pontos devem continuar aceitos.
+Os casos estão no manifesto temporário já usado pela suíte e não
+contêm nomes, URLs ou conteúdo de clientes.
+
+Reuso: mesmo gerador, fixture sintética demo-org/*, biblioteca
+canônica backlog_lib, unittest e workflow existente; nenhuma skill,
+knowledge, script ou template adicional foi necessário. A frequência
+de acesso permanece no registro canônico do vtx-core
+(registro/frequencia-acesso/2026-12.jsonl); este repositório não
+mantém registro próprio e nenhum evento foi fabricado. Sem clone:
+nenhum teste local foi executado nesta rodada; CI do PR é necessário
+para validar a suíte integral na HEAD exata. A declaração de teste
+não é apresentada como resultado executado.
+
+VTX-097 permanece parcial nomeada, não concluída. Pendência inalterada,
+dono Samuel: VTX-094, semana de uso real e decisão continuar/pivotar
+antes de qualquer cliente ou repositório real. Sem A2, custo,
+publicação, segredo, dado real/pessoal, mudança administrativa ou
+alteração de configuração Cloudflare; somente dados sintéticos.
+
+## Correção do revisor corretor independente (2026-12-18)
+
+O CI `preview-and-generator-tests` da HEAD do produtor ficou
+vermelho por sobrebloqueio: os esquemas novos tinham entrado na
+lista inequívoca, cuja regra recusa também rótulo com espaço
+depois dos dois-pontos, e 9 dos 12 rótulos legítimos da própria
+regressão (`VNC: Sala`, `RDP: Sala`, `SVN: Projeto`, `P4: Sala`
+e afins) eram recusados. A correção move os esquemas de acesso
+remoto, VCS e proxy para a lista de palavra comum do mesmo
+gerador: só a forma de esquema, dois-pontos (ou ponto-e-vírgula
+ou pipe) colado no valor, é recusada (`vnc:exemplo`,
+`svn+ssh:exemplo`, `socks5:exemplo`); rótulo com espaço e nome
+sozinho (`Perforce Sul`, `Git+SSH Sul`) seguem legítimos, sem
+afrouxar nenhum esquema anterior.
+
+Na mesma correção, a sondagem limitada de variantes restantes
+do mesmo mecanismo, só com sintético, reproduziu escapes da
+HEAD do produtor e fechou no mesmo gerador: separador
+codificado colado no valor — percentual (`contato%40exemplo`,
+`file%3adocumento`, `exemplo%2ecom`), inclusive codificado
+duas vezes (`contato%2540exemplo`), e entidade HTML nomeada
+(`https&colon;exemplo`, `contato&commat;exemplo`,
+`exemplo&period;com`) — decodificado só na cópia de detecção e
+só quando colado em caractere não-espaço, `www` com dígito
+seguido de valor (`www2 exemplo`), domínio com hífen na borda
+do segmento (`exemplo-.com`, `Aurora-.Sul`), rótulo punycode
+(`xn--exemplo`), IPv4 com octeto hexadecimal (`0x7f.0.0.1`,
+`0x7f.1`), loopback octal curto (`0177.1`), ponto espaçado
+(`8 . 8 . 8 . 8`) e privado/loopback com ponto-e-vírgula ou
+pipe (`127;0;0;1`, `10|0|0|1`), IPv6 comprimido só de letras
+hexadecimais com grupo de três ou mais (`dead::beef`,
+`::ffff`), entre colchetes (`[::]`, `[a::b]`) e completo de
+oito grupos só de dígitos (`1:2:3:4:5:6:7:8`), e `localhost`
+com pontuação de host colada ou no fim (`localhost.`,
+`localhost:`, `localhost,8080`, `localhost_8080`) e nome de
+host local conhecido (`ip6-localhost`, `ip6-loopback`,
+`broadcasthost`), sem sobrebloquear rótulo com espaço depois
+dos dois-pontos, palavra comum ou nome de aplicativo sozinho,
+versão inclusive espaçada, hora, enumeração, codificação
+espaçada (`Projeto %40 Sul`, `Nota &colon; Sul`), percentual
+comum (`Desconto 50%`), e-comercial de rótulo (`R&D Sul`) nem
+`www2`/`xn--` sozinhos ou no fim (regressão sintética nova
+`test_followup8_rejeita_separador_codificado_e_host_restante`,
+55 recusadas e 42 legítimas, regra espelhada em
+`gerador/README.md`; testes locais declarados no veredito,
+ruff indisponível local, CI é o gate integral na HEAD final
+exata). Reuso: mesmo gerador, fixture sintética `demo-org/*`,
+biblioteca canônica `backlog_lib`, testes `unittest` e
+workflows existentes; nenhum serviço, dependência ou dado
+novo. Frequência de acesso: o registro canônico é o do
+`vtx-core` (`registro/frequencia-acesso/2026-12.jsonl`, no PR
+de reconciliação VTX-097); este repositório não mantém arquivo
+de frequência próprio, e nenhum registro foi fabricado aqui.
+VTX-097 segue parcial nomeada, não concluída, com
+`em andamento` preservado na reconciliação do core. Pendência
+nomeada inalterada, dono Samuel: VTX-094, semana de uso real
+e decisão continuar/pivotar antes de cliente/repositório
+real. Sem A2 executada, custo, publicação, segredo, dado real
+ou pessoal, ou mudança administrativa nem de configuração
+Cloudflare; só sintético.
