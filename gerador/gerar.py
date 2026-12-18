@@ -1119,6 +1119,14 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "paychex", "paylocity", "ceridian", "dayforce",
     "dynamics365", "dolibarr", "tryton", "acumatica",
     "epicor",
+    # CMS headless e agendamento/produtividade restantes também
+    # só recusam na forma de esquema ("hygraph:exemplo",
+    # "datocms:exemplo", "cal:exemplo", "motion:exemplo");
+    # rótulo com espaço ("Hygraph: Sul", "Cal: Sul",
+    # "Motion: Sul") e nome sozinho seguem legítimos.
+    "hygraph", "datocms", "buttercms", "cal",
+    "acuityscheduling", "chilipiper", "reclaim", "motion",
+    "sunsama", "akiflow",
 )
 
 
@@ -1848,6 +1856,20 @@ _ENTIDADES_SEPARADOR = {
     "Fcy": "·", "FilledSmallSquare": "·", "FilledVerySmallSquare": "·", "Fouriertrf": "·",
     "fallingdotseq": "·", "fcy": "·", "fflig": "·", "fltns": "·",
     "fork": "·", "forkv": "·", "fpartint": "·", "frown": "·",
+    # Entidade restante cirílica, grega, matemática ou de
+    # relação ("https&Gcy;exemplo", "https&gEl;exemplo",
+    # "https&gtrsim;exemplo", "https&harrw;exemplo") decodifica
+    # como separador na cópia de detecção; espaçada dos dois
+    # lados ("Nota &Gcy; Sul") e pontuação de rótulo colada em
+    # palavra comum ("Feed&Gcy;Sul") seguem legítimas.
+    "Gcy": "·", "gcy": "·", "gEl": "·", "gel": "·",
+    "ges": "·", "gtcc": "·", "gtcir": "·", "gtdot": "·",
+    "gtquest": "·", "gtrarr": "·", "gtrdot": "·", "gtreqless": "·",
+    "gtrless": "·", "gtrsim": "·", "gvnE": "·", "harrw": "·",
+    "hercon": "·", "hslash": "·", "hybull": "·", "Gammad": "·",
+    "gammad": "·", "gap": "·", "gescc": "·", "gesdot": "·",
+    "gesdoto": "·", "gesdotol": "·", "gesl": "·", "gesles": "·",
+    "gjcy": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.

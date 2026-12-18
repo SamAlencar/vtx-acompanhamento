@@ -574,3 +574,24 @@ rótulo; a regressão
 `test_followup26_rejeita_esquema_e_entidade_restantes`
 (57 recusadas e 36 legítimas) é
 exclusivamente sintética.
+
+Correção do revisor VTX-097 (redespacho da rodada watchdog das
+13:50), só com sintético, fechou no mesmo gerador variantes
+restantes do mesmo mecanismo: esquema de CMS headless e
+agendamento/produtividade restante na forma de esquema
+(`hygraph:exemplo`, `datocms:exemplo`, `cal:exemplo`,
+`motion:exemplo` e afins, na lista de palavra comum) e entidade
+restante cirílica, grega, matemática ou de relação
+(`https&Gcy;exemplo`, `https&gEl;exemplo`,
+`https&gtrsim;exemplo`, `https&harrw;exemplo`), sem
+sobrebloquear rótulo com espaço depois dos dois-pontos
+(`Hygraph: Sul`, `Cal: Sul`, `Motion: Sul`), nome sozinho,
+entidade espaçada ou de rótulo (`Nota &Gcy; Sul`,
+`Feed&Gcy;Sul`), versão inclusive com ponto misto e ponto
+final, hora inclusive espaçada, ano, enumeração curta, placar,
+soma de duas partes, atribuição, codificação espaçada dos dois
+lados, espaço codificado virando rótulo com espaço nem
+pontuação de rótulo; a regressão
+`test_followup27_rejeita_esquema_e_entidade_restantes`
+(39 recusadas e 36 legítimas) é
+exclusivamente sintética.
