@@ -595,3 +595,43 @@ pontuação de rótulo; a regressão
 `test_followup27_rejeita_esquema_e_entidade_restantes`
 (39 recusadas e 36 legítimas) é
 exclusivamente sintética.
+
+Follow-up do produtor VTX-097 (rodada watchdog das 13:50), só
+com sintético, fechou no mesmo gerador variantes restantes
+do mesmo mecanismo: esquema de CMS/construtor, agendamento,
+bem-estar e serviços locais restante na forma de esquema
+(`builder:exemplo`, `fresha:exemplo`, `houzz:exemplo`,
+`booksy:exemplo` e afins, na lista de palavra comum) e
+entidade restante cirílica, diacrítica, matemática ou de
+relação (`https&HARDcy;exemplo`, `https&Hacek;exemplo`,
+`https&half;exemplo`, `https&homtht;exemplo`), sem
+sobrebloquear rótulo com espaço depois dos dois-pontos
+(`Builder: Sul`, `Fresha: Sul`, `Houzz: Sul`), nome
+sozinho, entidade espaçada ou de rótulo
+(`Nota &HARDcy; Sul`, `Feed&HARDcy;Sul`), versão inclusive
+com ponto misto e ponto final, hora inclusive espaçada,
+ano, enumeração curta, placar, soma de duas partes,
+atribuição, codificação espaçada dos dois lados, espaço
+codificado virando rótulo com espaço nem pontuação de
+rótulo; a regressão
+`test_followup28_rejeita_esquema_e_entidade_restantes`
+(26 recusadas e 34 legítimas) é
+exclusivamente sintética.
+
+Correção do revisor corretor VTX-097 (rodada watchdog das
+13:50), só com sintético, fechou no mesmo gerador variantes
+restantes do mesmo mecanismo: esquema de construtor,
+bem-estar e serviços locais restante na forma de esquema
+(`duda:exemplo`, `glofox:exemplo`, `taskrabbit:exemplo`,
+`phorest:exemplo` e afins, na lista de palavra comum) e
+entidade restante cirílica, matemática ou de relação
+(`https&Icy;exemplo`, `https&imath;exemplo`,
+`https&iprod;exemplo`, `https&isinsv;exemplo`), sem
+sobrebloquear rótulo com espaço depois dos dois-pontos
+(`Duda: Sul`, `Glofox: Sul`, `Taskrabbit: Sul`,
+`Phorest: Sul`), nome sozinho, entidade espaçada ou de
+rótulo (`Nota &Icy; Sul`, `Feed&Icy;Sul`), versão, hora,
+ano, enumeração curta, placar, soma, atribuição,
+codificação espaçada nem espaço codificado; a regressão
+`test_followup29_rejeita_esquema_e_entidade_restantes`
+(20 recusadas e 20 legítimas) é exclusivamente sintética.
