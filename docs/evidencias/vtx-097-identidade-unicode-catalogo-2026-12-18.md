@@ -531,3 +531,46 @@ antes de cliente/repositório real. Sem A2 executada, custo,
 publicação, segredo, dado real ou pessoal, ou mudança administrativa
 nem de configuração Cloudflare; só sintético. Produtor deste
 follow-up não revisa nem mescla o próprio PR.
+
+## Correção do revisor corretor independente (rodada watchdog das 08:35)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com sintético,
+sobre a HEAD do produtor reproduziu escapes e fechou no mesmo
+gerador, sem ampliar escopo: esquema de aplicativo, banco ou
+mensagem na forma de esquema (`vscode:exemplo`, `obsidian:exemplo`,
+`tg:contato`, `signal:contato`, `zoom:exemplo`, `mongodb:exemplo`,
+`s3:exemplo`, `call:1234` e afins, só com dois-pontos colado no
+valor, para não sobrebloquear nome de aplicativo como rótulo —
+`Zoom: Sul`, `Signal Sul`, `Discord: Canal`, `Call: Sul`), esquema
+de palavra comum com ponto-e-vírgula ou pipe colado no lugar dos
+dois-pontos (`data|exemplo`, `data;exemplo`, `file|documento`,
+`feed;exemplo`), esquema soletrado de duas letras (`t v:canal`,
+`g o:exemplo`, `i m:contato`, `w s:exemplo`) e host curto restante:
+IPv4 com ponto final, parte extra ou zero à esquerda
+(`127.0.0.1.`, `1.2.3.4.5`, `0177.0.0.1`), IPv4 privado/loopback
+curto de três partes e loopback de duas (`192.168.1`, `10.0.1`,
+`127.1`), IPv4 hexadecimal (`0x7f000001`), IPv6 completo sem
+compressão com letra hexadecimal ou entre colchetes
+(`fe80:0:0:0:1`, `2001:db8:0:0:0:0:0:1`, `[1:2:3:4:5:6:7:8]`) e
+`localhost` com ponto final ou outra pontuação colada
+(`localhost.:8080`, `localhost:8`, `localhost;8080`,
+`localhost|8080`, `localhost?exemplo`), sem sobrebloquear rótulo
+com espaço depois dos dois-pontos, palavra comum ou nome de
+aplicativo sozinho, versão anunciada (`Versão 10.0.1`,
+`Versão 1.2.3.4`), hora, enumeração nem símbolo espaçado/único
+(regressão sintética nova `test_revisor35_rejeita_esquema_app_e_host_restante`,
+regra espelhada em `gerador/README.md`; `py_compile` ok, ruff
+indisponível local declarado, CI é o gate integral na HEAD final
+exata). Reuso: mesmo gerador, fixture sintética `demo-org/*`,
+biblioteca canônica `backlog_lib`, testes `unittest` e workflows
+existentes; nenhum serviço, dependência ou dado novo. Frequência
+de acesso: o registro canônico desta execução é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de reconciliação
+VTX-097); este repositório não mantém arquivo de frequência
+próprio, e nenhum registro foi fabricado aqui. VTX-097 segue
+parcial nomeada, não concluída, com `em andamento` preservado na
+reconciliação do core. Pendência nomeada inalterada, dono Samuel:
+VTX-094, semana de uso real e decisão continuar/pivotar antes de
+cliente/repositório real. Sem A2 executada, custo, publicação,
+segredo, dado real ou pessoal, ou mudança administrativa nem de
+configuração Cloudflare; só sintético.

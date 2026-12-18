@@ -1603,5 +1603,65 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+    def test_revisor35_rejeita_esquema_app_e_host_restante(self):
+        # Sondagem do revisor corretor só com sintético sobre a HEAD
+        # do produtor: esquema de aplicativo/banco/mensagem na forma
+        # de esquema, esquema de palavra comum com ponto-e-vírgula ou
+        # pipe colado, esquema soletrado de duas letras e host curto
+        # restante (IPv4 com ponto final/parte extra/zero à esquerda,
+        # privado curto, hexadecimal, IPv6 completo e localhost com
+        # outra pontuação) são a mesma URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "vscode:exemplo", "vscode-insiders:exemplo",
+            "obsidian:exemplo", "notion:exemplo", "tg:contato",
+            "signal:contato", "viber:contato", "weixin:contato",
+            "msteams:exemplo", "zoom:exemplo", "webex:exemplo",
+            "thunderlink:exemplo", "zotero:exemplo", "itunes:exemplo",
+            "apt:exemplo", "snap:exemplo", "monero:exemplo",
+            "matrix:contato", "element:contato", "discord:exemplo",
+            "s3:exemplo", "gs:exemplo", "hdfs:exemplo",
+            "mongodb:exemplo", "postgres:exemplo", "mysql:exemplo",
+            "amqp:exemplo", "mqtt:exemplo", "coap:exemplo",
+            "dns:exemplo", "cifs:exemplo", "webdav:exemplo",
+            "caldav:exemplo", "carddav:exemplo", "call:1234",
+            "phone:1234", "data|exemplo", "data;exemplo",
+            "file|documento", "file;documento", "feed;exemplo",
+            "news|grupo", "geo|-23,-46", "about|config",
+            "t v:canal", "g o:exemplo", "i m:contato", "w s:exemplo",
+            "127.0.0.1.", "1.2.3.4.5", "0177.0.0.1", "192.168.1",
+            "10.0.1", "127.0.1", "127.1", "0x7f000001",
+            "fe80:0:0:0:1", "2001:db8:0:0:0:0:0:1",
+            "[1:2:3:4:5:6:7:8]", "localhost.:8080", "localhost:8",
+            "localhost;8080", "localhost|8080", "localhost?exemplo",
+            "localhost#exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: nome de aplicativo como rótulo com
+        # espaço depois dos dois-pontos ou sozinho, versão anunciada,
+        # hora, enumeração e símbolo espaçado seguem legítimos.
+        for apelido in (
+            "Zoom: Sul", "Signal Sul", "Discord: Canal",
+            "Matrix: Sul", "Element: Sul", "Call: Sul",
+            "Phone: Sul", "Notion Sul", "Data; Sul", "Feed| Sul",
+            "Vers\u00e3o 10.0.1", "Vers\u00e3o 1.2.3.4",
+            "Hora 12:30:45", "Projeto 10.0", "Fase 1.2",
+            "Localhost Sul", "Localhost: Sul",
+            "Aurora::Sul", "1\u00aa Fase", "T V Sul",
+            "Aurora (Sul)", "Jean-Luc Picard",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 if __name__ == "__main__":
     unittest.main()

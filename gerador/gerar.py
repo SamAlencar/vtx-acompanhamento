@@ -633,6 +633,17 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "pop", "proxy", "redis", "reload", "sieve", "snmp", "tn3270",
     "tip", "vemmi", "xcon", "nntp", "prospero", "wais",
     "z39.50r", "z39.50s",
+    # Esquema de aplicativo, banco ou mensagem também só recusa na
+    # forma de esquema ("vscode:exemplo", "mongodb:exemplo",
+    # "tg:contato", "zoom:exemplo"); nome do aplicativo sozinho ou
+    # como rótulo com espaço ("Zoom: Sul", "Signal Sul",
+    # "Discord: Canal", "Call: Sul") segue legítimo.
+    "vscode", "vscode-insiders", "obsidian", "notion", "tg",
+    "signal", "viber", "weixin", "msteams", "zoom", "webex",
+    "thunderlink", "zotero", "itunes", "apt", "snap", "monero",
+    "matrix", "element", "discord", "s3", "gs", "hdfs", "mongodb",
+    "postgres", "postgresql", "mysql", "amqp", "mqtt", "coap",
+    "dns", "cifs", "webdav", "caldav", "carddav", "call", "phone",
 )
 
 
@@ -654,12 +665,13 @@ _RE_ESQUEMA_PALAVRA_COMUM = re.compile(
     r"(?i)\b(?:"
     + _alternancia_esquemas(_ESQUEMAS_PALAVRA_COMUM)
     + r"|web\+[a-z][a-z0-9+.-]*|ms-[a-z][a-z0-9-]*"
-    r"|apple-[a-z][a-z0-9-]*):\S"
+    r"|apple-[a-z][a-z0-9-]*)[:\u2236\ua789;|]\S"
 )
 # Esquema soletrado letra a letra com espaço, hífen ou sublinhado
 # ("m a i l t o:contato", "h-t-t-p-s:exemplo", "f_t_p:exemplo") é a
-# mesma URL ofuscada; sigla de duas letras e palavra soletrada sem
-# dois-pontos seguem rótulo legítimo.
+# mesma URL ofuscada, inclusive esquema de duas letras soletrado
+# ("t v:canal", "w s:exemplo"); palavra soletrada sem dois-pontos
+# colado no valor segue rótulo legítimo.
 _RE_ESQUEMA_SOLETRADO = re.compile(
     r"(?i)(?<![^\W_])(?:"
     + "|".join(
@@ -669,7 +681,7 @@ _RE_ESQUEMA_SOLETRADO = re.compile(
             key=len,
             reverse=True,
         )
-        if len(esquema) >= 3 and esquema.isalpha()
+        if len(esquema) >= 2 and esquema.isalpha()
     )
     + r")\s*[:;]\s*\S"
 )
@@ -682,16 +694,46 @@ _RE_ESQUEMA_SOLETRADO = re.compile(
 # "Localhost: Sul" seguem legítimos.
 _RE_IPV4 = re.compile(
     r"(?i)(?<!vers\u00e3o )(?<!versao )(?<!version )(?<!v )"
-    r"(?<![\w.])\d{1,3}(?:\.\d{1,3}){3}(?![\w.])"
+    # Ponto final, parte extra ou zero à esquerda no primeiro octeto
+    # ("127.0.0.1.", "1.2.3.4.5", "0177.0.0.1") não escondem o host.
+    r"(?<![\w.])\d{1,4}(?:\.\d{1,3}){3,}(?![\w])"
+    # IPv4 privado/loopback curto de três partes ("192.168.1",
+    # "10.0.1", "127.0.1") e loopback de duas ("127.1"); versão
+    # anunciada ("Versão 10.0.1") e "Projeto 10.0" seguem legítimos.
+    r"|(?<!vers\u00e3o )(?<!versao )(?<!version )(?<!v )"
+    r"(?<![\w.])(?:(?:10|127)\.\d{1,3}\.\d{1,3}"
+    r"|(?:192\.168|169\.254|172\.(?:1[6-9]|2\d|3[01]))"
+    r"\.\d{1,3}|127\.\d{1,3})(?![\w.])"
+    # IPv4 em hexadecimal de 32 bits ("0x7f000001").
+    r"|(?<![\w.])0x[0-9a-f]{8}(?![\w])"
 )
 _RE_IPV6_COMPRIMIDO = re.compile(r"(?i)[0-9a-f:]*::[0-9a-f:]*")
-_RE_LOCALHOST = re.compile(r"(?i)\blocalhost(?::\d{2,5}\b|/\S)")
+# IPv6 completo sem compressão ("fe80:0:0:0:1",
+# "2001:db8:0:0:0:0:0:1") exige letra hexadecimal para não
+# confundir com hora/enumeração só de dígitos; entre colchetes,
+# grupo só de dígitos também é host ("[1:2:3:4:5:6:7:8]").
+_RE_IPV6_COMPLETO = re.compile(
+    r"(?i)(?<![\w:])(?:[0-9a-f]{1,4}:){3,}[0-9a-f]{1,4}(?![\w:])"
+)
+_RE_IPV6_COLCHETES = re.compile(
+    r"(?i)\[(?:[0-9a-f]{1,4}:){2,}[0-9a-f]{1,4}\]"
+)
+_RE_LOCALHOST = re.compile(
+    r"(?i)\blocalhost\.?(?:[:;|]\S|[?#]\S|/\S)"
+)
 
 
 def _tem_ipv6_comprimido(texto: str) -> bool:
-    return any(
+    if any(
         any(caractere.isdigit() for caractere in trecho)
         for trecho in _RE_IPV6_COMPRIMIDO.findall(texto)
+    ):
+        return True
+    if _RE_IPV6_COLCHETES.search(texto):
+        return True
+    return any(
+        any(caractere in "abcdefABCDEF" for caractere in trecho)
+        for trecho in _RE_IPV6_COMPLETO.findall(texto)
     )
 
 
