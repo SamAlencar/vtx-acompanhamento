@@ -1770,5 +1770,72 @@ tarefas:
         self._agregar()
 
 
+    def test_followup9_transportes_vcs_estendidos_e_host_binario(self):
+        # Transportes VCS são variantes de esquema URI; o valor colado
+        # bloqueia, enquanto rótulos com espaço após dois-pontos passam.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "git+http:repo", "git+file:repo", "svn+http:repo",
+            "svn+https:repo", "hg+http:repo", "hg+https:repo",
+            "cvs+ssh:repo", "rsync+ssh:repo", "bzr+ssh:repo",
+            "fossil+https:repo", "p4+ssl:repo",
+            "0b01111111.0b0.0b0.0b1", "127.0b0.0.1",
+            "[v1.fe80::]",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for apelido in (
+            "Git+HTTP: Projeto", "SVN+HTTPS: Projeto",
+            "RSync+SSH: pasta", "P4+SSL: Sala", "Git+HTTP Sul",
+            "Projeto 0b1010", "Versão 1.2.3.4", "Hora 12:30:45",
+            "Fases 1;2;3;4", "Desconto 50%",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+    def test_followup9_codificacao_aninhada_e_entidade_numerica(self):
+        # Mais de três camadas percentuais e referências numéricas
+        # HTML com zeros à esquerda devem fechar na cópia de detecção.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "contato%2525252540exemplo",
+            "file%252525253adocumento",
+            "exemplo%252525252ecom",
+            "contato&#00064;exemplo",
+            "file&#00058;documento",
+            "contato&#x00040;exemplo",
+            "exemplo&#x0002e;com",
+            "127%2e0%2e0%2e1",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        for apelido in (
+            "Projeto %2525252540 Sul", "Nota &#00058; Sul",
+            "Projeto &#x00040; Sul", "Desconto 50%",
+            "Versão 1.2.3.4", "Hora 12:30:45",
+            "Git+HTTP: Projeto", "Fases 1;2;3;4",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
 if __name__ == "__main__":
     unittest.main()
