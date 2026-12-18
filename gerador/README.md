@@ -83,3 +83,14 @@ de projetos (VTX-097), cada repositório ganha a própria seção
       python3 -m unittest discover -s tests -v
 
 Os testes usam backlogs temporários sintéticos e a biblioteca canônica fornecida pelo clone local.
+
+
+### Follow-up sintético — esquemas de acesso remoto, VCS e proxy
+
+O mesmo bloqueio de URI sem barra também cobre protocolos de acesso
+remoto (vnc:, rdp:, telnet:, rlogin:, rsh:), proxy (socks:, socks4:,
+socks5:) e controle de versão/transferência (svn:, svn+ssh:, hg:,
+hg+ssh:, cvs:, rsync:, bzr:, fossil:, perforce:, p4:, git+ssh:,
+git+https:), somente quando o valor vem colado ao separador. Rótulos
+como RDP: Sala, SVN: Projeto, Proxy: Sala e Git+SSH Sul continuam
+aceitos; a regressão é exclusivamente sintética.
