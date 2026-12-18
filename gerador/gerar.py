@@ -842,6 +842,50 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "twilio", "bandwidth", "plivo", "telnyx",
     "sync", "xfinity", "smultron", "codium", "zerion",
     "crashplan", "falkon", "nyxt", "dillo",
+    # Produtividade/CRM, terminal, nuvem, mídia, jogo, editor,
+    # carteira, acesso remoto, reunião, backup, navegador e
+    # rede/host local restantes também só recusam na forma de
+    # esquema ("basecamp:exemplo", "hubspot:exemplo",
+    # "appwrite:exemplo", "switch:exemplo"); rótulo com espaço
+    # ("Basecamp: Sul", "Hubspot: Sul", "Switch: Sul") e nome
+    # sozinho seguem legítimos.
+    "basecamp", "wrike", "teamwork", "podio",
+    "nifty", "flow", "height", "cycle",
+    "attio", "folk", "close", "pipedrive",
+    "hubspot", "salesforce", "zendesk", "intercom",
+    "drift", "crisp", "tawk", "freshdesk",
+    "helpscout", "frontapp", "missive", "canary",
+    "newton", "edison", "boxer", "blue",
+    "terminus", "electerm", "extraterm", "blackbox",
+    "pantheon", "coolretro", "appwrite", "pocketbase",
+    "convex", "cockroach", "fauna", "upstash",
+    "deno", "bun", "bunny", "keycdn",
+    "stackpath", "limelight", "funimation", "hidive",
+    "manga", "webtoon", "tapas", "inkitt",
+    "wattpad", "radish", "dreame", "galatea",
+    "episode", "choices", "bitlife", "fortnite",
+    "genshin", "honkai", "zenless", "wuthering",
+    "arknights", "azurlane", "vis", "amp",
+    "xi", "oni", "vico", "cudatext",
+    "mousepad", "pluma", "xed", "kwrite",
+    "leafpad", "featherpad", "solflare", "backpack",
+    "frame", "tally", "xdefi", "leap",
+    "cosmostation", "coinbasewallet", "atomic", "guarda",
+    "bluewallet", "sparrow", "wasabi", "samourai",
+    "ninjaone", "syncro", "kaseya", "datto",
+    "pulseway", "action1", "levelio", "tacticalrmm",
+    "lifesize", "starleaf", "pexip", "enghouse",
+    "vidyo", "kaltura", "brightcove", "bitchute",
+    "arq", "chronosync", "goodsync", "freefilesync",
+    "pydio", "filerun", "cubby", "megasync",
+    "dia", "comet", "perplexity", "sidekick",
+    "ghost", "stack", "shift", "station",
+    "ferdi", "choosy", "finicky", "browsersaurus",
+    "switch", "hub", "bridge", "repeater",
+    "accesspoint", "controller", "firewall", "vpn",
+    "dhcp", "samba", "iscsi", "raid",
+    "ups", "kvm", "ipmi", "ilo",
+    "idrac", "amt",
 )
 
 
@@ -963,7 +1007,11 @@ _RE_LOCALHOST = re.compile(
     # espaço ("Loopback: Sul", "Localhost-: Sul",
     # "Localhost..: Sul", "Localhost) Sul"), nome sozinho e ano
     # ("Loopback: 2026", "Localhost) 2026") seguem legítimos.
-    r"|[,+=~*!$%^&([{<\\'\"`>)\]}]+\d"
+    r"|[,+=~*!$%^&([{<\\'\"`>)\]}._/#?;:@-]+\d"
+    # Pontuação mista repetida colada na porta
+    # ("localhost-=8080", "localhost!.8080", "localhost-_8080")
+    # é o mesmo host; travessão de ano ("Localhost—2026") e
+    # rótulo com espaço seguem legítimos.
     # Pontuação antes dos dois-pontos da porta
     # ("localhost+:8080", "localhost):8080",
     # "localhost=:8080") e pontuação repetida colada na porta
@@ -971,7 +1019,7 @@ _RE_LOCALHOST = re.compile(
     # "localhost,,8080") são o mesmo host; rótulo com espaço
     # ("Localhost+: Sul", "Localhost++ Sul") e ano espaçado
     # seguem legítimos.
-    r"|[,+=~*!$%^&([{<\\'\"`>)\]}]+[:;|]\S"
+    r"|[,+=~*!$%^&([{<\\'\"`>)\]}._/#?@-]+[:;|]\S"
     r"|[-_.]*(?:[:;|]\S|[?#]\S|/\S|[:;|/?#.]$))"
     r"|(?:ip6-localhost|ip6-loopback|broadcasthost)(?![\w-])"
     # Porta espaçada depois dos dois-pontos ("localhost: 8080",
@@ -1069,13 +1117,13 @@ _RE_IPV4_RESTANTE = re.compile(
     # ("127--0--0--1", "127++0++0++1", "127((0((0((1");
     # placar/soma de duas partes ("Placar 10--1",
     # "Soma 127++1") seguem legítimos.
-    r"|(?<![\w.])(?:(?:10|127)[;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]+\d{1,3}"
-    r"(?:[;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]+\d{1,3}){1,2}"
-    r"|(?:192[;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]+168"
-    r"|169[;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]+254"
-    r"|172[;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]+(?:1[6-9]|2\d|3[01]))"
-    r"[;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]+\d{1,3}"
-    r"(?:[;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]+\d{1,3})?"
+    r"|(?<![\w.])(?:(?:10|127)[,;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]+\d{1,3}"
+    r"(?:[,;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]+\d{1,3}){1,2}"
+    r"|(?:192[,;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]+168"
+    r"|169[,;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]+254"
+    r"|172[,;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]+(?:1[6-9]|2\d|3[01]))"
+    r"[,;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]+\d{1,3}"
+    r"(?:[,;|_+~*!$%^&/\\?#=<>\-()\[\]{}'\"`]+\d{1,3})?"
     # Curto de duas partes só com separador de host
     # ("127_1", "127;1"); placar/soma ("Placar 10-1",
     # "Soma 127+1") seguem legítimos.
@@ -1104,30 +1152,48 @@ _RE_IPV4_RESTANTE = re.compile(
     # separador ("127(0(0(1", "127[0[0[1", "127'0'0'1");
     # enumeração com parênteses e aspas de rótulo seguem
     # legítimas.
-    r"|(?:(?:10|127)(?:\s+[-_,;|+/\\*~!=<>?#%^&()\[\]{}'\"`]"
+    r"|(?:(?:10|127)(?:\s+[-_,;|+/\\*~!=<>?#$%^&()\[\]{}'\"`]"
     r"\s+\d{1,3}){3}"
-    r"|(?:192\s+[-_,;|+/\\*~!=<>?#%^&()\[\]{}'\"`]\s+168"
-    r"|169\s+[-_,;|+/\\*~!=<>?#%^&()\[\]{}'\"`]\s+254"
-    r"|172\s+[-_,;|+/\\*~!=<>?#%^&()\[\]{}'\"`]"
+    r"|(?:192\s+[-_,;|+/\\*~!=<>?#$%^&()\[\]{}'\"`]\s+168"
+    r"|169\s+[-_,;|+/\\*~!=<>?#$%^&()\[\]{}'\"`]\s+254"
+    r"|172\s+[-_,;|+/\\*~!=<>?#$%^&()\[\]{}'\"`]"
     r"\s+(?:1[6-9]|2\d|3[01]))"
-    r"(?:\s+[-_,;|+/\\*~!=<>?#%^&()\[\]{}'\"`]\s+\d{1,3}){1,2}"
+    r"(?:\s+[-_,;|+/\\*~!=<>?#$%^&()\[\]{}'\"`]\s+\d{1,3}){1,2}"
     r"|127(?:\s+:\s+\d{1,3}){3}"
     r"|(?:192\s+:\s+168|169\s+:\s+254"
     r"|172\s+:\s+(?:1[6-9]|2\d|3[01]))"
     r"(?:\s+:\s+\d{1,3}){1,2}"
     # Separador espaçado repetido ("127 - - 0 - - 0 - - 1",
-    # "127 + + 0 + + 0 + + 1") e só espaço entre as quatro
+    # "127 + + 0 + + 0 + + 1", "127 $ $ 0 $ $ 0 $ $ 1",
+    # "127 : : 0 : : 0 : : 1", "172 - - 16 - - 0 - - 1"),
+    # cifrão espaçado ("127 $ 0 $ 0 $ 1"), vírgula repetida
+    # colada ("127,,0,,0,,1") e só espaço, inclusive duplo,
+    # entre as quatro
     # partes privadas/loopback ("127 0 0 1", "10 0 0 1",
     # "172 16 0 1") são o mesmo host; enumeração comum
     # ("Fases 1 2 3 4", "Fases 1 - - 2 - - 3 - - 4"), versão
     # anunciada ("Versão 10 0 0 1", "Versão 10.0.1."), placar
     # e soma de duas partes seguem legítimos.
-    r"|(?:10|127)(?:\s+(?:[-_,;|+/\\*~!=<>?#%^&()\[\]{}'\"`]\s+){2,}"
+    r"|(?:(?:10|127)(?:\s+(?:[-_,;|+/\\*~!=<>?#$%^&()\[\]{}'\"`:]\s+){2,}"
     r"\d{1,3}){3}"
+    r"|(?:192\s+(?:[-_,;|+/\\*~!=<>?#$%^&()\[\]{}'\"`:]\s+){2,}168"
+    r"|169\s+(?:[-_,;|+/\\*~!=<>?#$%^&()\[\]{}'\"`:]\s+){2,}254"
+    r"|172\s+(?:[-_,;|+/\\*~!=<>?#$%^&()\[\]{}'\"`:]\s+){2,}"
+    r"(?:1[6-9]|2\d|3[01]))"
+    r"(?:\s+(?:[-_,;|+/\\*~!=<>?#$%^&()\[\]{}'\"`:]\s+){2,}"
+    r"\d{1,3}){2})"
+    # Ponto espaçado repetido ("127 . . 0 . . 0 . . 1",
+    # "192 . . 168 . . 1 . . 1") é o mesmo separador; versão
+    # anunciada ("Versão 10 . . 0 . . 0 . . 1") segue legítima.
     r"|(?<!vers\u00e3o )(?<!versao )(?<!version )(?<!v )"
-    r"(?:(?:10|127)(?: \d{1,3}){3}"
-    r"|(?:192 168|169 254|172 (?:1[6-9]|2\d|3[01]))"
-    r"(?: \d{1,3}){2})))(?![\w])"
+    r"(?:(?:10|127)(?:\s+\.\s+\.\s+\d{1,3}){3}"
+    r"|(?:192\s+\.\s+\.\s+168|169\s+\.\s+\.\s+254"
+    r"|172\s+\.\s+\.\s+(?:1[6-9]|2\d|3[01]))"
+    r"(?:\s+\.\s+\.\s+\d{1,3}){2})"
+    r"|(?<!vers\u00e3o )(?<!versao )(?<!version )(?<!v )"
+    r"(?:(?:10|127)(?: +\d{1,3}){3}"
+    r"|(?:192 +168|169 +254|172 +(?:1[6-9]|2\d|3[01]))"
+    r"(?: +\d{1,3}){2})))(?![\w])"
 )
 # Rótulo punycode ("xn--exemplo") é nome de host codificado, não
 # rótulo; "xn--" sozinho segue símbolo legítimo.
@@ -1227,7 +1293,7 @@ _ENTIDADES_SEPARADOR = {
     "nsub": "⊄", "sube": "⊆", "supe": "⊇", "ominus": "⊖",
     "lceil": "⌈", "rceil": "⌉", "lfloor": "⌊", "rfloor": "⌋",
     "loz": "◊", "spades": "♠", "clubs": "♣", "hearts": "♥",
-    "diams": "♦", "sum": "∑", "radic": "√", "int": "∫",
+    "diams": "♦", "sum": "∑", "prod": "∏", "radic": "√", "int": "∫",
     "asymp": "≈", "equiv": "≡", "oplus": "⊕", "otimes": "⊗",
     "perp": "⊥",
     # Entidade grega, de seta, símbolo, espaço ou largura zero
@@ -1274,6 +1340,7 @@ _ENTIDADES_SEPARADOR = {
     "MediumSpace": " ", "ThickSpace": " ", "ThinSpace": " ",
     "VeryThinSpace": " ", "zwnj": "·", "zwj": "·",
     "lrm": "·", "rlm": "·", "ZeroWidthSpace": "·",
+    "zwsp": "·", "zwnbsp": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.

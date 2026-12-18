@@ -1075,3 +1075,57 @@ decisão continuar/pivotar antes de cliente/repositório real.
 Sem A2 executada, custo, publicação, segredo, dado real ou
 pessoal, ou mudança administrativa nem de configuração
 Cloudflare; só sintético.
+
+## Correção do revisor corretor independente (2026-12-18, rodada das 09:50)
+
+Sondagem limitada de variantes do mesmo mecanismo, só com
+sintético, sobre a HEAD despachada do PR #41 reproduziu escapes e
+fechou no mesmo gerador: esquema de produtividade/CRM, terminal,
+nuvem, mídia, jogo, editor, carteira, acesso remoto, reunião,
+backup, navegador e rede/host local restante na forma de esquema
+(`basecamp:exemplo`, `hubspot:exemplo`, `appwrite:exemplo`,
+`switch:exemplo` e afins, na lista de palavra comum), entidade
+restante (`https&prod;exemplo`, `https&zwsp;exemplo`,
+`https&zwnbsp;exemplo`), `localhost` com pontuação mista repetida
+colada na porta (`localhost-=8080`, `localhost!.8080`,
+`localhost-_8080`) e IPv4 privado/loopback com vírgula repetida
+colada (`127,,0,,0,,1`), cifrão espaçado (`127 $ 0 $ 0 $ 1`),
+separador espaçado repetido com cifrão, ponto ou dois-pontos
+(`127 $ $ 0 $ $ 0 $ $ 1`, `127 . . 0 . . 0 . . 1`,
+`127 : : 0 : : 0 : : 1`, `172 - - 16 - - 0 - - 1`) ou só
+espaço duplo entre as quatro partes (`127  0  0  1`,
+`192  168  1  1`), sem sobrebloquear rótulo com espaço depois
+dos dois-pontos (`Basecamp: Sul`, `Hubspot: Sul`,
+`Switch: Sul`), nome sozinho, entidade espaçada ou de rótulo
+(`Nota &prod; Sul`, `Feed&prod;Sul`, `Cursor&zwnbsp;Sul`),
+travessão de ano (`Localhost—2026`), versão inclusive espaçada
+(`Versão 10  0  0  1`, `Versão 10 . . 0 . . 0 . . 1`,
+`Versão 10.0.1.`), hora inclusive espaçada (`Hora 12:30:45`,
+`Hora 12 : 30 : 45`), ano (`Localhost 2026`,
+`Localhost: 2026`), enumeração curta (`Localhost 12`,
+`Fases 1 2 3 4`), placar (`Placar 10-1`, `Placar 10--1`), soma
+de duas partes (`Soma 127 + 1`, `Soma 127 $ 1`), atribuição
+(`Data=2026`), codificação espaçada dos dois lados
+(`Projeto %40 Sul`, `Nota &alpha; Sul`), espaço codificado
+virando rótulo com espaço (`Cursor&ensp;Sul`) nem pontuação de
+rótulo (`Feed&alpha;Sul`, `Feed!Sul`, `Arquivo/Sul`,
+`Git+SSH Sul`) (regressão sintética nova
+`test_followup16_rejeita_esquema_entidade_e_pontuacao_mista`,
+170 recusadas e 60 legítimas, regra espelhada em
+`gerador/README.md`; sondagem local e `py_compile` ok, ruff
+indisponível local declarado, CI é o gate integral na HEAD final
+exata). Reuso: mesmo gerador, fixture sintética `demo-org/*`,
+biblioteca canônica `backlog_lib`, testes `unittest` e workflows
+existentes; nenhuma skill, knowledge, script ou template
+adicional foi necessário e nenhum serviço, dependência ou dado
+novo entrou. Frequência de acesso: o registro canônico é o do
+`vtx-core` (`registro/frequencia-acesso/2026-12.jsonl`, no PR de
+reconciliação VTX-097); este repositório não mantém arquivo de
+frequência próprio, e nenhum registro foi fabricado aqui.
+VTX-097 segue parcial nomeada, não concluída, com
+`em andamento` preservado na reconciliação do core. Pendência
+nomeada inalterada, dono Samuel: VTX-094, semana de uso real e
+decisão continuar/pivotar antes de cliente/repositório real.
+Sem A2 executada, custo, publicação, segredo, dado real ou
+pessoal, ou mudança administrativa nem de configuração
+Cloudflare; só sintético.
