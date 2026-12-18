@@ -94,3 +94,16 @@ hg+ssh:, cvs:, rsync:, bzr:, fossil:, perforce:, p4:, git+ssh:,
 git+https:), somente quando o valor vem colado ao separador. Rótulos
 como RDP: Sala, SVN: Projeto, Proxy: Sala e Git+SSH Sul continuam
 aceitos; a regressão é exclusivamente sintética.
+
+
+### Follow-up sintético — transportes VCS, hosts e codificação aninhada
+
+A detecção de esquemas VCS também cobre sufixos de transporte
+(git+http:, git+file:, svn+https:, hg+https:, rsync+ssh:,
+bzr+ssh:, p4+ssl:), somente com valor colado; rótulos como
+Git+HTTP: Projeto e SVN+HTTPS: Projeto continuam aceitos.
+A cópia de detecção decodifica até oito camadas percentuais e
+referências numéricas HTML com zeros à esquerda, sem alterar o
+apelido exportado. Hosts IPv4 com octetos binários e IPvFuture
+entre colchetes também são recusados. Regressões e controles usam
+somente apelidos sintéticos.
