@@ -437,6 +437,14 @@ def _validar_apelido(apelido: Any) -> str:
     apelido_deteccao = re.sub(
         r"(?<=\S)[\u24b6\U0001f130\U0001f110\u1d00](?=\S)", "@", apelido
     )
+    # A/a com marca envolvente combinante (círculo/quadrado/losango/
+    # triângulo) entre caracteres sem espaço é o mesmo contato
+    # decorado; espaçado segue enumeração legítima.
+    apelido_deteccao = re.sub(
+        r"(?<=\S)[Aa][\u20dd\u20de\u20df\u20e4](?=\S)",
+        "@",
+        apelido_deteccao,
+    )
     deteccao = (
         unicodedata.normalize(
             "NFKC",
@@ -467,7 +475,15 @@ def _validar_apelido(apelido: Any) -> str:
         r"\u0700\u0703\u0704\u0705\u16ec\u16ed\u1360\u1363\u1364"
         r"\u1365\u1368\u1801\u1804\u1805\u1808\u1809\u0f0b\u0f0d"
         r"\u0f0e\u17d4\u17d5\ua60d\u061b\u2023\u2043\u25e6\u25aa"
-        r"\u2219\u3001\u2026\u2025\u060c\u201a\u055d\u2e41\u2e32,]"
+        r"\u2219\u3001\u2026\u2025\u060c\u201a\u055d\u2e41\u2e32"
+        # Pontuação de frase de outros alfabetos (devanágari,
+        # hebraico, tifinague, nko, samaritano, mandaico, tailandês,
+        # birmanês, georgiano, filipino, balinês, kayah li, javanês,
+        # cham, tai tham) entre letras é o mesmo separador.
+        r"\u0964\u0965\u05c0\u2d70\u07f7\u0830\u0831\u0832\u085e"
+        r"\u0e4f\u0e5a\u104e\u10fb\u1735\u1736\u1b5e\u1b5f\ua92e"
+        r"\ua9de\uaa5c\uaa5d\uaa5e\uaa5f\u1aa8\u1aa9\u1aaa\u1aab"
+        r"\u1aac\u1aad,]"
         r"(?=[^\W_])",
         ".",
         deteccao,
@@ -555,6 +571,13 @@ _HOMOGLIFOS = str.maketrans(
         "\u0251": "a", "\u0261": "g", "\u0585": "o", "\u0555": "O",
         "\u057d": "u", "\u13a0": "D", "\u13a1": "R", "\u13bb": "H",
         "\ua4ee": "A", "\ua4d0": "B", "\ua4d8": "K",
+        # Restantes do mesmo mecanismo: cirílico shha, grego
+        # digamma/koppa arcaico/yot e armênio seh/tiwn/vew/vo.
+        "\u04ba": "H", "\u03dc": "F", "\u03dd": "f",
+        "\u03d8": "Q", "\u03d9": "q", "\u03f3": "j",
+        "\u054d": "S", "\u054f": "T", "\u057f": "t",
+        "\u054e": "V", "\u057e": "v", "\u0548": "U",
+        "\u0578": "n",
     }
 )
 

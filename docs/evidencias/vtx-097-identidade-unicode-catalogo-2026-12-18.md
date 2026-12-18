@@ -187,3 +187,40 @@ Frequência de acesso: o registro canônico desta execução é o do
 reconciliação VTX-097, onde produtor deste follow-up e revisor
 registram a execução); este repositório não mantém arquivo de
 frequência próprio, e nenhum registro foi fabricado aqui.
+
+## Follow-up do produtor (rodada watchdog das 06:05)
+
+Sondagem só com sintético sobre a `main` pós-PR #30
+(`3ea31d5dc064d0b37616180e03da17df11a8ca19`, sem PR aberto no
+`vtx-acompanhamento` ao conferir; produtor anterior interrompido por
+timeout sem efeito externo, reconfirmado) reproduziu variantes do
+mesmo mecanismo: domínio com pontuação de frase de outros alfabetos
+(devanágari U+0964/U+0965, hebraico U+05C0, tifinague U+2D70, nko
+U+07F7, samaritano U+0830–U+0832, mandaico U+085E, tailandês
+U+0E4F/U+0E5A, birmanês U+104E, georgiano U+10FB, filipino
+U+1735/U+1736, balinês U+1B5E/U+1B5F, kayah li U+A92E, javanês
+U+A9DE, cham U+AA5C–U+AA5F, tai tham U+1AA8–U+1AAD) entre letras,
+contato com A/a e marca envolvente combinante (U+20DD/U+20DE/
+U+20DF/U+20E4) sem espaço e apelido com homóglifo restante
+(cirílico shha U+04BA, grego digamma U+03DC/U+03DD, koppa arcaico
+U+03D8/U+03D9, yot U+03F3, armênio seh U+054D, tiwn U+054F/U+057F,
+vew U+054E/U+057E, vo U+0548/U+0578) duplicando o comum. Fechadas
+no mesmo gerador sem sobrebloquear vírgula espaçada, apelido com
+versão, `Projeto Arroba`, enumeração `Projeto (a) Sul`, A envolvente
+espaçado nem pontuação espaçada; regressão sintética nova e regra no
+`gerador/README.md`. Sondagem local sintética: 29/29 separadores e
+8/8 contatos envolventes recusados, 13/13 homóglifos duplicando,
+6/6 legítimos aceitos; suíte `test_gerador_projetos` 31/31 local
+com a biblioteca canônica do `vtx-core` (CI é o gate integral na
+HEAD exata), ruff indisponível local declarado. Reuso: mesmo gerador, fixture
+sintética `demo-org/*`, biblioteca canônica `backlog_lib`, testes
+`unittest` e workflows existentes; nenhum serviço, dependência ou
+dado novo. Frequência de acesso: o registro canônico desta execução
+é o do `vtx-core` (`registro/frequencia-acesso/2026-12.jsonl`, no PR
+de reconciliação VTX-097); este repositório não mantém arquivo de
+frequência próprio, e nenhum registro foi fabricado aqui. Pendência
+nomeada inalterada, dono Samuel: VTX-094, semana de uso real e
+decisão continuar/pivotar antes de cliente/repositório real. Sem A2
+executada, custo, publicação, segredo, dado real ou pessoal, ou
+mudança administrativa; só sintético. Produtor deste follow-up não
+revisa nem mescla o próprio PR.
