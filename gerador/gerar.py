@@ -437,6 +437,15 @@ def _validar_apelido(apelido: Any) -> str:
     apelido_deteccao = re.sub(
         r"(?<=\S)[\u24b6\U0001f130\U0001f110\u1d00](?=\S)", "@", apelido
     )
+    # A/a com marca envolvente combinante (círculo/quadrado/losango/
+    # círculo com barra/tela/keycap/triângulo) entre caracteres sem
+    # espaço é o mesmo contato
+    # decorado; espaçado segue enumeração legítima.
+    apelido_deteccao = re.sub(
+        r"(?<=\S)[Aa][\u20dd\u20de\u20df\u20e0\u20e2\u20e3\u20e4](?=\S)",
+        "@",
+        apelido_deteccao,
+    )
     deteccao = (
         unicodedata.normalize(
             "NFKC",
@@ -467,7 +476,24 @@ def _validar_apelido(apelido: Any) -> str:
         r"\u0700\u0703\u0704\u0705\u16ec\u16ed\u1360\u1363\u1364"
         r"\u1365\u1368\u1801\u1804\u1805\u1808\u1809\u0f0b\u0f0d"
         r"\u0f0e\u17d4\u17d5\ua60d\u061b\u2023\u2043\u25e6\u25aa"
-        r"\u2219\u3001\u2026\u2025\u060c\u201a\u055d\u2e41\u2e32,]"
+        r"\u2219\u3001\u2026\u2025\u060c\u201a\u055d\u2e41\u2e32"
+        # Pontuação de frase de outros alfabetos (devanágari,
+        # hebraico, tifinague, nko, samaritano, mandaico, tailandês,
+        # birmanês, georgiano, filipino, balinês, kayah li, javanês,
+        # cham, tai tham) entre letras é o mesmo separador.
+        r"\u0964\u0965\u05c0\u2d70\u07f7\u0830\u0831\u0832\u085e"
+        r"\u0e4f\u0e5a\u104e\u10fb\u1735\u1736\u1b5e\u1b5f\ua92e"
+        r"\ua9de\uaa5c\uaa5d\uaa5e\uaa5f\u1aa8\u1aa9\u1aaa\u1aab"
+        r"\u1aac\u1aad"
+        # Pontuação de frase dos alfabetos restantes sondados pelo
+        # revisor (canadense, limbu, buginês, lepcha, ol chiki,
+        # cingalês, copta antigo, lisu, vai, bamum, phags-pa,
+        # saurastra, kayah li, rejang, javanês, tai viet, meetei).
+        r"\u166e\u1944\u1945\u1a1e\u1c3b\u1c3c\u1c3d\u1c3e\u1c3f"
+        r"\u1c7e\u1c7f\u0df4\u2cf9\u2cfa\ua4fe\ua4ff\ua60f"
+        r"\ua6f2\ua6f3\ua6f4\ua6f5\ua6f6\ua6f7\ua874\ua875"
+        r"\ua876\ua877\ua8ce\ua8cf\ua92f\ua95f\ua9c1\uaade"
+        r"\uaadf\uaaf0\uaaf1,]"
         r"(?=[^\W_])",
         ".",
         deteccao,
@@ -555,6 +581,24 @@ _HOMOGLIFOS = str.maketrans(
         "\u0251": "a", "\u0261": "g", "\u0585": "o", "\u0555": "O",
         "\u057d": "u", "\u13a0": "D", "\u13a1": "R", "\u13bb": "H",
         "\ua4ee": "A", "\ua4d0": "B", "\ua4d8": "K",
+        # Restantes do mesmo mecanismo: cirílico shha, grego
+        # digamma/koppa arcaico/yot e armênio seh/tiwn/vew/vo.
+        "\u04ba": "H", "\u03dc": "F", "\u03dd": "f",
+        "\u03d8": "Q", "\u03d9": "q", "\u03f3": "j",
+        "\u054d": "S", "\u054f": "T", "\u057f": "t",
+        "\u054e": "V", "\u057e": "v", "\u0548": "U",
+        "\u0578": "n",
+        # Copta latino-visual: alfa/vida/eie/zata/hate/iauda/kapa/
+        # laula/mi/ni/o/ro/sima/tau/upsilon/khi/omega.
+        "\u2c80": "A", "\u2c81": "a", "\u2c82": "B", "\u2c83": "b",
+        "\u2c88": "E", "\u2c89": "e", "\u2c8c": "Z", "\u2c8d": "z",
+        "\u2c8e": "H", "\u2c8f": "h", "\u2c92": "I", "\u2c93": "i",
+        "\u2c94": "K", "\u2c95": "k", "\u2c96": "L", "\u2c97": "l",
+        "\u2c98": "M", "\u2c99": "m", "\u2c9a": "N", "\u2c9b": "n",
+        "\u2c9e": "O", "\u2c9f": "o", "\u2ca2": "P", "\u2ca3": "p",
+        "\u2ca4": "C", "\u2ca5": "c", "\u2ca6": "T", "\u2ca7": "t",
+        "\u2ca8": "Y", "\u2ca9": "y", "\u2cac": "X", "\u2cad": "x",
+        "\u2cb0": "W", "\u2cb1": "w",
     }
 )
 
