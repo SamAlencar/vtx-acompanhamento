@@ -1422,5 +1422,120 @@ tarefas:
         self._agregar()
 
 
+    def test_followup6_rejeita_apresentacao_esquema_www_atsign(self):
+        # Variantes restantes do mesmo mecanismo sondadas só com
+        # sintético sobre a main pós-PR #33: separador repetido em
+        # forma de apresentação que o NFKC dobra em letra/dígito
+        # comum (sobrescrito, subscrito, circulado, romano, letra
+        # circulada/quadrada/parentesada, modificadora), esquema
+        # conhecido sem barra, "www" com espaço ou outro separador
+        # e contato "atsign" são o mesmo domínio/contato/URL
+        # ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "cliente\u00b2exemplo\u00b2com",
+            "cliente\u2082exemplo\u2082com",
+            "cliente\u2460exemplo\u2460com",
+            "cliente\u2160exemplo\u2160com",
+            "cliente\u2170exemplo\u2170com",
+            "cliente\u24b7exemplo\u24b7com",
+            "cliente\U0001f131exemplo\U0001f131com",
+            "cliente\u249dexemplo\u249dcom",
+            "cliente\u02b0exemplo\u02b0com",
+            "https:exemplo", "http:exemplo", "ftp:exemplo",
+            "mailto:contato", "tel:1234", "sms:1234",
+            "ws:exemplo", "wss:exemplo", "https: exemplo",
+            "mailto: contato", "www exemplo", "www-exemplo",
+            "www_exemplo", "www:exemplo", "www/exemplo",
+            "contato atsign exemplo", "contato at_sign exemplo",
+            "contato at sign exemplo", "contato at-sign exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: apresentação única ou espaçada,
+        # enumeração, hora, versão, símbolo espaçado, "www" no fim
+        # e rótulo com dois-pontos de palavra comum seguem
+        # legítimos.
+        for apelido in (
+            "Aurora\u00b2 Sul", "Projeto\u00b2", "Versao 2\u00b2",
+            "Aurora \u2160 Sul", "Capitulo \u2160", "Aurora::Sul",
+            "Aurora: Sul: Norte", "Aurora / Sul / Norte",
+            "Aurora \u2665 Sul \u2665 Norte", "Hora 12:30:45",
+            "Vers\u00e3o 1.2.3", "Projeto WWW", "www", "Nota: Sul",
+            "Aurora:Sul", "Data: 2026", "Projeto \u24b7 Sul",
+            "Projeto (a) Sul", "Aurora&Sul&Norte",
+            "Jean-Luc Picard", "Caf\u00e9", "Projeto #1 #2",
+            "Aurora--Sul--Norte", "Modulo1Alpha1Beta",
+            "Projeto Arroba", "Aurora, Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+    def test_revisor34_rejeita_apresentacao_ascii_esquema_www_pontuacao(self):
+        # Correção do revisor independente: sondagem limitada de
+        # variantes do mesmo mecanismo só com sintético reproduziu
+        # escapes da HEAD despachada — apresentação Lo/Ll/Lu que o
+        # NFKC dobra em ASCII (ordinal, ligadura, fullwidth,
+        # matemática, ℓ/K, micro), esquema conhecido fora da lista
+        # curta ou com ponto-e-vírgula/espaço/dois-pontos afim,
+        # "www" com qualquer pontuação ou espaçado letra a letra e
+        # "at__sign"/"atsigns".
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "cliente\u00aaexemplo\u00aacom",
+            "cliente\u00baexemplo\u00bacom",
+            "cliente\u00b5exemplo\u00b5com",
+            "cliente\ufb01exemplo\ufb01com",
+            "cliente\uff41exemplo\uff41com",
+            "cliente\U0001d41aexemplo\U0001d41acom",
+            "cliente\u2113exemplo\u2113com",
+            "cliente\u212aexemplo\u212acom",
+            "ssh:exemplo", "git:exemplo", "ldap:exemplo",
+            "callto:exemplo", "magnet:exemplo", "urn:exemplo",
+            "javascript:exemplo", "smtp:exemplo", "doi:exemplo",
+            "https;exemplo", "https\u2236exemplo",
+            "mailto contato", "https exemplo",
+            "h t t p s:exemplo", "data:texto/html",
+            "www;exemplo", "www|exemplo", "www#exemplo",
+            "www~exemplo", "www+exemplo", "www&exemplo",
+            "www(exemplo", "w w w exemplo",
+            "contato at__sign exemplo",
+            "contato atsigns exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: ordinal/enumeração, ligadura e letra
+        # matemática em palavra, rótulo com dois-pontos de palavra
+        # comum, "www" no fim/sozinho e "atsign" no fim seguem
+        # legítimos.
+        for apelido in (
+            "1\u00aa Fase", "2\u00ba Turno", "Fase\u00aa Sul",
+            "Projeto \ufb01nal", "\U0001d400urora Sul",
+            "Fase \U0001d400 Sul", "\u2113 Sul", "\u00b5 Sul",
+            "Nota: Sul", "Data: 2026", "Aurora:Sul", "Hora 12:30:45",
+            "Projeto WWW", "www", "WWW!", "W W W", "Git Sul",
+            "Feed Sul", "Projeto atsign", "Aurora, Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 if __name__ == "__main__":
     unittest.main()

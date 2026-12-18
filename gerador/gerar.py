@@ -525,6 +525,23 @@ def _contato_a_envolvente(texto: str) -> str:
 _CONECTORES_ROTULO = set("'\u2019\u02bc&+")
 
 
+def _eh_apresentacao_separador(caractere: str) -> bool:
+    # Forma de apresentação que o NFKC dobra em letra/dígito comum
+    # (ordinal ª/º, ligadura ﬁ/ﬀ, fullwidth ａ, matemática 𝐚,
+    # ℓ/K, sobrescrito/circulado/romano No/Nl, modificadora Lm e
+    # sinal micro µ) entre segmentos é o mesmo separador repetido;
+    # letra comum, acento e outro alfabeto (NFKC não dobra em
+    # ASCII) seguem parte do segmento, e apresentação única ou no
+    # início/fim segue enumeração legítima ("1ª Fase", "ﬁnal").
+    categoria = unicodedata.category(caractere)
+    if categoria in {"No", "Nl", "Lm"} or caractere == "\u00b5":
+        return True
+    if ord(caractere) <= 127 or not categoria.startswith("L"):
+        return False
+    dobrado = unicodedata.normalize("NFKC", caractere)
+    return bool(dobrado) and dobrado.isascii() and dobrado.isalnum()
+
+
 def _dominio_separador_repetido(texto: str) -> bool:
     for token in texto.split():
         segmentos: list[str] = []
@@ -532,7 +549,13 @@ def _dominio_separador_repetido(texto: str) -> bool:
         atual: list[str] = []
         for caractere in token:
             categoria = unicodedata.category(caractere)
-            if categoria[0] in "LNM" or caractere == "_":
+            # Forma de apresentação que dobra em letra/dígito comum
+            # entre segmentos é o mesmo separador repetido; dígito
+            # comum e marca de acento seguem parte do segmento.
+            if (
+                categoria[0] in "LNM"
+                and not _eh_apresentacao_separador(caractere)
+            ) or caractere == "_":
                 atual.append(caractere)
             elif separadores and not atual:
                 # Corrida de separadores ("::", "//", "##", "((",
@@ -551,9 +574,12 @@ def _dominio_separador_repetido(texto: str) -> bool:
             if segmentos[indice]
             and segmentos[indice + 1]
             and any(
-                unicodedata.category(glifo)[0] in "PS"
-                and unicodedata.category(glifo) not in {"Pd", "Pc"}
-                and glifo not in _CONECTORES_ROTULO
+                (
+                    unicodedata.category(glifo)[0] in "PS"
+                    and unicodedata.category(glifo) not in {"Pd", "Pc"}
+                    and glifo not in _CONECTORES_ROTULO
+                )
+                or _eh_apresentacao_separador(glifo)
                 for glifo in separador
             )
         ]
@@ -678,13 +704,43 @@ def _validar_apelido(apelido: Any) -> str:
         # contato ofuscado de rótulo único ("contato [at]/{at}/<at> exemplo",
         # "contato arroba exemplo") são o mesmo contato/URL.
         or re.search(r"(?i)\b[a-z][a-z0-9+.-]*\s*:\s*[/\\]", deteccao)
+        # Esquema conhecido sem barra ("https:exemplo",
+        # "mailto:contato", "ssh:exemplo", "urn:exemplo"), com
+        # dois-pontos afim/ponto-e-vírgula/espaço no lugar dos
+        # dois-pontos ("https;exemplo", "mailto contato") e "www"
+        # com espaço ou qualquer pontuação ("www exemplo",
+        # "www;exemplo", "www|exemplo") ou espaçado letra a letra
+        # ("w w w exemplo") são a mesma URL ofuscada; "Projeto WWW",
+        # "www" sozinho e rótulo com dois-pontos de palavra comum
+        # ("Nota: Sul", "Data: 2026") seguem legítimos.
+        or re.search(
+            r"(?i)\b(?:https?|ftp|mailto|tel|sms|wss?)"
+            r"(?:\s*[:\u2236\ua789;]\s*|\s+)\S",
+            deteccao,
+        )
+        or re.search(
+            r"(?i)\b(?:ssh|git|ldap|ldaps|callto|skype|magnet|urn"
+            r"|doi|javascript|vbscript|blob|smtp|imap|pop3|bitcoin"
+            r"|whatsapp|view-source)\s*[:\u2236\ua789]\s*\S",
+            deteccao,
+        )
+        or re.search(
+            r"(?i)\bh\s+t\s+t\s+p(?:\s+s)?\s*[:;]\s*\S"
+            r"|\bdata:[a-z][a-z0-9.+-]*/\S",
+            deteccao,
+        )
+        or re.search(
+            r"(?i)(?<![^\W_])(?:www|w\s+w\s+w)"
+            r"(?:\s*[^\w\s]\s*|_+|\s+)[^\W_]",
+            deteccao,
+        )
         or deteccao.startswith(("//", "\\\\"))
         or re.search(
             r"(?i)\S\s*(?:[\[\(\{<\u3010\u27e6\u00ab\u2039]\s*a\s*t"
             r"\s*[\]\)\}>\u3011\u27e7\u00bb\u203a]"
             r"|[\[\(\{<\u3010\u27e6\u00ab\u2039]\s*arroba"
             r"\s*[\]\)\}>\u3011\u27e7\u00bb\u203a]"
-            r"|\barroba\b|\bat\b|\ba\s+t\b|[-_]at[-_]|\u2100)\s*\S",
+            r"|\barroba\b|\bat\b|\ba\s+t\b|[-_]at[-_]|\bat[\s_-]*signs?\b|\u2100)\s*\S",
             deteccao,
         )
     ):
@@ -699,6 +755,11 @@ def _validar_apelido(apelido: Any) -> str:
     sem_espaco_ponto = re.sub(r"\s*\.\s*", ".", deteccao)
     if (
         _dominio_separador_repetido(deteccao)
+        # No original, antes de o NFKC dobrar forma de apresentação
+        # em letra/dígito comum: circulado/quadrado/parentesado e
+        # sobrescrito/romano repetidos entre segmentos são o mesmo
+        # separador; espaçado ou único segue enumeração legítima.
+        or _dominio_separador_repetido(apelido)
         or re.search(r"(?i)\bwww\s*\.", deteccao)
         or re.search(
         r"(?i)(?<![^\W_])[^\W_](?:[^\W_]|-(?=[^\W_]))*"
