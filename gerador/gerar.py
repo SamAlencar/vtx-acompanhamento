@@ -1136,6 +1136,15 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "builder", "tina", "when2meet", "fresha",
     "vagaro", "mindbody", "zenoti", "houzz",
     "thumbtack", "angi", "booksy", "treatwell",
+    # Construtor, bem-estar e serviços locais restantes também
+    # só recusam na forma de esquema ("duda:exemplo",
+    # "glofox:exemplo", "taskrabbit:exemplo",
+    # "phorest:exemplo"); rótulo com espaço ("Duda: Sul",
+    # "Glofox: Sul", "Taskrabbit: Sul", "Phorest: Sul") e nome
+    # sozinho seguem legítimos.
+    "duda", "glofox", "classpass", "wellhub",
+    "gympass", "taskrabbit", "bark", "checkatrade",
+    "phorest", "squareup",
 )
 
 
@@ -1889,6 +1898,15 @@ _ENTIDADES_SEPARADOR = {
     "HumpDownHump": "·", "HumpEqual": "·", "half": "·", "hamilt": "·",
     "hardcy": "·", "harrcir": "·", "hksearow": "·", "hkswarow": "·",
     "hoarr": "·", "homtht": "·",
+    # Entidade restante cirílica, matemática ou de relação
+    # ("https&Icy;exemplo", "https&imath;exemplo",
+    # "https&iprod;exemplo", "https&isinsv;exemplo") decodifica
+    # como separador na cópia de detecção; espaçada dos dois
+    # lados ("Nota &Icy; Sul") e pontuação de rótulo colada
+    # em palavra comum ("Feed&Icy;Sul") seguem legítimas.
+    "Icy": "·", "idcy": "·", "iecy": "·", "imath": "·",
+    "inodot": "·", "iprod": "·", "isindot": "·", "isins": "·",
+    "isinsv": "·", "iukcy": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.

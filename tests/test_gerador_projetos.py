@@ -3489,5 +3489,48 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+    def test_followup29_rejeita_esquema_e_entidade_restantes(self):
+        # Revisor corretor VTX-097 (watchdog 13:50), só com
+        # sintético: esquema de construtor, bem-estar e
+        # serviços locais restante e entidade restante
+        # cirílica, matemática ou de relação são a mesma
+        # URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "duda:exemplo", "glofox:exemplo", "classpass:exemplo", "wellhub:exemplo",
+            "gympass:exemplo", "taskrabbit:exemplo", "bark:exemplo", "checkatrade:exemplo",
+            "phorest:exemplo", "squareup:exemplo",
+            "https&Icy;exemplo", "https&idcy;exemplo", "https&iecy;exemplo",
+            "https&imath;exemplo", "https&inodot;exemplo", "https&iprod;exemplo",
+            "https&isindot;exemplo", "https&isins;exemplo", "https&isinsv;exemplo",
+            "https&iukcy;exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, nome sozinho,
+        # entidade espaçada ou de rótulo, versão, hora, ano,
+        # enumeração curta, placar, soma, atribuição,
+        # codificação espaçada, espaço codificado e pontuação
+        # de rótulo seguem legítimos.
+        for apelido in (
+            "Duda: Sul", "Glofox: Sul", "Taskrabbit: Sul", "Phorest: Sul",
+            "Duda Sul", "Bark Sul",
+            "Nota &Icy; Sul", "Feed&Icy;Sul", "Nota &imath; Sul", "Feed&imath;Sul",
+            "Versão 10.0.1.", "Hora 12:30:45", "Localhost 2026", "Localhost: 2026",
+            "Fases 1 2 3 4", "Placar 10-1", "Soma 127 + 1", "Data=2026",
+            "Projeto %40 Sul", "Cursor&ensp;Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 if __name__ == "__main__":
     unittest.main()
