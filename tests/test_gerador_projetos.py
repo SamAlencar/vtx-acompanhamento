@@ -885,6 +885,9 @@ tarefas:
             "cliente\u05c3exemplo\u05c3com",
             "cliente\u0589exemplo\u0589com",
             "cliente\u104bexemplo\u104bcom",
+            "cliente\u104aexemplo\u104acom",
+            "cliente\u1361exemplo\u1361com",
+            "cliente\u1802exemplo\u1802com",
             "cliente\u1362exemplo\u1362com",
             "cliente\u1803exemplo\u1803com",
             "cliente\u2e33exemplo\u2e33com",
@@ -970,6 +973,25 @@ tarefas:
             self._mutar_manifesto(
                 lambda m, a=apelido: (
                     m["projetos"][0].update(apelido="Horizonte"),
+                    m["projetos"][1].update(apelido=a),
+                )
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Cobertura explícita dos mapeamentos do produtor (revisor
+        # dedicado): grego nu/omega e cirílicos ucraniano/dze/ha/je.
+        for base, apelido in (
+            ("Vetor", "\u03bdetor"), ("Web", "\u03c9eb"),
+            ("Horizonte", "Hor\u0406zonte"),
+            ("Horizonte", "Hor\u0456zonte"),
+            ("Sul", "\u0405ul"), ("Sul", "\u0455ul"),
+            ("Horizonte", "\u04bborizonte"),
+            ("Janela", "\u0408anela"), ("Janela", "\u0458anela"),
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, b=base, a=apelido: (
+                    m["projetos"][0].update(apelido=b),
                     m["projetos"][1].update(apelido=a),
                 )
             )

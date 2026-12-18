@@ -177,3 +177,13 @@ dado novo. Pendência nomeada inalterada, dono Samuel: VTX-094, semana
 de uso real e decisão continuar/pivotar antes de cliente/repositório
 real. Sem A2 executada, custo, publicação, segredo, dado real ou
 pessoal, ou mudança administrativa; só sintético.
+
+Reconciliação do achado do revisor dedicado do ChatGPT (comentário
+7833492234 sobre a HEAD do produtor): regressões sintéticas explícitas
+para U+104A, U+1361 e U+1802 e para os mapeamentos de homóglifos grego
+nu/omega e cirílicos U+0406/U+0456/U+0405/U+0455/U+04BB/U+0408/U+0458.
+Frequência de acesso: o registro canônico desta execução é o do
+`vtx-core` (`registro/frequencia-acesso/2026-12.jsonl`, no PR de
+reconciliação VTX-097, onde produtor deste follow-up e revisor
+registram a execução); este repositório não mantém arquivo de
+frequência próprio, e nenhum registro foi fabricado aqui.
