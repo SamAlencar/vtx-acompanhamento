@@ -653,3 +653,21 @@ placar, soma, atribuição, codificação espaçada nem espaço
 codificado; a regressão
 `test_followup30_rejeita_esquema_e_entidade_restantes`
 (21 recusadas e 22 legítimas) é exclusivamente sintética.
+
+Follow-up 31 do revisor VTX-097 (rodada watchdog das
+14:20), só com sintético, fechou no mesmo gerador variantes
+restantes do mesmo mecanismo: esquema de restaurante e
+bem-estar/saúde restante na forma de esquema
+(`sevenrooms:exemplo`, `yelp:exemplo`, `noom:exemplo`,
+`fitbit:exemplo` e afins, na lista de palavra comum) e
+entidade restante cirílica, matemática ou de relação
+(`https&Lcy;exemplo`, `https&langd;exemplo`,
+`https&leq;exemplo`), sem sobrebloquear rótulo com espaço
+depois dos dois-pontos (`Sevenrooms: Sul`, `Yelp: Sul`,
+`Noom: Sul`, `Fitbit: Sul`), nome sozinho, entidade
+espaçada ou de rótulo (`Nota &Lcy; Sul`, `Feed&Lcy;Sul`),
+versão, hora, ano, enumeração curta, placar, soma,
+atribuição, codificação espaçada nem espaço codificado; a
+regressão
+`test_followup31_rejeita_esquema_e_entidade_restantes`
+(21 recusadas e 22 legítimas) é exclusivamente sintética.

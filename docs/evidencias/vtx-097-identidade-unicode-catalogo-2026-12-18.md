@@ -1775,3 +1775,41 @@ antes de cliente/repositório real. Sem A2, custo,
 publicação, segredo, dado real ou pessoal, ou mudança
 administrativa nem de configuração Cloudflare; só
 sintético.
+
+Follow-up 31 do revisor corretor independente VTX-097,
+rodada watchdog das 14:20, só com sintético: sondagem
+limitada de variantes restantes do mesmo mecanismo
+reproduziu escapes da HEAD despachada
+(`ff9592dd82471f5d5c36ac9e01e7872f2c865f17`) e fechou no
+mesmo gerador — esquema de restaurante e bem-estar/saúde
+restante na forma de esquema (`sevenrooms:exemplo`,
+`yelp:exemplo`, `noom:exemplo`, `fitbit:exemplo` e afins,
+na lista de palavra comum) e entidade restante cirílica,
+matemática ou de relação (`https&Lcy;exemplo`,
+`https&langd;exemplo`, `https&leq;exemplo`), sem
+sobrebloquear rótulo com espaço depois dos dois-pontos
+(`Sevenrooms: Sul`, `Yelp: Sul`, `Noom: Sul`,
+`Fitbit: Sul`), nome sozinho, entidade espaçada ou de
+rótulo (`Nota &Lcy; Sul`, `Feed&Lcy;Sul`), versão, hora,
+ano, enumeração curta, placar, soma, atribuição,
+codificação espaçada nem espaço codificado (regressão
+sintética nova
+`test_followup31_rejeita_esquema_e_entidade_restantes`, 21
+recusadas e 22 legítimas, regra espelhada em
+`gerador/README.md`). Reuso: mesmo gerador, fixture
+sintética `demo-org/*`, biblioteca canônica `backlog_lib`,
+testes `unittest` e workflows existentes; nenhuma skill,
+knowledge, script ou template adicional foi necessário e
+nenhum serviço, dependência ou dado novo entrou.
+Frequência de acesso: o registro canônico é o do
+`vtx-core` (`registro/frequencia-acesso/2026-12.jsonl`, no
+PR de reconciliação VTX-097); este repositório não mantém
+arquivo de frequência próprio, e nenhum registro foi
+fabricado aqui. VTX-097 segue parcial nomeada, não
+concluída, com `em andamento` preservado na reconciliação
+do core. Pendência nomeada inalterada, dono Samuel:
+VTX-094, semana de uso real e decisão continuar/pivotar
+antes de cliente/repositório real. Sem A2, custo,
+publicação, segredo, dado real ou pessoal, ou mudança
+administrativa nem de configuração Cloudflare; só
+sintético.
