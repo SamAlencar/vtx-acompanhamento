@@ -2635,5 +2635,225 @@ tarefas:
         self._agregar()
 
 
+    def test_followup17_rejeita_esquema_entidade_e_host_misto(self):
+        # Follow-up do produtor, só com sintético: esquema de
+        # gestão/dados, pagamento, desenvolvimento, IA, mídia,
+        # editor/terminal e rede/casa conectada restante,
+        # entidade de seta diagonal/símbolo/fração/sobrescrito/
+        # latina acentuada restante, "localhost" com pontuação
+        # mista ou repetida espaçada, IPv4 privado com ponto
+        # misto espaçado e MAC com separador misto, repetido ou
+        # espaçado são a mesma URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "zoho:exemplo", "odoo:exemplo", "sap:exemplo",
+            "workday:exemplo", "servicenow:exemplo", "databricks:exemplo",
+            "tableau:exemplo", "looker:exemplo", "powerbi:exemplo",
+            "metabase:exemplo", "superset:exemplo", "airflow:exemplo",
+            "dbt:exemplo", "fivetran:exemplo", "airbyte:exemplo",
+            "stripe:exemplo", "paypal:exemplo", "pix:exemplo",
+            "nubank:exemplo", "wise:exemplo", "revolut:exemplo",
+            "monzo:exemplo", "cashapp:exemplo", "venmo:exemplo",
+            "zelle:exemplo", "alipay:exemplo", "github:exemplo",
+            "codeberg:exemplo", "sourceforge:exemplo", "circleci:exemplo",
+            "travisci:exemplo", "buildkite:exemplo", "teamcity:exemplo",
+            "argocd:exemplo", "helm:exemplo", "terraform:exemplo",
+            "pulumi:exemplo", "ansible:exemplo", "puppet:exemplo",
+            "chef:exemplo", "chatgpt:exemplo", "claude:exemplo",
+            "copilot:exemplo", "poe:exemplo", "qq:exemplo",
+            "icq:exemplo", "hbomax:exemplo", "appletv:exemplo",
+            "discoveryplus:exemplo", "espn:exemplo", "globoplay:exemplo",
+            "intellij:exemplo", "rio:exemplo", "contour:exemplo",
+            "foot:exemplo", "xterm:exemplo", "konsole:exemplo",
+            "cmder:exemplo", "conemu:exemplo", "mintty:exemplo",
+            "cygwin:exemplo", "chromecast:exemplo", "roku:exemplo",
+            "sonos:exemplo", "alexa:exemplo", "echo:exemplo",
+            "nest:exemplo", "ring:exemplo", "arlo:exemplo",
+            "wyze:exemplo", "eufy:exemplo", "blink:exemplo",
+            "reolink:exemplo", "hikvision:exemplo", "dahua:exemplo",
+            "ubiquiti:exemplo", "unifi:exemplo", "mikrotik:exemplo",
+            "cisco:exemplo", "juniper:exemplo", "aruba:exemplo",
+            "fortinet:exemplo", "sophos:exemplo", "watchguard:exemplo",
+            "sonicwall:exemplo", "checkpoint:exemplo", "paloalto:exemplo",
+            "meraki:exemplo", "netgear:exemplo", "tplink:exemplo",
+            "dlink:exemplo", "linksys:exemplo", "asus:exemplo",
+            "wireless:exemplo", "wifi:exemplo", "ethernet:exemplo",
+            "fiber:exemplo", "ont:exemplo", "onu:exemplo",
+            "firestick:exemplo", "shield:exemplo", "homepod:exemplo",
+            "googlehome:exemplo", "appletvplus:exemplo", "starplus:exemplo",
+            "telecine:exemplo", "https&nearr;exemplo", "https&searr;exemplo",
+            "https&swarr;exemplo", "https&nwarr;exemplo", "https&envelope;exemplo",
+            "https&bigstar;exemplo", "https&sun;exemplo", "https&moon;exemplo",
+            "https&cloud;exemplo", "https&umbrella;exemplo", "https&snowman;exemplo",
+            "https&pencil;exemplo", "https&scissors;exemplo", "https&heart;exemplo",
+            "https&frac12;exemplo", "https&frac14;exemplo", "https&frac34;exemplo",
+            "https&sup1;exemplo", "https&sup2;exemplo", "https&sup3;exemplo",
+            "https&agrave;exemplo", "https&eacute;exemplo", "https&ccedil;exemplo",
+            "https&atilde;exemplo", "https&ouml;exemplo", "https&szlig;exemplo",
+            "https&aelig;exemplo", "https&oslash;exemplo", "https&aring;exemplo",
+            "https&eth;exemplo", "https&thorn;exemplo", "https&yuml;exemplo",
+            "localhost - = 8080", "localhost ! . 8080", "localhost -= 8080",
+            "localhost - =8080", "localhost.. 8080", "localhost-- 8080",
+            "localhost - - 8080", "localhost . . 8080", "localhost : : 8080",
+            "localhost,, 8080", "localhost , , 8080", "127 -. 0 -. 0 -. 1",
+            "127 . - 0 . - 0 . - 1", "127 - . 0 - . 0 - . 1", "192 -. 168 -. 1 -. 1",
+            "172 -. 16 -. 0 -. 1", "10 -. 0 -. 0 -. 1", "aa bb-cc dd-ee ff",
+            "aa-bb cc-dd ee-ff", "aa--bb--cc--dd--ee--ff", "aa__bb__cc__dd__ee__ff",
+            "aa - bb - cc - dd - ee - ff", "aa : bb : cc : dd : ee : ff", "aa_ bb_ cc_ dd_ ee_ ff",
+            "aabb ccdd-eeff", "aabb--ccdd--eeff", "aa++bb++cc++dd++ee++ff",
+            "aa  bb-cc  dd-ee  ff",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, nome sozinho,
+        # entidade espaçada ou de rótulo, ano espaçado, versão
+        # inclusive com ponto misto, hora, ano, enumeração,
+        # placar, soma, atribuição e pontuação de rótulo seguem
+        # legítimos.
+        for apelido in (
+            "Zoho: Sul", "Wise: Sul", "Echo: Sul",
+            "Chef: Sul", "Rio: Sul", "Claude: Sul",
+            "Github: Sul", "Wifi: Sul", "Zoho Sul",
+            "Switch Sul", "Nota &nearr; Sul", "Feed&nearr;Sul",
+            "Nota &agrave; Sul", "Feed&agrave;Sul", "Nota &frac12; Sul",
+            "Feed&frac12;Sul", "Nota &envelope; Sul", "Feed&envelope;Sul",
+            "Localhost - - 2026", "Localhost . . 2026", "Localhost -= Sul",
+            "Localhost - = Sul", "Localhost: : Sul", "Localhost,, Sul",
+            "Localhost—2026", "Versão 10 -. 0 -. 0 -. 1", "Versão 10 . - 0 . - 0 . - 1",
+            "Versão 10  0  0  1", "Versão 10.0.1.", "Fases 1 -. 2 -. 3 -. 4",
+            "Placar 10-.1", "Soma 127 -. 1", "Fase aa bb-cc",
+            "Fase aa--bb", "Fase aabb--ccdd", "Hora 12:30:45",
+            "Hora 12 : 30 : 45", "10:20:30:40", "Localhost 2026",
+            "Localhost: 2026", "Localhost 12", "Fases 1 2 3 4",
+            "Placar 10-1", "Placar 10--1", "Soma 127 + 1",
+            "Soma 127 $ 1", "Data=2026", "Projeto %40 Sul",
+            "Nota &alpha; Sul", "Cursor&ensp;Sul", "Feed&alpha;Sul",
+            "Feed!Sul", "Arquivo/Sul", "Git+SSH Sul",
+            "Basecamp: Sul", "Airtable: Sul", "Meet: Sul",
+            "Local: Sul", "Camera: Sul", "Enumeração 127, 0, 0, 1",
+            "127 1", "10 0 1", "192 168 1",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
+    def test_followup18_rejeita_esquema_entidade_e_host_misto(self):
+        # Correção do revisor independente, só com sintético:
+        # esquema de gestão/RH, pagamento, comércio,
+        # produto/dados, observabilidade, IA, conteúdo e
+        # correio restante, entidade de aspas, ligadura ou
+        # letra latina acentuada restante, IPv4 privado/
+        # loopback com ponto misto espaçado ou colado e MAC
+        # com outra pontuação espaçada, mista ou repetida são
+        # a mesma URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "netsuite:exemplo", "bamboohr:exemplo", "greenhouse:exemplo", "lever:exemplo",
+            "ashby:exemplo", "rippling:exemplo", "gusto:exemplo", "deel:exemplo", "plaid:exemplo",
+            "mercury:exemplo", "ramp:exemplo", "brex:exemplo", "n26:exemplo", "bunq:exemplo",
+            "starling:exemplo", "qonto:exemplo", "sumup:exemplo", "square:exemplo",
+            "lightspeed:exemplo", "toast:exemplo", "clover:exemplo", "shopify:exemplo",
+            "woocommerce:exemplo", "magento:exemplo", "bigcommerce:exemplo", "wix:exemplo",
+            "squarespace:exemplo", "webflow:exemplo", "framer:exemplo", "bubble:exemplo",
+            "glide:exemplo", "softr:exemplo", "productboard:exemplo", "amplitude:exemplo",
+            "mixpanel:exemplo", "heap:exemplo", "fullstory:exemplo", "hotjar:exemplo",
+            "logrocket:exemplo", "sentry:exemplo", "datadog:exemplo", "newrelic:exemplo",
+            "splunk:exemplo", "pagerduty:exemplo", "opsgenie:exemplo", "launchdarkly:exemplo",
+            "optimizely:exemplo", "segment:exemplo", "rudderstack:exemplo", "hightouch:exemplo",
+            "census:exemplo", "mode:exemplo", "sigma:exemplo", "preset:exemplo",
+            "lightdash:exemplo", "redash:exemplo", "snowplow:exemplo", "posthog:exemplo",
+            "pendo:exemplo", "appcues:exemplo", "affinity:exemplo", "clay:exemplo",
+            "apollo:exemplo", "outreach:exemplo", "salesloft:exemplo", "gong:exemplo",
+            "chorus:exemplo", "fireflies:exemplo", "otter:exemplo", "fathom:exemplo",
+            "grain:exemplo", "loom:exemplo", "vidyard:exemplo", "wistia:exemplo", "mux:exemplo",
+            "cloudinary:exemplo", "imgix:exemplo", "uploadcare:exemplo", "filestack:exemplo",
+            "apify:exemplo", "modal:exemplo", "replicate:exemplo", "huggingface:exemplo",
+            "openai:exemplo", "anthropic:exemplo", "cohere:exemplo", "mistral:exemplo",
+            "groq:exemplo", "pinecone:exemplo", "weaviate:exemplo", "qdrant:exemplo",
+            "chroma:exemplo", "milvus:exemplo", "langchain:exemplo", "wandb:exemplo",
+            "mlflow:exemplo", "prefect:exemplo", "dagster:exemplo", "temporal:exemplo",
+            "inngest:exemplo", "hasura:exemplo", "directus:exemplo", "strapi:exemplo",
+            "sanity:exemplo", "contentful:exemplo", "storyblok:exemplo", "prismic:exemplo",
+            "payload:exemplo", "keystone:exemplo", "workable:exemplo", "smartrecruiters:exemplo",
+            "icims:exemplo", "taleo:exemplo", "successfactors:exemplo", "oraclecloud:exemplo",
+            "dynamics:exemplo", "powerapps:exemplo", "sharepoint:exemplo", "outlook:exemplo",
+            "gmail:exemplo", "yahoo:exemplo", "icloudmail:exemplo", "proton:exemplo",
+            "tuta:exemplo", "freshworks:exemplo", "front:exemplo", "https&lsquo;exemplo",
+            "https&rsquo;exemplo", "https&sbquo;exemplo", "https&ldquo;exemplo",
+            "https&rdquo;exemplo", "https&bdquo;exemplo", "https&OElig;exemplo",
+            "https&oelig;exemplo", "https&Scaron;exemplo", "https&scaron;exemplo",
+            "https&fnof;exemplo", "https&Aacute;exemplo", "https&Acirc;exemplo",
+            "https&Auml;exemplo", "https&Egrave;exemplo", "https&Ecirc;exemplo",
+            "https&Euml;exemplo", "https&Igrave;exemplo", "https&Iacute;exemplo",
+            "https&Icirc;exemplo", "https&Iuml;exemplo", "https&Ntilde;exemplo",
+            "https&Ograve;exemplo", "https&Oacute;exemplo", "https&Ocirc;exemplo",
+            "https&Otilde;exemplo", "https&Ugrave;exemplo", "https&Uacute;exemplo",
+            "https&Ucirc;exemplo", "https&Uuml;exemplo", "https&Yacute;exemplo",
+            "https&aacute;exemplo", "https&acirc;exemplo", "https&auml;exemplo",
+            "https&ecirc;exemplo", "https&euml;exemplo", "https&igrave;exemplo",
+            "https&iacute;exemplo", "https&icirc;exemplo", "https&iuml;exemplo",
+            "https&ntilde;exemplo", "https&ograve;exemplo", "https&oacute;exemplo",
+            "https&ocirc;exemplo", "https&otilde;exemplo", "https&ugrave;exemplo",
+            "https&uacute;exemplo", "https&ucirc;exemplo", "https&uuml;exemplo",
+            "https&yacute;exemplo", "127 ,. 0 ,. 0 ,. 1", "127 ., 0 ., 0 ., 1",
+            "127 ;. 0 ;. 0 ;. 1", "127 :. 0 :. 0 :. 1", "127 _. 0 _. 0 _. 1", "127 /. 0 /. 0 /. 1",
+            "127 |. 0 |. 0 |. 1", "127 +. 0 +. 0 +. 1", "127 =. 0 =. 0 =. 1", "127 ~. 0 ~. 0 ~. 1",
+            "127 *. 0 *. 0 *. 1", "127 !. 0 !. 0 !. 1", "127 $. 0 $. 0 $. 1", "127 %. 0 %. 0 %. 1",
+            "127 ^. 0 ^. 0 ^. 1", "127 &. 0 &. 0 &. 1", "192 ,. 168 ,. 1 ,. 1", "127-.0-.0-.1",
+            "127.-0.-0.-1", "127;.0;.0;.1", "192-.168-.1-.1", "172-.16-.0-.1", "169-.254-.1-.1",
+            "aa , bb , cc , dd , ee , ff", "aa ; bb ; cc ; dd ; ee ; ff",
+            "aa | bb | cc | dd | ee | ff", "aa / bb / cc / dd / ee / ff",
+            "aa ~ bb ~ cc ~ dd ~ ee ~ ff", "aa * bb * cc * dd * ee * ff",
+            "aa + bb + cc + dd + ee + ff", "aa = bb = cc = dd = ee = ff",
+            "aa . . bb . . cc . . dd . . ee . . ff", "aa - . bb - . cc - . dd - . ee - . ff",
+            "aa , , bb , , cc , , dd , , ee , , ff", "aabb , ccdd , eeff",
+            "aabb . . ccdd . . eeff",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, nome sozinho,
+        # entidade espaçada ou de rótulo, versão inclusive com
+        # ponto misto e ponto final, hora inclusive espaçada,
+        # ano espaçado, enumeração curta, placar, soma de duas
+        # partes, atribuição, codificação espaçada dos dois
+        # lados, espaço codificado virando rótulo com espaço e
+        # pontuação de rótulo seguem legítimos.
+        for apelido in (
+            "Square: Sul", "Front: Sul", "Mode: Sul", "Heap: Sul", "Clay: Sul", "Lever: Sul",
+            "Toast: Sul", "Bubble: Sul", "Sigma: Sul", "Census: Sul", "Segment: Sul",
+            "Temporal: Sul", "Sanity: Sul", "Payload: Sul", "Outlook: Sul", "Gmail: Sul",
+            "Shopify Sul", "Sentry Sul", "Nota &lsquo; Sul", "Feed&lsquo;Sul", "Nota &aacute; Sul",
+            "Feed&aacute;Sul", "Nota &OElig; Sul", "Feed&OElig;Sul", "Versão 10 ,. 0 ,. 0 ,. 1",
+            "Versão 10-.0-.0-.1", "Versão 10 -. 0 -. 0 -. 1", "Versão 10.0.1.",
+            "Fases 1 ,. 2 ,. 3 ,. 4", "Placar 10-.1", "Placar 10-1", "Soma 127-.1", "Soma 127 + 1",
+            "Hora 12 :. 30 :. 45", "Hora 12:30:45", "Hora 12 : 30 : 45", "Hora 12 , 30 , 45",
+            "Fase aa , bb , cc", "Fase aabb , ccdd", "Fase aa bb-cc", "Localhost - - 2026",
+            "Localhost . . 2026", "Localhost 2026", "Localhost: 2026", "Localhost 12",
+            "Fases 1 2 3 4", "Data=2026", "Projeto %40 Sul", "Nota &alpha; Sul", "Cursor&ensp;Sul",
+            "Feed&alpha;Sul", "Feed!Sul", "Arquivo/Sul", "Git+SSH Sul", "Enumeração 127, 0, 0, 1",
+            "127 1", "10 0 1", "192 168 1", "Wise: Sul", "Echo: Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
 if __name__ == "__main__":
     unittest.main()
