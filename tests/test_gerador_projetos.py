@@ -1946,5 +1946,108 @@ tarefas:
         self._agregar()
 
 
+    def test_followup11_rejeita_esquema_registrado_e_entidade_caixa(self):
+        # Follow-up do produtor, só com sintético: esquema
+        # registrado ou de aplicativo restante, transporte
+        # extensível de esquema conhecido ("https+foo:",
+        # "https-foo:"), entidade nomeada em outra caixa ou
+        # restante ("&COLON;", "&verbar;"), "www" com quatro
+        # letras ou sublinhado espaçado, "localhost" com porta
+        # espaçada, IPv4 curto com ponto final ou privado com
+        # sublinhado/hífen e endereço MAC são a mesma
+        # URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "aim:contato", "content:exemplo", "did:exemplo", "finger:exemplo", "fish:exemplo",
+            "gg:contato", "hxxp:exemplo", "hxxps:exemplo", "icon:exemplo", "ipn:exemplo",
+            "jar:exemplo", "lastfm:exemplo", "lbry:exemplo", "message:exemplo", "modem:exemplo",
+            "mumble:exemplo", "notes:exemplo", "oid:exemplo", "onenote:exemplo", "pack:exemplo",
+            "payment:exemplo", "payto:exemplo", "platform:exemplo", "query:exemplo",
+            "rediss:exemplo", "res:exemplo", "resource:exemplo", "rmi:exemplo", "rtspu:exemplo",
+            "secondlife:exemplo", "sgn:exemplo", "shttp:exemplo", "simpleledger:exemplo",
+            "snews:exemplo", "spiffe:exemplo", "submit:exemplo", "teamspeak:exemplo",
+            "tftp:exemplo", "things:exemplo", "thismessage:exemplo", "udp:exemplo",
+            "unreal:exemplo", "ut2004:exemplo", "ventrilo:exemplo", "videotex:exemplo",
+            "vsls:exemplo", "webcal:exemplo", "wtai:exemplo", "wyciwyg:exemplo", "xfire:exemplo",
+            "xri:exemplo", "ymsgr:exemplo", "attachment:exemplo", "bitcoincash:exemplo",
+            "browserext:exemplo", "dhttp:exemplo", "dpp:exemplo", "dtn:exemplo", "dyn:exemplo",
+            "example:exemplo", "facetime-audio:exemplo", "gemini:exemplo", "ham:exemplo",
+            "hcp:exemplo", "ipps:exemplo", "irc6:exemplo", "itms:exemplo", "jms:exemplo",
+            "keyparc:exemplo", "lvlt:exemplo", "msnim:exemplo", "msrps:exemplo", "mvn:exemplo",
+            "ocf:exemplo", "openpgp4fpr:exemplo", "palm:exemplo", "pkcs11:exemplo", "pwid:exemplo",
+            "qb:exemplo", "quic-transport:exemplo", "rtmfp:exemplo", "rtspt:exemplo",
+            "soldat:exemplo", "teliaeid:exemplo", "tool:exemplo", "v-event:exemplo", "ves:exemplo",
+            "viewpoint:exemplo", "wpid:exemplo", "xcon-userid:exemplo", "linear:exemplo",
+            "figma:exemplo", "miro:exemplo", "canva:exemplo", "trello:exemplo", "asana:exemplo",
+            "jira:exemplo", "confluence:exemplo", "gitlab:exemplo", "bitbucket:exemplo",
+            "docker:exemplo", "kubernetes:exemplo", "k8s:exemplo", "cockroachdb:exemplo",
+            "arangodb:exemplo", "etcd:exemplo", "nats:exemplo", "pulsar:exemplo",
+            "rabbitmq:exemplo", "activemq:exemplo", "zeromq:exemplo", "zmq:exemplo",
+            "thrift:exemplo", "http2:exemplo", "h2c:exemplo", "quic:exemplo", "webrtc:exemplo",
+            "rtmp:exemplo", "rtmps:exemplo", "hls:exemplo", "dash:exemplo", "srt:exemplo",
+            "rist:exemplo", "ndi:exemplo", "obs:exemplo", "applemusic:exemplo", "netflix:exemplo",
+            "primevideo:exemplo", "hulu:exemplo", "disneyplus:exemplo", "paramountplus:exemplo",
+            "peacock:exemplo", "max:exemplo", "crunchyroll:exemplo", "vimeo:exemplo",
+            "dailymotion:exemplo", "rumble:exemplo", "odysee:exemplo", "peertube:exemplo",
+            "mastodon:exemplo", "bluesky:exemplo", "bsky:exemplo", "threads:exemplo",
+            "instagram:exemplo", "facebook:exemplo", "twitter:exemplo", "linkedin:exemplo",
+            "pinterest:exemplo", "reddit:exemplo", "tiktok:exemplo", "snapchat:exemplo",
+            "tumblr:exemplo", "flickr:exemplo", "vk:exemplo", "wechat:exemplo", "line:exemplo",
+            "kakaotalk:exemplo", "threema:exemplo", "briar:exemplo", "simplex:exemplo",
+            "wire:exemplo", "wickr:exemplo", "tox:exemplo", "jami:exemplo", "nextcloud:exemplo",
+            "owncloud:exemplo", "seafile:exemplo", "syncthing:exemplo", "resilio:exemplo",
+            "hyper:exemplo", "ed2k:exemplo", "g2:exemplo", "gnutella:exemplo", "kazaa:exemplo",
+            "dcpp:exemplo", "adc:exemplo", "dchub:exemplo", "https+foo:exemplo", "ftp+foo:exemplo",
+            "ssh+foo:exemplo", "file+foo:documento", "mailto+foo:contato", "ws+foo:exemplo",
+            "https-foo:exemplo", "file-foo:documento", "feed-foo:exemplo", "https&COLON;exemplo",
+            "https&Colon;exemplo", "contato&COMMAT;exemplo", "exemplo&Period;com",
+            "https&TAB;exemplo", "https&NEWLINE;exemplo", "https&verbar;exemplo",
+            "file&verbar;documento", "https&horbar;foo:exemplo", "mailto&UnderBar;contato",
+            "https&midast;exemplo", "https&star;exemplo", "wwww exemplo", "vvvv exemplo",
+            "www_ exemplo", "localhost: 8080", "localhost :443", "localhost: 80", "127.1.",
+            "10.0.1.", "192.168.1.", "127_0_0_1", "10_0_0_1", "10-0-0-1", "172_16_0_1",
+            "172-16-0-1", "192_168_1", "192-168-1", "169_254_1_1", "00:11:22:33:44:55",
+            "aa-bb-cc-dd-ee-ff",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço depois dos
+        # dois-pontos, palavra comum/nome sozinho, versão, hora,
+        # ano ("Localhost: 2026"), enumeração, atribuição,
+        # codificação espaçada dos dois lados, espaço codificado
+        # virando rótulo com espaço e pontuação de rótulo seguem
+        # legítimos.
+        for apelido in (
+            "Cursor: Sul", "Atom: Sul", "Feed..: Sul", "Content: Sul", "Message: Sul",
+            "Notes: Sul", "Payment: Sul", "Platform: Sul", "Query: Sul", "Resource: Sul",
+            "Things: Sul", "Tool: Sul", "Example: Sul", "Max: Sul", "Wire: Sul", "Line: Sul",
+            "Dash: Sul", "Obs: Sul", "Aim: Sul", "Did: Sul", "Finger: Sul", "Fish: Sul",
+            "Icon: Sul", "Jar: Sul", "Modem: Sul", "Oid: Sul", "Pack: Sul", "Res: Sul", "Udp: Sul",
+            "Unreal: Sul", "Webcal: Sul", "Xri: Sul", "Gemini: Sul", "Linear: Sul", "Figma: Sul",
+            "Docker: Sul", "Quic: Sul", "Rtmp: Sul", "Hls: Sul", "Netflix: Sul", "Mastodon: Sul",
+            "Instagram: Sul", "Reddit: Sul", "Nextcloud: Sul", "Hyper: Sul", "Ed2k: Sul",
+            "Wire Sul", "Max Sul", "Podcast Sul", "Versão 1.2.3", "Versão 10.0.1.", "Versão 127.1",
+            "Hora 12:30:45", "Fase 01:02:03:04", "Fases 1;2;3;4", "Data=2026", "Feed!Sul",
+            "Feed+Sul", "Arquivo/Sul", "Projeto WWW", "Projeto WWWW", "WWWW", "W3 Sul",
+            "Localhost: Sul", "Localhost: 2026", "Localhost 2026", "Nota &colon; Sul",
+            "Projeto %40 Sul", "Cursor&#32;Sul", "Nota&TAB;Sul", "Nota&Tab;Sul",
+            "Nota &verbar; Sul", "Projeto &verbar; Sul", "&colonial Sul", "&ampersand Sul",
+            "Git+SSH Sul", "Git+Foo Sul", "HTTPS+Foo Sul", "Feed-Sul: Norte", "Feed+Sul: Norte",
+            "Aurora:Sul", "Nota..:Sul", "Jean-Luc Picard", "Nota&horbar;Sul", "https-exemplo",
+            "O'Brien",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
 if __name__ == "__main__":
     unittest.main()
