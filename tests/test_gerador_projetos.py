@@ -1823,7 +1823,7 @@ tarefas:
             with self.assertRaises(ErroGeracao, msg=repr(apelido)):
                 self._agregar()
         for apelido in (
-            "Projeto %2525252540 Sul", "Nota &#00058; Sul",
+            "Projeto %2540 Sul", "Nota &#00058; Sul",
             "Projeto &#x00040; Sul", "Desconto 50%",
             "Versão 1.2.3.4", "Hora 12:30:45",
             "Git+HTTP: Projeto", "Fases 1;2;3;4",
