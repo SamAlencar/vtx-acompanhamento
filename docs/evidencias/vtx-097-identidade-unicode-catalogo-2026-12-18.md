@@ -1851,3 +1851,42 @@ antes de cliente/repositório real. Sem A2, custo,
 publicação, segredo, dado real ou pessoal, ou mudança
 administrativa nem de configuração Cloudflare; só
 sintético.
+
+Revisão follow-up 33 do revisor independente VTX-097,
+rodada watchdog das 14:20, só com sintético: sondagem
+limitada de variantes restantes do mesmo mecanismo
+reproduziu escapes da HEAD despachada e fechou no mesmo
+gerador — esquema de viagem, entrega, transporte e
+marketplace restante na forma de esquema
+(`priceline:exemplo`, `kayak:exemplo`,
+`ubereats:exemplo`, `uber:exemplo` e afins, na lista de
+palavra comum) e entidade restante cirílica, matemática
+ou de relação (`https&Ncy;exemplo`,
+`https&ncap;exemplo`, `https&ngeq;exemplo`), sem
+sobrebloquear rótulo com espaço depois dos dois-pontos
+(`Priceline: Sul`, `Kayak: Sul`, `Ubereats: Sul`,
+`Uber: Sul`), nome sozinho, entidade espaçada ou de
+rótulo (`Nota &Ncy; Sul`, `Feed&Ncy;Sul`), versão,
+hora, ano, enumeração curta, placar, soma, atribuição,
+codificação espaçada nem espaço codificado (regressão
+sintética nova
+`test_followup33_rejeita_esquema_e_entidade_restantes`, 21
+recusadas e 22 legítimas, regra espelhada em
+`gerador/README.md`). Reuso: mesmo gerador, fixture
+sintética `demo-org/*`, biblioteca canônica
+`backlog_lib`, testes `unittest` e workflows existentes;
+nenhuma skill, knowledge, script ou template adicional
+foi necessário e nenhum serviço, dependência ou dado
+novo entrou. Frequência de acesso: o registro canônico
+é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de
+reconciliação VTX-097); este repositório não mantém
+arquivo de frequência próprio, e nenhum registro foi
+fabricado aqui. VTX-097 segue parcial nomeada, não
+concluída, com `em andamento` preservado na
+reconciliação do core. Pendência nomeada inalterada,
+dono Samuel: VTX-094, semana de uso real e decisão
+continuar/pivotar antes de cliente/repositório real.
+Sem A2, custo, publicação, segredo, dado real ou
+pessoal, ou mudança administrativa nem de configuração
+Cloudflare; só sintético.

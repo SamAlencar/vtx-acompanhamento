@@ -689,3 +689,21 @@ placar, soma, atribuição, codificação espaçada nem espaço
 codificado; a regressão
 `test_followup32_rejeita_esquema_e_entidade_restantes`
 (21 recusadas e 22 legítimas) é exclusivamente sintética.
+
+Revisão follow-up 33 do revisor VTX-097 (rodada watchdog
+das 14:20), só com sintético, fechou no mesmo gerador
+variantes restantes do mesmo mecanismo: esquema de
+viagem, entrega, transporte e marketplace restante na
+forma de esquema (`priceline:exemplo`, `kayak:exemplo`,
+`ubereats:exemplo`, `uber:exemplo` e afins, na lista de
+palavra comum) e entidade restante cirílica, matemática
+ou de relação (`https&Ncy;exemplo`, `https&ncap;exemplo`,
+`https&ngeq;exemplo`), sem sobrebloquear rótulo com
+espaço depois dos dois-pontos (`Priceline: Sul`,
+`Kayak: Sul`, `Ubereats: Sul`, `Uber: Sul`), nome
+sozinho, entidade espaçada ou de rótulo
+(`Nota &Ncy; Sul`, `Feed&Ncy;Sul`), versão, hora, ano,
+enumeração curta, placar, soma, atribuição, codificação
+espaçada nem espaço codificado; a regressão
+`test_followup33_rejeita_esquema_e_entidade_restantes`
+(21 recusadas e 22 legítimas) é exclusivamente sintética.

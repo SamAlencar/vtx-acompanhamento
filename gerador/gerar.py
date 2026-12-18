@@ -1173,6 +1173,15 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "tripadvisor", "booking", "expedia", "airbnb",
     "vrbo", "skyscanner", "doordash", "grubhub",
     "deliveroo", "ifood", "rappi", "hostelworld",
+    # Revisão follow-up 33: viagem, entrega, transporte e
+    # marketplace restantes também só recusam na forma de
+    # esquema ("priceline:exemplo", "kayak:exemplo",
+    # "ubereats:exemplo", "uber:exemplo"); rótulo com espaço
+    # ("Priceline: Sul", "Kayak: Sul", "Ubereats: Sul",
+    # "Uber: Sul") e nome sozinho seguem legítimos.
+    "priceline", "kayak", "agoda", "trivago",
+    "ubereats", "justeat", "swiggy", "uber",
+    "lyft", "bolt", "decolar", "shopee",
 )
 
 
@@ -1963,6 +1972,16 @@ _ENTIDADES_SEPARADOR = {
     "Mcy": "·", "Map": "·", "mcomma": "·", "maltese": "·",
     "mcy": "·", "midcir": "·", "minusb": "·", "minusd": "·",
     "mnplus": "·",
+    # Revisão follow-up 33: entidade restante cirílica,
+    # matemática ou de relação ("https&Ncy;exemplo",
+    # "https&ncap;exemplo", "https&nedot;exemplo",
+    # "https&ngeq;exemplo") decodifica como separador na
+    # cópia de detecção; espaçada dos dois lados
+    # ("Nota &Ncy; Sul") e pontuação de rótulo colada em
+    # palavra comum ("Feed&Ncy;Sul") seguem legítimas.
+    "Ncy": "·", "NJcy": "·", "ncap": "·", "ncup": "·",
+    "ncy": "·", "nedot": "·", "nequiv": "·", "ngeq": "·",
+    "ngt": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.
