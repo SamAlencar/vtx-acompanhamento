@@ -1145,6 +1145,16 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "duda", "glofox", "classpass", "wellhub",
     "gympass", "taskrabbit", "bark", "checkatrade",
     "phorest", "squareup",
+    # Agendamento, bem-estar/saúde e restaurante restantes
+    # também só recusam na forma de esquema
+    # ("schedulicity:exemplo", "strava:exemplo",
+    # "calm:exemplo", "opentable:exemplo"); rótulo com
+    # espaço ("Schedulicity: Sul", "Strava: Sul",
+    # "Calm: Sul", "Opentable: Sul") e nome sozinho seguem
+    # legítimos.
+    "schedulicity", "vcita", "timely", "appointy",
+    "supersaas", "strava", "peloton", "headspace",
+    "calm", "betterhelp", "opentable", "resy",
 )
 
 
@@ -1907,6 +1917,15 @@ _ENTIDADES_SEPARADOR = {
     "Icy": "·", "idcy": "·", "iecy": "·", "imath": "·",
     "inodot": "·", "iprod": "·", "isindot": "·", "isins": "·",
     "isinsv": "·", "iukcy": "·",
+    # Entidade restante cirílica ou matemática
+    # ("https&Jcy;exemplo", "https&jmath;exemplo",
+    # "https&kappav;exemplo") decodifica como separador na
+    # cópia de detecção; espaçada dos dois lados
+    # ("Nota &Jcy; Sul") e pontuação de rótulo colada em
+    # palavra comum ("Feed&Jcy;Sul") seguem legítimas.
+    "Jcy": "·", "Jsercy": "·", "Jukcy": "·", "jcy": "·",
+    "jmath": "·", "jsercy": "·", "jukcy": "·", "kappav": "·",
+    "kgreen": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.
