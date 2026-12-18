@@ -2995,5 +2995,100 @@ tarefas:
         self._agregar()
 
 
+    def test_followup21_rejeita_esquema_e_entidade_restantes(self):
+        # Follow-up VTX-097, só com sintético: esquema de
+        # RH/contratação, atendimento, agendamento/formulário,
+        # evento e construtor interno restante e entidade
+        # restante de letra matemática, espaço negativo, ligadura
+        # ou forma geométrica são a mesma URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "jazzhr:exemplo", "breezy:exemplo", "recruitee:exemplo", "teamtailor:exemplo",
+            "pinpoint:exemplo", "homerun:exemplo", "freshteam:exemplo", "keka:exemplo",
+            "olark:exemplo", "smartsupp:exemplo", "jivochat:exemplo", "tidio:exemplo",
+            "chatwoot:exemplo", "kayako:exemplo", "gorgias:exemplo", "gladly:exemplo",
+            "kustomer:exemplo", "youcanbookme:exemplo", "appointlet:exemplo", "bookafy:exemplo",
+            "picktime:exemplo", "koalendar:exemplo", "tidycal:exemplo", "zcal:exemplo",
+            "fillout:exemplo", "formstack:exemplo", "wufoo:exemplo", "gravityforms:exemplo",
+            "formidable:exemplo", "ninjaforms:exemplo", "microsoftforms:exemplo", "tooljet:exemplo",
+            "lowcoder:exemplo", "jetadmin:exemplo", "forestadmin:exemplo", "internalio:exemplo",
+            "oysterhr:exemplo", "papayaglobal:exemplo", "multiplierhr:exemplo", "velocityglobal:exemplo",
+            "heydoc:exemplo", "zocdoc:exemplo", "doctolib:exemplo", "calendlyapp:exemplo",
+            "oncehub:exemplo", "scheduleonce:exemplo", "bookwhen:exemplo", "eventbrite:exemplo",
+            "meetup:exemplo", "luma:exemplo", "partiful:exemplo", "splash:exemplo",
+            "hopin:exemplo", "airmeet:exemplo", "goldcast:exemplo", "https&Aopf;exemplo",
+            "https&Bopf;exemplo", "https&Copf;exemplo", "https&Dopf;exemplo", "https&Eopf;exemplo",
+            "https&Fopf;exemplo", "https&Gopf;exemplo", "https&Hopf;exemplo", "https&Iopf;exemplo",
+            "https&Jopf;exemplo", "https&Kopf;exemplo", "https&Lopf;exemplo", "https&Mopf;exemplo",
+            "https&Nopf;exemplo", "https&Oopf;exemplo", "https&Popf;exemplo", "https&Qopf;exemplo",
+            "https&Ropf;exemplo", "https&Sopf;exemplo", "https&Topf;exemplo", "https&Uopf;exemplo",
+            "https&Vopf;exemplo", "https&Wopf;exemplo", "https&Xopf;exemplo", "https&Yopf;exemplo",
+            "https&Zopf;exemplo", "https&aopf;exemplo", "https&bopf;exemplo", "https&copf;exemplo",
+            "https&dopf;exemplo", "https&eopf;exemplo", "https&fopf;exemplo", "https&gopf;exemplo",
+            "https&hopf;exemplo", "https&iopf;exemplo", "https&jopf;exemplo", "https&kopf;exemplo",
+            "https&lopf;exemplo", "https&mopf;exemplo", "https&nopf;exemplo", "https&oopf;exemplo",
+            "https&popf;exemplo", "https&qopf;exemplo", "https&ropf;exemplo", "https&sopf;exemplo",
+            "https&topf;exemplo", "https&uopf;exemplo", "https&vopf;exemplo", "https&wopf;exemplo",
+            "https&xopf;exemplo", "https&yopf;exemplo", "https&zopf;exemplo", "https&Ascr;exemplo",
+            "https&Bscr;exemplo", "https&Cscr;exemplo", "https&Dscr;exemplo", "https&Escr;exemplo",
+            "https&Fscr;exemplo", "https&Gscr;exemplo", "https&Hscr;exemplo", "https&Iscr;exemplo",
+            "https&Jscr;exemplo", "https&Kscr;exemplo", "https&Lscr;exemplo", "https&Mscr;exemplo",
+            "https&Nscr;exemplo", "https&Oscr;exemplo", "https&Pscr;exemplo", "https&Qscr;exemplo",
+            "https&Rscr;exemplo", "https&Sscr;exemplo", "https&Tscr;exemplo", "https&Uscr;exemplo",
+            "https&Vscr;exemplo", "https&Wscr;exemplo", "https&Xscr;exemplo", "https&Yscr;exemplo",
+            "https&Zscr;exemplo", "https&ascr;exemplo", "https&bscr;exemplo", "https&cscr;exemplo",
+            "https&dscr;exemplo", "https&escr;exemplo", "https&fscr;exemplo", "https&gscr;exemplo",
+            "https&hscr;exemplo", "https&iscr;exemplo", "https&jscr;exemplo", "https&kscr;exemplo",
+            "https&lscr;exemplo", "https&mscr;exemplo", "https&nscr;exemplo", "https&oscr;exemplo",
+            "https&pscr;exemplo", "https&qscr;exemplo", "https&rscr;exemplo", "https&sscr;exemplo",
+            "https&tscr;exemplo", "https&uscr;exemplo", "https&vscr;exemplo", "https&wscr;exemplo",
+            "https&xscr;exemplo", "https&yscr;exemplo", "https&zscr;exemplo", "https&Afr;exemplo",
+            "https&Bfr;exemplo", "https&Cfr;exemplo", "https&Dfr;exemplo", "https&Efr;exemplo",
+            "https&Ffr;exemplo", "https&Gfr;exemplo", "https&Hfr;exemplo", "https&Ifr;exemplo",
+            "https&Jfr;exemplo", "https&Kfr;exemplo", "https&Lfr;exemplo", "https&Mfr;exemplo",
+            "https&Nfr;exemplo", "https&Ofr;exemplo", "https&Pfr;exemplo", "https&Qfr;exemplo",
+            "https&Rfr;exemplo", "https&Sfr;exemplo", "https&Tfr;exemplo", "https&Ufr;exemplo",
+            "https&Vfr;exemplo", "https&Wfr;exemplo", "https&Xfr;exemplo", "https&Yfr;exemplo",
+            "https&Zfr;exemplo", "https&afr;exemplo", "https&bfr;exemplo", "https&cfr;exemplo",
+            "https&dfr;exemplo", "https&efr;exemplo", "https&ffr;exemplo", "https&gfr;exemplo",
+            "https&hfr;exemplo", "https&ifr;exemplo", "https&jfr;exemplo", "https&kfr;exemplo",
+            "https&lfr;exemplo", "https&mfr;exemplo", "https&nfr;exemplo", "https&ofr;exemplo",
+            "https&pfr;exemplo", "https&qfr;exemplo", "https&rfr;exemplo", "https&sfr;exemplo",
+            "https&tfr;exemplo", "https&ufr;exemplo", "https&vfr;exemplo", "https&wfr;exemplo",
+            "https&xfr;exemplo", "https&yfr;exemplo", "https&zfr;exemplo", "https&NonBreakingSpace;exemplo",
+            "https&NegativeVeryThinSpace;exemplo", "https&NegativeThinSpace;exemplo", "https&NegativeMediumSpace;exemplo", "https&NegativeThickSpace;exemplo",
+            "https&fjlig;exemplo", "https&blacksquare;exemplo", "https&whitesquare;exemplo", "https&blacktriangle;exemplo",
+            "https&whitetriangle;exemplo", "https&blackcircle;exemplo", "https&whitecircle;exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, nome sozinho,
+        # entidade espaçada ou de rótulo, versão, hora, ano,
+        # enumeração curta, placar, soma, atribuição,
+        # codificação espaçada, espaço codificado e pontuação
+        # de rótulo seguem legítimos.
+        for apelido in (
+            "Jazzhr: Sul", "Tidio: Sul", "Youcanbookme: Sul", "Fillout: Sul",
+            "Tooljet: Sul", "Eventbrite: Sul", "Jazzhr Sul", "Tooljet Sul",
+            "Nota &Aopf; Sul", "Feed&Aopf;Sul", "Nota &Ascr; Sul", "Feed&Ascr;Sul",
+            "Nota &blacksquare; Sul", "Feed&blacksquare;Sul", "Versão 10 ., 0 ., 0 ., 1", "Versão 10.0.1.",
+            "Hora 12:30:45", "Hora 12 : 30 : 45", "Localhost - - 2026", "Localhost 2026",
+            "Localhost: 2026", "Localhost 12", "Fases 1 2 3 4", "Fase aa ., bb ., cc",
+            "Placar 10-1", "Soma 127 + 1", "Data=2026", "Projeto %40 Sul",
+            "Nota &alpha; Sul", "Cursor&ensp;Sul", "Feed&alpha;Sul", "Feed!Sul",
+            "Arquivo/Sul", "Git+SSH Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 if __name__ == "__main__":
     unittest.main()
