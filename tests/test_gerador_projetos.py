@@ -782,5 +782,46 @@ tarefas:
         self._agregar()
 
 
+    def test_followup_rejeita_separador_contato_e_small_caps(self):
+        # Variantes do mesmo mecanismo fora da HEAD mesclada do PR
+        # #28, reproduzidas pelo revisor do PR #757 do vtx-core só
+        # com sintético: domínio com operador bullet, vírgula
+        # ideográfica/fullwidth e elipse entre letras, contato
+        # {at}/<at>/[a t]/℀ de rótulo único e apelido em small caps
+        # duplicando o comum.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "cliente\u2219exemplo\u2219com",
+            "cliente\u3001exemplo\u3001com",
+            "cliente\uff0cexemplo\uff0ccom",
+            "cliente\u2026exemplo\u2026com",
+            "contato {at} exemplo",
+            "contato<at>exemplo",
+            "contato [a t] exemplo",
+            "contato\u2100exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._mutar_manifesto(
+            lambda m: m["projetos"][1].update(apelido="\u1d00urora")
+        )
+        with self.assertRaises(ErroGeracao):
+            self._agregar()
+        # Sem sobrebloqueio: vírgula/espaço e versão seguem legítimos.
+        for apelido in ("Aurora, Sul", "Aurora 2.0", "Projeto Arroba"):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
 if __name__ == "__main__":
     unittest.main()
