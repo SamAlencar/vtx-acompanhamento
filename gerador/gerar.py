@@ -1015,6 +1015,30 @@ _ESQUEMAS_PALAVRA_COMUM = (
     "oncehub", "scheduleonce", "bookwhen", "eventbrite",
     "meetup", "luma", "partiful", "splash",
     "hopin", "airmeet", "goldcast",
+    # Recrutamento, avaliação, desenho, projeto, correio,
+    # identidade e cofre restantes também só recusam na forma
+    # de esquema ("bullhorn:exemplo", "figjam:exemplo",
+    # "shortcut:exemplo", "klaviyo:exemplo", "auth0:exemplo",
+    # "bitwarden:exemplo"); rótulo com espaço ("Bullhorn: Sul",
+    # "Figjam: Sul", "Auth0: Sul") e nome sozinho seguem
+    # legítimos.
+    "bullhorn", "jobvite", "wellfound", "crunchbase",
+    "producthunt", "capterra", "trustpilot", "glassdoor",
+    "indeed", "ziprecruiter", "monster", "careerbuilder",
+    "simplyhired", "dice", "flexjobs", "huntr",
+    "teal", "simplify", "jobscan", "kickresume",
+    "novoresume", "figjam", "mural", "excalidraw",
+    "tldraw", "whimsical", "lucidchart", "drawio",
+    "creately", "gliffy", "smartdraw", "cacoo",
+    "shortcut", "clubhouse", "pivotal", "redmine",
+    "bugzilla", "mantis", "youtrack", "polymail",
+    "activecampaign", "drip", "klaviyo", "mailgun",
+    "sparkpost", "mandrill", "customerio", "iterable",
+    "braze", "onesignal", "pusher", "ably",
+    "pubnub", "clerk", "auth0", "okta",
+    "onelogin", "pingidentity", "jumpcloud", "duo",
+    "lastpass", "bitwarden", "dashlane", "keeper",
+    "nordpass", "protonpass", "enpass",
 )
 
 
@@ -1672,6 +1696,22 @@ _ENTIDADES_SEPARADOR = {
     "NonBreakingSpace": "·", "NegativeVeryThinSpace": "·", "NegativeThinSpace": "·", "NegativeMediumSpace": "·",
     "NegativeThickSpace": "·", "fjlig": "·", "blacksquare": "·", "whitesquare": "·",
     "blacktriangle": "·", "whitetriangle": "·", "blackcircle": "·", "whitecircle": "·",
+    # Entidade restante de ligadura, bloco, caixa, ângulo,
+    # letra hebraica/matemática, número, telefone ou forma
+    # geométrica ("https&ffilig;exemplo",
+    # "https&blacklozenge;exemplo", "https&angle;exemplo",
+    # "https&aleph;exemplo", "https&numero;exemplo") decodifica
+    # como separador na cópia de detecção; espaçada dos dois
+    # lados ("Nota &ffilig; Sul") e pontuação de rótulo colada
+    # em palavra comum ("Feed&ffilig;Sul") seguem legítimas.
+    "ffilig": "·", "ffllig": "·", "filig": "·", "fllig": "·",
+    "blacklozenge": "·", "blk12": "·", "blk14": "·", "blk34": "·",
+    "block": "·", "boxH": "·", "boxV": "·", "angle": "·",
+    "angrt": "·", "aleph": "·", "beth": "·", "gimel": "·",
+    "daleth": "·", "wp": "·", "ell": "·", "hbar": "·",
+    "planckh": "·", "numero": "·", "telrec": "·", "blank": "·",
+    "squ": "·", "squf": "·", "triangledown": "·", "lozf": "·",
+    "marker": "·", "target": "·", "Diamond": "·", "diamsuit": "·",
 }
 # Percentual comum ("%40") e percentual unicode antigo
 # ("%u0040", "%u003a") colados são o mesmo separador.

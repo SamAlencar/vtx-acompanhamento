@@ -3090,5 +3090,70 @@ tarefas:
         self.manifesto.write_text(original, encoding="utf-8")
         self._agregar()
 
+    def test_followup22_rejeita_esquema_e_entidade_restantes(self):
+        # Correção do revisor VTX-097, só com sintético: esquema
+        # de recrutamento, avaliação, desenho, projeto, correio,
+        # identidade e cofre restante e entidade restante de
+        # ligadura, bloco, caixa, ângulo, letra
+        # hebraica/matemática, número, telefone ou forma
+        # geométrica são a mesma URL/contato ofuscado.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "bullhorn:exemplo", "jobvite:exemplo", "wellfound:exemplo", "crunchbase:exemplo",
+            "producthunt:exemplo", "capterra:exemplo", "trustpilot:exemplo", "glassdoor:exemplo",
+            "indeed:exemplo", "ziprecruiter:exemplo", "monster:exemplo", "careerbuilder:exemplo",
+            "simplyhired:exemplo", "dice:exemplo", "flexjobs:exemplo", "huntr:exemplo",
+            "teal:exemplo", "simplify:exemplo", "jobscan:exemplo", "kickresume:exemplo",
+            "novoresume:exemplo", "figjam:exemplo", "mural:exemplo", "excalidraw:exemplo",
+            "tldraw:exemplo", "whimsical:exemplo", "lucidchart:exemplo", "drawio:exemplo",
+            "creately:exemplo", "gliffy:exemplo", "smartdraw:exemplo", "cacoo:exemplo",
+            "shortcut:exemplo", "clubhouse:exemplo", "pivotal:exemplo", "redmine:exemplo",
+            "bugzilla:exemplo", "mantis:exemplo", "youtrack:exemplo", "polymail:exemplo",
+            "activecampaign:exemplo", "drip:exemplo", "klaviyo:exemplo", "mailgun:exemplo",
+            "sparkpost:exemplo", "mandrill:exemplo", "customerio:exemplo", "iterable:exemplo",
+            "braze:exemplo", "onesignal:exemplo", "pusher:exemplo", "ably:exemplo",
+            "pubnub:exemplo", "clerk:exemplo", "auth0:exemplo", "okta:exemplo",
+            "onelogin:exemplo", "pingidentity:exemplo", "jumpcloud:exemplo", "duo:exemplo",
+            "lastpass:exemplo", "bitwarden:exemplo", "dashlane:exemplo", "keeper:exemplo",
+            "nordpass:exemplo", "protonpass:exemplo", "enpass:exemplo", "https&ffilig;exemplo",
+            "https&ffllig;exemplo", "https&filig;exemplo", "https&fllig;exemplo", "https&blacklozenge;exemplo",
+            "https&blk12;exemplo", "https&blk14;exemplo", "https&blk34;exemplo", "https&block;exemplo",
+            "https&boxH;exemplo", "https&boxV;exemplo", "https&angle;exemplo", "https&angrt;exemplo",
+            "https&aleph;exemplo", "https&beth;exemplo", "https&gimel;exemplo", "https&daleth;exemplo",
+            "https&wp;exemplo", "https&ell;exemplo", "https&hbar;exemplo", "https&planckh;exemplo",
+            "https&numero;exemplo", "https&telrec;exemplo", "https&blank;exemplo", "https&squ;exemplo",
+            "https&squf;exemplo", "https&triangledown;exemplo", "https&lozf;exemplo", "https&marker;exemplo",
+            "https&target;exemplo", "https&Diamond;exemplo", "https&diamsuit;exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        # Sem sobrebloqueio: rótulo com espaço, nome sozinho,
+        # entidade espaçada ou de rótulo, versão, hora, ano,
+        # enumeração curta, placar, soma, atribuição,
+        # codificação espaçada, espaço codificado e pontuação
+        # de rótulo seguem legítimos.
+        for apelido in (
+            "Bullhorn: Sul", "Figjam: Sul", "Shortcut: Sul", "Klaviyo: Sul",
+            "Auth0: Sul", "Bitwarden: Sul", "Bullhorn Sul", "Auth0 Sul",
+            "Nota &ffilig; Sul", "Feed&ffilig;Sul", "Nota &angle; Sul", "Feed&angle;Sul",
+            "Nota &blacklozenge; Sul", "Feed&blacklozenge;Sul", "Versão 10 ., 0 ., 0 ., 1", "Versão 10.0.1.",
+            "Hora 12:30:45", "Hora 12 : 30 : 45", "Localhost - - 2026", "Localhost 2026",
+            "Localhost: 2026", "Localhost 12", "Fases 1 2 3 4", "Fase aa ., bb ., cc",
+            "Placar 10-1", "Soma 127 + 1", "Data=2026", "Projeto %40 Sul",
+            "Nota &alpha; Sul", "Cursor&ensp;Sul", "Feed&alpha;Sul", "Feed!Sul",
+            "Arquivo/Sul", "Git+SSH Sul",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
 if __name__ == "__main__":
     unittest.main()
