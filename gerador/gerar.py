@@ -436,8 +436,31 @@ def _validar_apelido(apelido: Any) -> str:
         .replace("\u3002", ".")
         .replace("\uff61", ".")
     )
-    if "@" in deteccao or "://" in deteccao or deteccao.casefold().startswith(
-        "www."
+    # Ponto médio/grego/katakana/rúnico/bullet entre letras é o mesmo
+    # separador de domínio ("cliente·exemplo·com"); espaçado
+    # ("Aurora · Sul") segue separador legítimo de rótulo. Barras de
+    # fração/divisão e contrabarra de operador são a mesma barra.
+    deteccao = re.sub(
+        r"(?<=[^\W_])[\u00b7\u0387\u2027\u22c5\u30fb\u16eb\u2022]"
+        r"(?=[^\W_])",
+        ".",
+        deteccao,
+    ).translate(
+        {0x2044: "/", 0x2215: "/", 0x29F8: "/", 0x29F6: "/", 0x29F5: "\\"}
+    )
+    if (
+        "@" in deteccao
+        or "://" in deteccao
+        or deteccao.casefold().startswith("www.")
+        # Esquema com uma barra/contrabarra ou protocol-relative
+        # ("https:/exemplo", "https:\\exemplo", "//exemplo") e
+        # contato ofuscado de rótulo único ("contato [at] exemplo",
+        # "contato arroba exemplo") são o mesmo contato/URL.
+        or re.search(r"(?i)\b[a-z][a-z0-9+.-]*\s*:\s*[/\\]", deteccao)
+        or deteccao.startswith(("//", "\\\\"))
+        or re.search(
+            r"(?i)\S\s*(?:\[at\]|\(at\)|\barroba\b)\s*\S", deteccao
+        )
     ):
         raise ErroGeracao("apelido não pode ser contato nem URL")
     # Domínio nu ou espaçado também é contato/URL, não rótulo:
@@ -452,17 +475,38 @@ def _validar_apelido(apelido: Any) -> str:
         sem_espaco_ponto,
     ):
         raise ErroGeracao("apelido não pode ser contato nem URL")
-    for sequencia in re.findall(r"\d[\d\s().-]*\d|\d", apelido):
+    # Na cópia NFKC: dígito circulado/sobrescrito vira dígito comum,
+    # então documento/telefone nessas grafias conta igual.
+    for sequencia in re.findall(r"\d[\d\s().-]*\d|\d", deteccao):
         if sum(c.isdigit() for c in sequencia) >= 8:
             raise ErroGeracao("apelido não pode conter documento nem telefone")
     _validar_texto(apelido, "projeto.apelido")
     return apelido
 
 
+# Homóglifos cirílicos/gregos de letras latinas: só para a chave de
+# duplicidade — apelido legítimo em outro alfabeto continua aceito,
+# mas "Аurora" (А cirílico) não coexiste com "Aurora".
+_HOMOGLIFOS = str.maketrans(
+    {
+        "\u0410": "A", "\u0430": "a", "\u0412": "B", "\u0415": "E",
+        "\u0435": "e", "\u041a": "K", "\u043a": "k", "\u041c": "M",
+        "\u041d": "H", "\u041e": "O", "\u043e": "o", "\u0420": "P",
+        "\u0440": "p", "\u0421": "C", "\u0441": "c", "\u0422": "T",
+        "\u0442": "t", "\u0425": "X", "\u0445": "x", "\u0443": "y",
+        "\u0391": "A", "\u03b1": "a", "\u0392": "B", "\u0395": "E",
+        "\u0397": "H", "\u0399": "I", "\u039a": "K", "\u039c": "M",
+        "\u039d": "N", "\u039f": "O", "\u03bf": "o", "\u03a1": "P",
+        "\u03c1": "p", "\u03a4": "T", "\u03c4": "t", "\u03a7": "X",
+        "\u03c7": "x", "\u0396": "Z",
+    }
+)
+
+
 def _chave_apelido(apelido: str) -> str:
     # NFKC: "Ａurora" fullwidth é o mesmo apelido que "Aurora".
     normalizado = unicodedata.normalize("NFKC", apelido)
-    return " ".join(normalizado.split()).casefold()
+    return " ".join(normalizado.translate(_HOMOGLIFOS).split()).casefold()
 
 
 def _validar_nome_repositorio(nome: Any) -> str:
@@ -557,10 +601,36 @@ def _validar_snapshot(backlog: Path, modulo: Any, identificador: str) -> None:
     cru, id duplicado sobrescrevia em silêncio e status desconhecido do
     mestre era coagido para "a fazer" pela biblioteca canônica.
     """
+    # Nome de arquivo em grafia divergente (caixa, .yml, dígitos
+    # fullwidth) seria ignorado em silêncio pelo padrão canônico:
+    # diário/mestre assim não pode fingir que não existe.
+    for arquivo in backlog.iterdir():
+        nome = unicodedata.normalize("NFKC", arquivo.name)
+        if arquivo.name != nome and (
+            nome.casefold() == "projeto.yaml"
+            or re.fullmatch(r"\d{4}-\d{2}-\d{2}\.ya?ml", nome.casefold())
+        ):
+            raise ErroGeracao(
+                "arquivo de backlog em grafia divergente: " + identificador
+            )
+        if arquivo.name.casefold() == "projeto.yaml" and arquivo.name != (
+            "projeto.yaml"
+        ):
+            raise ErroGeracao(
+                "arquivo de backlog em grafia divergente: " + identificador
+            )
+        if re.fullmatch(
+            r"\d{4}-\d{2}-\d{2}\.ya?ml", arquivo.name.casefold()
+        ) and not re.fullmatch(r"\d{4}-\d{2}-\d{2}\.yaml", arquivo.name):
+            raise ErroGeracao(
+                "arquivo de backlog em grafia divergente: " + identificador
+            )
     mestre = _ler_yaml_snapshot(backlog / "projeto.yaml", modulo, identificador)
     if not isinstance(mestre, dict):
         raise ErroGeracao("backlog mestre inválido no snapshot: " + identificador)
-    _sanitizar_fases(mestre.get("fases") if mestre.get("fases") is not None else [])
+    fases = _sanitizar_fases(
+        mestre.get("fases") if mestre.get("fases") is not None else []
+    )
     tarefas = mestre.get("tarefas") if mestre.get("tarefas") is not None else []
     if not isinstance(tarefas, list):
         raise ErroGeracao("tarefas inválidas no snapshot: " + identificador)
@@ -575,7 +645,14 @@ def _validar_snapshot(backlog: Path, modulo: Any, identificador: str) -> None:
     # dependência inexistente ou em caixa divergente viraria elo
     # quebrado no painel em silêncio. O documento base admite
     # dependência externa ao recorte, por isso a exigência é daqui.
+    ids_fases = {fase["id"] for fase in fases}
     for tarefa in tarefas:
+        # Referência de fase também casa exatamente: fullwidth, caixa
+        # divergente ou fase inexistente viraria elo quebrado.
+        if "fase" in tarefa and tarefa["fase"] not in ids_fases:
+            raise ErroGeracao(
+                "fase sem correspondente no snapshot: " + identificador
+            )
         for dependencia in tarefa.get("depende_de") or []:
             if dependencia not in ids_mestre:
                 raise ErroGeracao(
@@ -712,7 +789,7 @@ def agregar_repositorios(
                 raise ErroGeracao("caminho local escapa da raiz de repositórios") from erro
             # Duplicidade também sem caixa/normalização: em sistema de
             # arquivos que ignora caixa, grafias distintas são a mesma pasta.
-            chave_caminho = unicodedata.normalize("NFC", str(pasta)).casefold()
+            chave_caminho = unicodedata.normalize("NFKC", str(pasta)).casefold()
             if pasta in caminhos or chave_caminho in caminhos_chaves:
                 raise ErroGeracao("caminho local de repositório duplicado")
             backlog_dir = pasta / "backlog"

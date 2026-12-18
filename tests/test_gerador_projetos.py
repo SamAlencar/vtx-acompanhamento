@@ -707,5 +707,80 @@ tarefas:
         self._agregar()
 
 
+    def test_revisor_rejeita_variantes_identidade_e_referencia(self):
+        # Variantes do mesmo mecanismo reproduzidas pelo revisor só
+        # com sintético na HEAD do produtor: domínio com ponto
+        # médio/grego/katakana/bullet, contato [at]/(at)/arroba de
+        # rótulo único, documento em dígito circulado/sobrescrito,
+        # esquema com uma barra e apelido com homóglifo cirílico
+        # duplicando o comum; fase de tarefa e nome de arquivo do
+        # snapshot em grafia divergente escapavam em silêncio.
+        original = self.manifesto.read_text(encoding="utf-8")
+        for apelido in (
+            "cliente\u00b7exemplo\u00b7com",
+            "cliente\u0387exemplo\u0387com",
+            "cliente\u30fbexemplo\u30fbcom",
+            "cliente\u2022exemplo\u2022com",
+            "www\u00b7exemplo",
+            "contato [at] exemplo",
+            "contato(at)exemplo",
+            "contato arroba exemplo",
+            "Aurora \u2460\u2461\u2462\u2463\u2464\u2465\u2466\u2467",
+            "Aurora \u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078",
+            "https:/exemplo",
+            "https:\\\\exemplo",
+            "//exemplo",
+        ):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(apelido)):
+                self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._mutar_manifesto(
+            lambda m: m["projetos"][1].update(apelido="\u0410urora")
+        )
+        with self.assertRaises(ErroGeracao):
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        projeto = self.repos / "aurora-app/backlog/projeto.yaml"
+        original_projeto = projeto.read_text(encoding="utf-8")
+        for fase in ("\uff261", "f1", "F99", "F1 "):
+            projeto.write_text(
+                "projeto: x\nfases: [{id: F1, nome: Sintética}]\n"
+                "tarefas:\n  - {id: APP-1, titulo: ok, fase: "
+                + repr(fase).replace("'", '"')
+                + ", status: a fazer}\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ErroGeracao, msg=repr(fase)):
+                self._agregar()
+        projeto.write_text(original_projeto, encoding="utf-8")
+        backlog = self.repos / "aurora-app/backlog"
+        for nome in (
+            "2026-12-17.yml",
+            "2026-12-17.YAML",
+            "\uff12\uff10\uff12\uff16-12-17.yaml",
+            "Projeto.yaml",
+        ):
+            divergente = backlog / nome
+            divergente.write_text(
+                'data: "2026-12-17"\ntarefas: []\n', encoding="utf-8"
+            )
+            with self.assertRaises(ErroGeracao, msg=nome):
+                self._agregar()
+            divergente.unlink()
+        # Sem sobrebloqueio: separador espaçado, versão e fase exata.
+        for apelido in ("Aurora \u00b7 Sul", "Aurora 2.0", "Projeto Arroba"):
+            self.manifesto.write_text(original, encoding="utf-8")
+            self._mutar_manifesto(
+                lambda m, a=apelido: m["projetos"][0].update(apelido=a)
+            )
+            self._agregar()
+        self.manifesto.write_text(original, encoding="utf-8")
+        self._agregar()
+
+
 if __name__ == "__main__":
     unittest.main()

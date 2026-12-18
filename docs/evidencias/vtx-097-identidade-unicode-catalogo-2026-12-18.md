@@ -72,3 +72,23 @@ bibliotecas, dependências e serviços novos: nenhum.
 Dono: Samuel. Sem A2 executada, custo, publicação, segredo, dado
 real ou pessoal de cliente, ou mudança administrativa; só sintético.
 Produtor não revisa nem mescla o próprio PR.
+
+## Correção do revisor independente
+
+Sondagem do revisor só com sintético na HEAD do produtor reproduziu
+variantes do mesmo mecanismo: domínio com ponto
+médio/grego/katakana/bullet entre letras (`cliente·exemplo·com`),
+contato ofuscado de rótulo único (`contato [at] exemplo`,
+`contato(at)exemplo`, `contato arroba exemplo`), documento em dígito
+circulado/sobrescrito, esquema com uma barra/contrabarra ou
+protocol-relative, apelido com homóglifo cirílico duplicando o comum,
+`fase` de tarefa do snapshot fullwidth/caixa divergente/inexistente e
+arquivo de backlog em grafia divergente (`.yml`, caixa, dígitos
+fullwidth) ignorado em silêncio. Fechadas no mesmo gerador sem
+sobre-bloquear separador espaçado (`Aurora · Sul`), apelido com versão
+nem fase exata; regressão sintética nova do revisor, suíte local
+26/26 com a biblioteca canônica. Ruff indisponível local (declarado);
+o CI do PR é a evidência integral na HEAD final exata. Reuso: mesmo
+gerador, fixture sintética e biblioteca canônica; nenhum serviço,
+dependência ou dado novo. Pendência nomeada inalterada, dono Samuel:
+VTX-094, semana de uso real e decisão continuar/pivotar.
