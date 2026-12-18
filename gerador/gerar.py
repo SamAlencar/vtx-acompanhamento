@@ -595,6 +595,106 @@ def _dominio_separador_repetido(texto: str) -> bool:
     return False
 
 
+# Esquema conhecido sem barra é URL/contato ofuscado, não rótulo.
+# Inequívoco ("https", "ssh", "mailto") recusa com qualquer
+# pontuação colada no lugar dos dois-pontos ("https|exemplo",
+# "https?exemplo", "mailto_contato") e, nos de contato/central,
+# também com espaço ("mailto contato", "callto contato"); hífen e
+# conector de rótulo seguem ligando palavra ("Git-Exemplo"). De
+# palavra comum ("data:", "file:", "feed:", "news:", "geo:",
+# "about:", "chrome:", "tag:", "tv:") só recusa na forma de
+# esquema, dois-pontos colado no valor sem espaço ("file:documento",
+# "geo:-23,-46", "web+exemplo:valor"); rótulo com espaço depois dos
+# dois-pontos ("Data: 2026", "Feed: Sul", "Arquivo: documento") e
+# palavra comum sozinha ("Feed Sul", "Git Sul") seguem legítimos.
+_ESQUEMAS_INEQUIVOCOS = (
+    "https", "http", "ftp", "ftps", "sftp", "mailto", "tel", "sms",
+    "ws", "wss", "ssh", "git", "ldap", "ldaps", "callto", "skype",
+    "magnet", "urn", "doi", "javascript", "vbscript", "blob",
+    "smtp", "imap", "pop3", "bitcoin", "ethereum", "whatsapp",
+    "view-source", "afp", "smb", "rtsp", "rtsps", "sip", "sips",
+    "xmpp", "irc", "ircs", "gopher", "dict", "ipfs", "ipns", "dat",
+    "dweb", "ssb", "intent", "market", "steam", "spotify", "slack",
+    "zoommtg", "facetime", "cid", "mid", "mms", "filesystem",
+    "chrome-extension", "moz-extension",
+)
+_ESQUEMAS_COM_ESPACO = (
+    "https", "http", "ftp", "mailto", "tel", "sms", "ws", "wss",
+    "callto", "skype", "whatsapp", "facetime", "sip", "sips",
+    "xmpp", "mms",
+)
+_ESQUEMAS_PALAVRA_COMUM = (
+    "data", "file", "feed", "news", "geo", "about", "chrome",
+    "edge", "brave", "opera", "tag", "tv", "info", "service",
+    "session", "turn", "turns", "stun", "stuns", "pres", "im",
+    "go", "cap", "dav", "aaa", "aaas", "acap", "crid", "fax",
+    "h323", "iax", "icap", "ipp", "iris", "jabber", "msrp",
+    "mtqp", "mupdate", "nfs", "ni", "nih", "opaquelocktoken",
+    "pop", "proxy", "redis", "reload", "sieve", "snmp", "tn3270",
+    "tip", "vemmi", "xcon", "nntp", "prospero", "wais",
+    "z39.50r", "z39.50s",
+)
+
+
+def _alternancia_esquemas(esquemas: tuple[str, ...]) -> str:
+    return "|".join(
+        re.escape(esquema)
+        for esquema in sorted(esquemas, key=len, reverse=True)
+    )
+
+
+_RE_ESQUEMA_INEQUIVOCO = re.compile(
+    r"(?i)\b(?:" + _alternancia_esquemas(_ESQUEMAS_INEQUIVOCOS) + r")"
+    r"(?:_+\S|\s*[:\u2236\ua789;]\s*\S|[^\w\s\-'&+]\S)"
+)
+_RE_ESQUEMA_COM_ESPACO = re.compile(
+    r"(?i)\b(?:" + _alternancia_esquemas(_ESQUEMAS_COM_ESPACO) + r")\s+\S"
+)
+_RE_ESQUEMA_PALAVRA_COMUM = re.compile(
+    r"(?i)\b(?:"
+    + _alternancia_esquemas(_ESQUEMAS_PALAVRA_COMUM)
+    + r"|web\+[a-z][a-z0-9+.-]*|ms-[a-z][a-z0-9-]*"
+    r"|apple-[a-z][a-z0-9-]*):\S"
+)
+# Esquema soletrado letra a letra com espaço, hífen ou sublinhado
+# ("m a i l t o:contato", "h-t-t-p-s:exemplo", "f_t_p:exemplo") é a
+# mesma URL ofuscada; sigla de duas letras e palavra soletrada sem
+# dois-pontos seguem rótulo legítimo.
+_RE_ESQUEMA_SOLETRADO = re.compile(
+    r"(?i)(?<![^\W_])(?:"
+    + "|".join(
+        r"(?:\s+|[-_])".join(re.escape(letra) for letra in esquema)
+        for esquema in sorted(
+            _ESQUEMAS_INEQUIVOCOS + _ESQUEMAS_PALAVRA_COMUM,
+            key=len,
+            reverse=True,
+        )
+        if len(esquema) >= 3 and esquema.isalpha()
+    )
+    + r")\s*[:;]\s*\S"
+)
+# Host numérico curto também é contato/URL, não rótulo: IPv4
+# ("10.0.0.1", "127.0.0.1:8080"), IPv6 comprimido com dígito
+# ("::1", "[::1]", "fe80::1") e "localhost" com porta ou caminho.
+# Versão de três partes ("Versão 1.2.3") e de quatro anunciada como
+# versão ("Versão 1.2.3.4"), hora ("12:30:45"), corrida de
+# dois-pontos entre letras ("Aurora::Sul") e "Localhost Sul" ou
+# "Localhost: Sul" seguem legítimos.
+_RE_IPV4 = re.compile(
+    r"(?i)(?<!vers\u00e3o )(?<!versao )(?<!version )(?<!v )"
+    r"(?<![\w.])\d{1,3}(?:\.\d{1,3}){3}(?![\w.])"
+)
+_RE_IPV6_COMPRIMIDO = re.compile(r"(?i)[0-9a-f:]*::[0-9a-f:]*")
+_RE_LOCALHOST = re.compile(r"(?i)\blocalhost(?::\d{2,5}\b|/\S)")
+
+
+def _tem_ipv6_comprimido(texto: str) -> bool:
+    return any(
+        any(caractere.isdigit() for caractere in trecho)
+        for trecho in _RE_IPV6_COMPRIMIDO.findall(texto)
+    )
+
+
 def _validar_apelido(apelido: Any) -> str:
     """Apelido é rótulo curto por código, nunca contato, URL ou documento.
 
@@ -705,32 +805,27 @@ def _validar_apelido(apelido: Any) -> str:
         # "contato arroba exemplo") são o mesmo contato/URL.
         or re.search(r"(?i)\b[a-z][a-z0-9+.-]*\s*:\s*[/\\]", deteccao)
         # Esquema conhecido sem barra ("https:exemplo",
-        # "mailto:contato", "ssh:exemplo", "urn:exemplo"), com
-        # dois-pontos afim/ponto-e-vírgula/espaço no lugar dos
-        # dois-pontos ("https;exemplo", "mailto contato") e "www"
-        # com espaço ou qualquer pontuação ("www exemplo",
-        # "www;exemplo", "www|exemplo") ou espaçado letra a letra
-        # ("w w w exemplo") são a mesma URL ofuscada; "Projeto WWW",
-        # "www" sozinho e rótulo com dois-pontos de palavra comum
-        # ("Nota: Sul", "Data: 2026") seguem legítimos.
+        # "mailto:contato", "ssh:exemplo", "urn:exemplo"), esquema
+        # de palavra comum na forma de esquema ("file:documento",
+        # "geo:-23,-46"), esquema inequívoco com outra pontuação
+        # ou soletrado ("https|exemplo", "m a i l t o:contato"),
+        # host numérico curto ("10.0.0.1", "::1", "localhost:8080")
+        # e "www"/"vvv" com espaço ou outro separador ou soletrado
+        # ("www exemplo", "w-w-w exemplo", "vvv exemplo") são a
+        # mesma URL ofuscada; "Projeto WWW", "www" sozinho, versão,
+        # hora e rótulo com dois-pontos de palavra comum
+        # ("Nota: Sul", "Data: 2026", "Feed: Sul") seguem legítimos.
+        or _RE_ESQUEMA_INEQUIVOCO.search(deteccao)
+        or _RE_ESQUEMA_COM_ESPACO.search(deteccao)
+        or _RE_ESQUEMA_PALAVRA_COMUM.search(deteccao)
+        or _RE_ESQUEMA_SOLETRADO.search(deteccao)
+        or _RE_IPV4.search(deteccao)
+        or _tem_ipv6_comprimido(deteccao)
+        or _RE_LOCALHOST.search(deteccao)
         or re.search(
-            r"(?i)\b(?:https?|ftp|mailto|tel|sms|wss?)"
-            r"(?:\s*[:\u2236\ua789;]\s*|\s+)\S",
-            deteccao,
-        )
-        or re.search(
-            r"(?i)\b(?:ssh|git|ldap|ldaps|callto|skype|magnet|urn"
-            r"|doi|javascript|vbscript|blob|smtp|imap|pop3|bitcoin"
-            r"|whatsapp|view-source)\s*[:\u2236\ua789]\s*\S",
-            deteccao,
-        )
-        or re.search(
-            r"(?i)\bh\s+t\s+t\s+p(?:\s+s)?\s*[:;]\s*\S"
-            r"|\bdata:[a-z][a-z0-9.+-]*/\S",
-            deteccao,
-        )
-        or re.search(
-            r"(?i)(?<![^\W_])(?:www|w\s+w\s+w)"
+            r"(?i)(?<![^\W_])(?:www|vvv|vvw|wvv"
+            r"|w(?:\s+|[-_.])w(?:\s+|[-_.])w"
+            r"|v(?:\s+|[-_.])v(?:\s+|[-_.])v)"
             r"(?:\s*[^\w\s]\s*|_+|\s+)[^\W_]",
             deteccao,
         )

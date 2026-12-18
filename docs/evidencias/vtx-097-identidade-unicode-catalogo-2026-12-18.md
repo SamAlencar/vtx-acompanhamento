@@ -482,3 +482,52 @@ Samuel: VTX-094, semana de uso real e decisão continuar/pivotar
 antes de cliente/repositório real. Sem A2 executada, custo,
 publicação, segredo, dado real ou pessoal, ou mudança
 administrativa nem de configuração Cloudflare; só sintético.
+
+## Follow-up do produtor (rodada watchdog das 08:35, pós-PR #34)
+
+Sondagem só com sintético sobre a `main` pós-PR #34
+(`bee88613fb71a0f25f95d36db71aa3b55f96728b`, sem PR aberto no
+`vtx-acompanhamento` ao conferir) reproduziu variantes restantes do
+mesmo mecanismo, incluindo o follow-up nomeado do revisor do #34:
+esquema de palavra comum sem barra na forma de esquema
+(`data:exemplo`, `file:documento`, `feed:exemplo`, `news:grupo`,
+`geo:-23,-46`, `about:config`, `chrome:config`, `tag:exemplo`,
+`tv:canal`, `web+exemplo:valor`), esquema inequívoco restante
+(`filesystem:`, `sip:`, `xmpp:`, `irc:`, `ipfs:`, `intent:`,
+`steam:`, `spotify:`, `facetime:`, `rtsp:`) ou com outra pontuação
+colada no lugar dos dois-pontos (`https|exemplo`, `https?exemplo`,
+`https#exemplo`, `mailto_contato`), esquema de contato com espaço
+(`callto contato`, `whatsapp contato`), esquema soletrado letra a
+letra com espaço, hífen ou sublinhado (`m a i l t o:contato`,
+`h-t-t-p-s:exemplo`, `f_t_p:exemplo`), `www`/`vvv` soletrado ou com
+hífen/sublinhado/ponto (`w-w-w exemplo`, `vvv exemplo`,
+`v v v exemplo`) e host numérico curto (`10.0.0.1`, `127.0.0.1`,
+`::1`, `[::1]`, `fe80::1`, `localhost:8080`). Fechadas no mesmo
+gerador: esquema inequívoco recusa com qualquer pontuação colada
+(hífen e conector de rótulo seguem ligando palavra) e, nos de
+contato/central, também com espaço; esquema de palavra comum só
+recusa na forma de esquema, dois-pontos colado no valor sem espaço;
+esquema soletrado de pelo menos três letras com dois-pontos recusa;
+IPv4, IPv6 comprimido com dígito e `localhost` com porta/caminho
+recusam, sem sobrebloquear rótulo com espaço depois dos dois-pontos
+(`Data: 2026`, `Feed: Sul`, `Arquivo: documento`), palavra comum
+sozinha (`Feed Sul`, `Git Sul`), versão (`Versão 1.2.3`,
+`Versão 1.2.3.4`), hora, enumeração, símbolo espaçado/único nem
+`www`/`vvv` no fim ou sozinhos (sondagem local sintética 63/63
+recusadas, 39/39 legítimas aceitas; regressão sintética nova no
+mesmo arquivo de testes, regra espelhada em `gerador/README.md`;
+suíte `test_gerador_projetos` 39/39 local em árvore simulada com a
+biblioteca canônica, `py_compile` ok, ruff indisponível local
+declarado, CI é o gate integral na HEAD exata). Reuso: mesmo
+gerador, fixture sintética `demo-org/*`, biblioteca canônica
+`backlog_lib`, testes `unittest` e workflows existentes; nenhum
+serviço, dependência ou dado novo. Frequência de acesso: o registro
+canônico desta execução é o do `vtx-core`
+(`registro/frequencia-acesso/2026-12.jsonl`, no PR de reconciliação
+VTX-097); este repositório não mantém arquivo de frequência próprio,
+e nenhum registro foi fabricado aqui. Pendência nomeada inalterada,
+dono Samuel: VTX-094, semana de uso real e decisão continuar/pivotar
+antes de cliente/repositório real. Sem A2 executada, custo,
+publicação, segredo, dado real ou pessoal, ou mudança administrativa
+nem de configuração Cloudflare; só sintético. Produtor deste
+follow-up não revisa nem mescla o próprio PR.
