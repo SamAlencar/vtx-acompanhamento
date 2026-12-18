@@ -431,10 +431,16 @@ def _validar_apelido(apelido: Any) -> str:
     # Cópia de detecção: NFKC fecha fullwidth (＠, ．, ｗｗｗ) e o ponto
     # ideográfico/meio-largo (U+3002/U+FF61), que o NFKC não converte,
     # vira ponto comum — "cliente。exemplo。com" é o mesmo domínio.
+    # A maiúsculo circulado/quadrado/parentesado e small caps entre
+    # caracteres sem espaço é o mesmo contato ("contato\u24b6exemplo");
+    # espaçado segue enumeração legítima ("Projeto \u24b6 Sul").
+    apelido_deteccao = re.sub(
+        r"(?<=\S)[\u24b6\U0001f130\U0001f110\u1d00](?=\S)", "@", apelido
+    )
     deteccao = (
         unicodedata.normalize(
             "NFKC",
-            apelido.replace("\u2100", "@")
+            apelido_deteccao.replace("\u2100", "@")
             .replace("\u2101", "@")
             .replace("\u02d9", ".")
             .replace("\u24d0", "@")
@@ -446,8 +452,8 @@ def _validar_apelido(apelido: Any) -> str:
     # Ponto médio/grego/katakana/rúnico/bullet/operador, vírgula
     # ideográfica/fullwidth/árabe/baixa/armênia/invertida, ponto
     # acima, elipse e ponto final de outro alfabeto (siríaco,
-    # hebraico, armênio, birmanês, etíope, mongol, árabe, vai)
-    # entre letras são o mesmo
+    # hebraico, armênio, birmanês, etíope, mongol, árabe, vai,
+    # tibetano, khmer, rúnico) e bullet entre letras são o mesmo
     # separador de domínio ("cliente·exemplo·com"); espaçado
     # ("Aurora · Sul") segue separador legítimo de rótulo. Barras de
     # fração/divisão e contrabarra de operador são a mesma barra.
@@ -455,6 +461,12 @@ def _validar_apelido(apelido: Any) -> str:
         r"(?<=[^\W_])[\u00b7\u0387\u2027\u22c5\u30fb\u16eb\u2022"
         r"\u0701\u0702\u05c3\u0589\u104a\u104b\u1361\u1362\u1802\u1803"
         r"\u2e33\u066b\u06d4\ua60e\u2e31"
+        # Pontuação de frase dos mesmos alfabetos e afins (siríaco,
+        # rúnico, etíope, mongol, tibetano, khmer, vai, árabe) e
+        # bullet triangular/hífen/vazio/quadrado entre letras.
+        r"\u0700\u0703\u0704\u0705\u16ec\u16ed\u1360\u1363\u1364"
+        r"\u1365\u1368\u1801\u1804\u1805\u1808\u1809\u0f0b\u0f0d"
+        r"\u0f0e\u17d4\u17d5\ua60d\u061b\u2023\u2043\u25e6\u25aa"
         r"\u2219\u3001\u2026\u2025\u060c\u201a\u055d\u2e41\u2e32,]"
         r"(?=[^\W_])",
         ".",
@@ -534,6 +546,15 @@ _HOMOGLIFOS = str.maketrans(
         "\u13aa": "A", "\u03c5": "u", "\u03bd": "v", "\u03c9": "w",
         "\u0406": "I", "\u0456": "i", "\u0405": "S", "\u0455": "s",
         "\u04bb": "h", "\u0408": "J", "\u0458": "j",
+        # Restantes do mesmo mecanismo: sigma lunado, cirílico
+        # qa/we/u reto/ha com descendente/palochka, alfa e g
+        # latinos, armênio oh/seh, cherokee e lisu latinos.
+        "\u03f2": "c", "\u03f9": "C", "\u051b": "q", "\u051a": "Q",
+        "\u051d": "w", "\u051c": "W", "\u04ae": "Y", "\u04af": "y",
+        "\u04b2": "X", "\u04b3": "x", "\u04c0": "I", "\u04cf": "l",
+        "\u0251": "a", "\u0261": "g", "\u0585": "o", "\u0555": "O",
+        "\u057d": "u", "\u13a0": "D", "\u13a1": "R", "\u13bb": "H",
+        "\ua4ee": "A", "\ua4d0": "B", "\ua4d8": "K",
     }
 )
 

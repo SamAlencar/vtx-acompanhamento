@@ -157,3 +157,23 @@ real e decisão continuar/pivotar antes de cliente/repositório
 real. Sem A2 executada, custo, publicação, segredo, dado real ou
 pessoal, ou mudança administrativa; só sintético. Produtor do
 follow-up não revisa nem mescla o próprio PR.
+
+## Correção do revisor independente do PR #30
+
+Sondagem só com sintético sobre a HEAD despachada reproduziu variantes
+do mesmo mecanismo: domínio com pontuação de frase dos mesmos alfabetos
+(siríaco, rúnico, etíope, mongol, tibetano, khmer, vai e árabe) ou
+bullet triangular/hífen/vazio/quadrado entre letras, contato com A
+maiúsculo circulado/quadrado/parentesado ou small caps sem espaço e
+apelido com homóglifo restante (sigma lunado, cirílico qa/we/u
+reto/ha com descendente/palochka, alfa/g latinos, armênio oh/seh,
+cherokee e lisu latinos) duplicando o comum. Fechadas no mesmo gerador
+sem sobrebloquear vírgula espaçada, apelido com versão, `Projeto
+Arroba`, enumeração `Projeto (a) Sul`, A decorado espaçado nem bullet
+espaçado; regressão sintética nova e regra no `gerador/README.md`.
+Reuso: mesmo gerador, fixture sintética, biblioteca canônica
+`backlog_lib` e workflows existentes; nenhum serviço, dependência ou
+dado novo. Pendência nomeada inalterada, dono Samuel: VTX-094, semana
+de uso real e decisão continuar/pivotar antes de cliente/repositório
+real. Sem A2 executada, custo, publicação, segredo, dado real ou
+pessoal, ou mudança administrativa; só sintético.
