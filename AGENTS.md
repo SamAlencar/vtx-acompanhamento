@@ -19,8 +19,10 @@ e recomendação; silêncio nunca aprova; com a decisão registrada e mesclada,
 retome citando o registro, sem ele repetir a tarefa. Aprovação de desenho
 abre sessão interativa neste repositório começando de onde paramos:
 o visual inicial das propostas de desenho A/B/C, com a base B (lista
-por urgência) recomendada, e não da tela atual da plataforma. Mostrar
-essa base, ajustar em linguagem natural, recarregar, repetir até ele
+por urgência) recomendada, e não da tela atual da plataforma. Abrir e mostrar primeiro o arquivo
+`concepcao/propostas-desenho.html` deste repositório (propostas A/B/C,
+só dado sintético rotulado), nunca a tela atual (`web/`/`index.html`).
+Ajustar essa base em linguagem natural, recarregar, repetir até ele
 dizer aprovado.
 
 Sessão: confirme em uma linha o que entendeu e o que vai fazer, branch
@@ -67,7 +69,9 @@ nomeada com dono e a tarefa segue parcial visível.
   desenho editando interativamente no editor. A sessão começa de onde
   paramos, do visual inicial das propostas de desenho A/B/C com a base
   B recomendada (lista por urgência), não da tela atual da plataforma;
-  propostas são base de partida, não aprovação.
+  propostas são base de partida, não aprovação. O visual inicial está
+  versionado em `concepcao/propostas-desenho.html` (dado sintético); a
+  sessão abre esse arquivo, não a tela atual da plataforma.
 - **Canal de decisões**: registro estruturado como PR, válido só após
   validação e merge (A2-2026-012), com seis respostas — aprovar, aprovar
   com ressalva, recusar, pedir contexto, adiar sem cobrar e texto livre —
