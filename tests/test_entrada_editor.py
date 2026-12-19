@@ -41,6 +41,17 @@ class TestEntradaEditor(unittest.TestCase):
             "dado sintético",
             "VTX-306",
             "VTX-094",
+            "além de números",
+            "kanban/canvas",
+            "tarefas em cada etapa",
+            "clique na tarefa abre detalhes",
+            "fluxo planejado",
+            "Gantt adaptado",
+            "previsto em faixa",
+            "executado só por evento/evidência",
+            "alocação de recursos",
+            "botão liga/desliga do planejado passado",
+            "HTML só quando for visual ou interativo",
         ):
             self.assertIn(trecho, texto)
 

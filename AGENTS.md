@@ -40,6 +40,22 @@ nomeada com dono e a tarefa segue parcial visível.
   com destaque ciano missão `#22d3ee`, tema automático personalizável,
   frequência de acesso em área separada e previsão só em faixa, sem
   exibir confiança. Não reabrir o que ele já respondeu.
+- **Detalhe por projeto e visões decididas (2026-12-19)**: detalhe por
+  projeto além de números é imprescindível. Kanban está decidido e será
+  utilizado: painel estilo kanban/canvas com backlog, etapas e tarefas em
+  cada etapa, clique na tarefa abre detalhes. Ao lado, gráfico visual do
+  fluxo planejado com etapas a seguir e dependências, e Gantt adaptado
+  controlado pelo orquestrador, registrando previsto em faixa (sem data
+  seca) e executado só por evento/evidência, com fluxos paralelos e
+  alocação de recursos (frentes) para prever capacidade, dependências e
+  marcos de decisão; tarefa aguardando gatilho sem barra inventada.
+  Visualização opcional, com botão liga/desliga do planejado passado;
+  executado sempre visível.
+- **Concepção: chat para texto, HTML só visual (2026-12-19)**: pergunta e
+  resposta textual é conduzida pelo próprio agente no chat, em etapas,
+  sem formulário externo; HTML só quando for visual ou interativo e
+  ajudar a concepção, como escolher layout, fontes, tipo de menu,
+  efeitos visuais, cores e organização visual.
 - **Critérios de reprovação dele**: rolar a página no painel geral,
   instruções visíveis e botões com texto longo, decisão escondida ou a
   mais de um clique e visual genérico reprovam na hora.
