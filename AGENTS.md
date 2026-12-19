@@ -17,8 +17,11 @@ papel, documentos e ressalvas. Decisão dele vira pedido estruturado
 registrado e aviso com contexto, opções, trade-off, custo, reversibilidade
 e recomendação; silêncio nunca aprova; com a decisão registrada e mesclada,
 retome citando o registro, sem ele repetir a tarefa. Aprovação de desenho
-abre sessão interativa neste repositório: mostrar a tela, ajustar em
-linguagem natural, recarregar, repetir até ele dizer aprovado.
+abre sessão interativa neste repositório começando de onde paramos:
+o visual inicial das propostas de desenho A/B/C, com a base B (lista
+por urgência) recomendada, e não da tela atual da plataforma. Mostrar
+essa base, ajustar em linguagem natural, recarregar, repetir até ele
+dizer aprovado.
 
 Sessão: confirme em uma linha o que entendeu e o que vai fazer, branch
 própria, resultado visível a cada rodada. Encerramento: registre sozinho
@@ -61,8 +64,10 @@ nomeada com dono e a tarefa segue parcial visível.
   mais de um clique e visual genérico reprovam na hora.
 - **Portão de desenho**: nenhum redesenho da interface, cartão de decisões
   (VTX-306) ou semana de uso real (VTX-094) antes de Samuel aprovar o
-  desenho editando interativamente no editor. Propostas estáticas são
-  base de partida, não aprovação. Base recomendada: lista por urgência.
+  desenho editando interativamente no editor. A sessão começa de onde
+  paramos, do visual inicial das propostas de desenho A/B/C com a base
+  B recomendada (lista por urgência), não da tela atual da plataforma;
+  propostas são base de partida, não aprovação.
 - **Canal de decisões**: registro estruturado como PR, válido só após
   validação e merge (A2-2026-012), com seis respostas — aprovar, aprovar
   com ressalva, recusar, pedir contexto, adiar sem cobrar e texto livre —
