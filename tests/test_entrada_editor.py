@@ -1,0 +1,49 @@
+"""VTX-309: entrada do editor no vtx-acompanhamento e paridade das superfícies."""
+from __future__ import annotations
+
+import unittest
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
+
+SUPERFICIES = (
+    "AGENTS.md",
+    ".github/copilot-instructions.md",
+    ".cursor/rules/fluxo-padrao-editor.mdc",
+)
+
+INTENCOES = (
+    "aprovar desenho",
+    "executar tarefa",
+    "revisar PR",
+    "começar projeto",
+    "corrigir algo",
+    "fila de aprovações",
+)
+
+
+class TestEntradaEditor(unittest.TestCase):
+    def test_superficies_existem_e_roteiam(self):
+        for rel in SUPERFICIES:
+            texto = " ".join((RAIZ / rel).read_text(encoding="utf-8").split())
+            for intencao in INTENCOES:
+                self.assertIn(intencao, texto, f"{rel}: {intencao}")
+            self.assertIn("avisado", texto, rel)
+            self.assertIn("frequência de acesso", texto, rel)
+
+    def test_ressalvas_do_projeto_na_entrada(self):
+        texto = " ".join((RAIZ / "AGENTS.md").read_text(encoding="utf-8").split())
+        for trecho in (
+            "três etapas",
+            "rolar a página no painel geral",
+            "Portão de desenho",
+            "A2-2026-012",
+            "dado sintético",
+            "VTX-306",
+            "VTX-094",
+        ):
+            self.assertIn(trecho, texto)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,20 @@
+---
+description: Fluxo padrão no editor no vtx-acompanhamento — pedido curto, aviso de aprovação e ressalvas do projeto (VTX-309)
+alwaysApply: true
+---
+
+# Fluxo padrão no editor — vtx-acompanhamento
+
+Samuel pede curto e é avisado quando uma aprovação dele é necessária;
+nunca peça prompt detalhado. Classifique a intenção — aprovar desenho,
+executar tarefa, revisar PR, começar projeto, corrigir algo, fila de
+aprovações — e siga o roteador, o aviso de aprovação, a sessão e o
+encerramento do `AGENTS.md` deste repositório. Ressalvas: concepção das
+três etapas já respondida; reprova rolagem no painel geral, instruções
+visíveis, decisão escondida e visual genérico; portão de desenho antes de
+redesenho, VTX-306 e VTX-094; canal de decisões por registro estruturado
+como PR (A2-2026-012); só dado sintético rotulado, nenhuma chave no chat,
+no front ou no repositório; sem custo, produção ou publicação sem A2.
+Encerramento: registre sozinho decisão/backlog, evidência, testes/CI, PR
+para revisão independente, frequência de acesso e declaração de reuso.
+Quem produz não aprova o próprio PR.
