@@ -59,6 +59,17 @@ class TestEntradaEditor(unittest.TestCase):
         ):
             self.assertIn(trecho, texto)
 
+    def test_aprovacao_desenho_comeca_das_propostas_em_todas_superficies(self):
+        for rel in SUPERFICIES:
+            texto = " ".join((RAIZ / rel).read_text(encoding="utf-8").split())
+            for trecho in (
+                "de onde paramos",
+                "visual inicial das propostas",
+                "A/B/C",
+                "base B",
+                "não da tela atual da plataforma",
+            ):
+                self.assertIn(trecho, texto, f"{rel}: {trecho}")
 
 if __name__ == "__main__":
     unittest.main()
