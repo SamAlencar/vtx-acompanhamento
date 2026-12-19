@@ -18,3 +18,4 @@ A fonte manda: `AGENTS.md` deste repositório e o `vtx-core`. Este arquivo
 - Encerramento: registre sozinho decisão/backlog, evidência, testes/CI,
   PR para revisão independente, frequência de acesso e declaração de
   reuso. Quem produz não aprova o próprio PR.
+Requisitos de 2026-12-19: detalhe por projeto além de números; kanban/canvas decidido com backlog, etapas e tarefas clicáveis que abrem detalhes; gráfico visual do fluxo planejado com dependências; Gantt adaptado controlado pelo orquestrador com previsto em faixa, executado por evento/evidência, fluxos paralelos e alocação de recursos, botão liga/desliga do planejado passado e executado sempre visível; pergunta e resposta textual no chat em etapas, HTML só visual/interativo.
