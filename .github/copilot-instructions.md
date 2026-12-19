@@ -20,3 +20,4 @@ A fonte manda: `AGENTS.md` deste repositório e o `vtx-core`. Este arquivo
   reuso. Quem produz não aprova o próprio PR.
 Requisitos de 2026-12-19: detalhe por projeto além de números; kanban/canvas decidido com backlog, etapas e tarefas clicáveis que abrem detalhes; gráfico visual do fluxo planejado com dependências; Gantt adaptado controlado pelo orquestrador com previsto em faixa, executado por evento/evidência, fluxos paralelos e alocação de recursos, botão liga/desliga do planejado passado e executado sempre visível; pergunta e resposta textual no chat em etapas, HTML só visual/interativo.
 Aprovação do desenho começa de onde paramos: visual inicial das propostas A/B/C, base B recomendada (lista por urgência), não da tela atual da plataforma.
+Abra primeiro `concepcao/propostas-desenho.html` deste repositório (propostas A/B/C, só dado sintético rotulado), nunca a tela atual (`web/`/`index.html`).

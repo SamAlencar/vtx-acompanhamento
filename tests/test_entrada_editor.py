@@ -71,5 +71,15 @@ class TestEntradaEditor(unittest.TestCase):
             ):
                 self.assertIn(trecho, texto, f"{rel}: {trecho}")
 
+    def test_propostas_versionadas_e_apontadas(self):
+        propostas = RAIZ / "concepcao" / "propostas-desenho.html"
+        self.assertTrue(propostas.is_file(), "concepcao/propostas-desenho.html")
+        html = propostas.read_text(encoding="utf-8")
+        self.assertIn("sintético", html.lower())
+        self.assertIn("lista por urgência", html.lower())
+        for rel in SUPERFICIES:
+            texto = " ".join((RAIZ / rel).read_text(encoding="utf-8").split())
+            self.assertIn("concepcao/propostas-desenho.html", texto, rel)
+
 if __name__ == "__main__":
     unittest.main()
