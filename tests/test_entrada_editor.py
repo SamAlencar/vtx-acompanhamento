@@ -52,6 +52,10 @@ class TestEntradaEditor(unittest.TestCase):
             "alocação de recursos",
             "botão liga/desliga do planejado passado",
             "HTML só quando for visual ou interativo",
+            "começando de onde paramos",
+            "propostas de desenho A/B/C",
+            "base B",
+            "não da tela atual da plataforma",
         ):
             self.assertIn(trecho, texto)
 
